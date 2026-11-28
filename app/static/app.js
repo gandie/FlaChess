@@ -337,7 +337,8 @@ const router = createRouter({
   notFound: notFoundView,
   mount(element) {
     view.replaceChildren(element);
-    document.querySelector("#page-title")?.focus();
+    document.querySelector("#page-title")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   },
   onLoading() {
     view.replaceChildren(

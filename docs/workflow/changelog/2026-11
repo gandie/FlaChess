@@ -916,3 +916,18 @@
     discovery passed (193 tests).
   - Residual risk: chapter content must be updated alongside any future
     tie-break implementation or behavior change.
+
+- [T61](../done/T61_fix_mobile_tournament_catalog_layout.md): Fixed the
+  tournament catalog widening the application shell on mobile. The app and
+  catalog grids now constrain intrinsic content, wide tables scroll inside
+  their wrapper, and route focus no longer shifts horizontal position.
+  - Files: `app/static/app.js`, `app/static/styles/base.css`,
+    `app/static/styles/layout.css`, `app/static/styles/components.css`,
+    `app/static/styles/tournament.css`,
+    `tests/test_mobile_tournament_layout.py`, and workflow records.
+  - Validation: focused mobile and usability tests passed, Markdown and
+    done-task boundaries passed, `git diff --check` passed, a narrow browser
+    fixture confirmed page-level overflow is contained, and full unittest
+    discovery passed (194 tests).
+  - Residual risk: the currently running Docker image must be rebuilt before
+    it serves the corrected static assets.

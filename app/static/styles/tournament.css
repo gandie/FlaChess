@@ -1,8 +1,14 @@
 .catalog-layout {
   display: grid;
+  min-width: 0;
+  max-width: 100%;
   grid-template-columns: minmax(0, 1.7fr) minmax(19rem, 0.75fr);
   align-items: start;
   gap: 0.8rem;
+}
+
+.catalog-layout > * {
+  min-width: 0;
 }
 
 .catalog-page .page-heading,

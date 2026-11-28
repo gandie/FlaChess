@@ -1,5 +1,7 @@
 .app-shell {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;
 }
@@ -80,6 +82,7 @@
 }
 
 .app-main {
+  min-width: 0;
   width: min(100% - 2.25rem, 82rem);
   margin: 0 auto;
   padding: clamp(2rem, 4.5vw, 4.5rem) 0;
@@ -91,6 +94,7 @@
 
 .page {
   display: grid;
+  min-width: 0;
   gap: 1.15rem;
 }
 
