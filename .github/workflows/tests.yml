@@ -11,6 +11,17 @@ permissions:
   contents: read
 
 jobs:
+  frontend-quality:
+    name: Frontend JavaScript quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Run Biome
+        run: docker compose run --rm biome
+
   unit-tests:
     name: Unit tests
     runs-on: ubuntu-latest

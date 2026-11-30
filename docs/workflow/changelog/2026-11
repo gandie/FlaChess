@@ -1114,3 +1114,22 @@
   - Residual risk: overall application coverage can remain above the floor if
     growth concentrates in untested files; the per-file branch report is the
     visible review aid for that distribution risk.
+
+## 2026-11-30
+
+- [T74](../done/T74_gate_frontend_javascript_quality.md): Added a pinned,
+  Node-free Biome 2.6.9 Docker Compose quality gate for all browser modules and
+  a separate `Frontend JavaScript quality` CI check. Warnings fail the gate,
+  and Python Playwright now discovers every static JavaScript module while
+  directly testing API error normalization, stale route cancellation, route
+  parameters, DOM rendering, and pending-action state.
+  - Files: `biome.json`, `docker-compose.yml`,
+    `.github/workflows/tests.yml`, `app/static/display.js`,
+    `tests/e2e/test_frontend_modules.py`, `docs/E2E_TESTING.md`,
+    `docs/QUALITY.md`, and workflow records.
+  - Validation: Biome passed all 11 modules; 4 focused frontend browser tests,
+    202 full unit tests, the 87.97% coverage report, all 12 Chromium E2E
+    scenarios, and the Markdown boundary passed.
+  - Residual risk: Biome version upgrades remain an intentional pinned-image
+    change, and the rule set intentionally excludes formatting and assist
+    rewrites to keep Q-06 scoped to JavaScript correctness.

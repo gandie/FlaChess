@@ -1,4 +1,18 @@
 services:
+  biome:
+    image: ghcr.io/biomejs/biome:2.6.9
+    working_dir: /code
+    volumes:
+      - .:/code
+    profiles:
+      - quality
+    command:
+      - ci
+      - --error-on-warnings
+      - --formatter-enabled=false
+      - --assist-enabled=false
+      - app/static
+
   app:
     build:
       context: .

@@ -65,7 +65,7 @@ function gameTable(games, caption) {
       {
         key: "result",
         label: "Result",
-        render: (result, game) => element("strong", { text: resultLabel(game) }),
+        render: (_result, game) => element("strong", { text: resultLabel(game) }),
       },
       {
         key: "black_player_name",

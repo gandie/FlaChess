@@ -143,6 +143,7 @@ selected ID and its stated dependencies in a task.
 ### Q-06 Gate Frontend JavaScript Quality
 
 - **Priority:** P1
+- **Status:** Completed by T74
 - **Why:** Eleven JavaScript modules currently lack lint, syntax, and focused
   unit validation beyond browser flows and static string assertions.
 - **Scope:** Select ESLint or Biome, configure browser ESM rules, fix existing
@@ -153,8 +154,14 @@ selected ID and its stated dependencies in a task.
   `app/static/*.js`.
 - **Non-goals:** Introducing a frontend framework or build-time bundler.
 - **Dependencies:** Q-01; independent of Python tooling.
-- **Likely files:** frontend JS, Node configuration, Docker, CI, tests.
+- **Likely files:** frontend JS, Biome configuration, Docker, CI, tests.
 - **Verification:** JS lint/test commands, Python unit suite, Chromium E2E.
+- **Outcome:** Pinned Biome 2.6.9 runs from a Node-free Docker Compose service
+  and the `Frontend JavaScript quality` CI job over every frontend module.
+  Warnings fail the gate, browser ESM import discovery covers all
+  `app/static/*.js`, and Python Playwright tests exercise API error
+  normalization, stale-route cancellation, route parameters, and shared DOM
+  rendering and pending-action behavior.
 
 ### Q-07 Separate Liveness and Database Readiness
 

@@ -79,6 +79,31 @@ browser timeline:
 The exact `test-results` subdirectory is printed by pytest. Traces can contain
 application data, so review them before sharing.
 
+## Frontend JavaScript quality
+
+Run the pinned Biome lint and syntax gate through Compose:
+
+```powershell
+docker compose run --rm biome
+```
+
+The service uses Biome's standalone image, so Node.js, npm, and a package
+manifest are not required. It checks every `app/static/*.js` file and treats
+warnings as failures. The same command runs in the `Frontend JavaScript
+quality` GitHub Actions job.
+
+Run the focused frontend browser tests independently when changing API error
+handling, routing, or shared rendering helpers:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests\e2e\test_frontend_modules.py --browser chromium
+```
+
+These tests discover and import every static JavaScript module in Chromium,
+then directly verify API failure normalization, route matching and stale-route
+cancellation, and shared DOM/rendering behavior. They supplement Biome rather
+than replacing static linting.
+
 The default target is `http://127.0.0.1:8000`. Set `E2E_BASE_URL` for a
 different local or CI instance:
 
@@ -148,12 +173,12 @@ and permissions.
 
 The `Tests` workflow runs for pull requests, pushes to `main`, and manual
 `workflow_dispatch` runs. In GitHub, open **Actions**, select **Tests**, and
-choose **Run workflow** for a manual run. Unit tests and end-to-end tests are
-separate jobs and neither job uses `needs`, so either failure is isolated from
-the other job's test step.
+choose **Run workflow** for a manual run. Frontend JavaScript quality, unit
+tests, and end-to-end tests are separate jobs and none uses `needs`, so each
+failure is isolated from the other jobs.
 
-Both jobs use Docker Buildx and the GitHub Actions cache backend. Docker layer
-caching preserves the base and Python dependency installation when
+The unit and E2E jobs use Docker Buildx and the GitHub Actions cache backend.
+Docker layer caching preserves the base and Python dependency installation when
 `pyproject.toml` and the earlier Dockerfile layers are unchanged. The E2E
 image has a separate cache scope for its installed optional dependencies and
 Playwright Chromium layer. That puts browser downloads inside a cached image
@@ -164,8 +189,9 @@ application with PostgreSQL from `docker-compose.yml`, applies Alembic
 migrations, and runs pytest through `docker-compose.ci.yml`. It does not
 install packages into a separately provisioned application container.
 
-Configure `main` branch protection to require both workflow checks:
+Configure `main` branch protection to require all three workflow checks:
 
+- `Frontend JavaScript quality`
 - `Unit tests`
 - `End-to-end tests`
 
