@@ -1181,3 +1181,18 @@
     branch-aware coverage, and all 12 Chromium E2E scenarios passed.
   - Residual risk: none identified; pairing policy and response architecture
     remain intentionally unchanged.
+
+- [T78](../done/T78_correlated_structured_runtime_errors.md): Added
+  server-generated request IDs to every HTTP response and correlated structured
+  logging for unexpected runtime failures. The middleware preserves FastAPI 4xx
+  bodies and Starlette's generic 500 response while excluding request secrets,
+  exception messages, and traceback data from client responses and structured
+  log metadata.
+  - Files: `app/main.py`, `app/runtime_errors.py`,
+    `tests/test_runtime_errors.py`, `docs/QUALITY.md`, and workflow records.
+  - Validation: 2 focused runtime-error tests, a live rebuilt Compose request
+    with a UUID4 `X-Request-ID`, Alembic upgrade, 216 full unit tests, 88.22%
+    branch-aware coverage, all 12 Chromium E2E scenarios, and Markdown plus
+    done-task evaluation boundary validation passed.
+  - Residual risk: none identified; external observability and sensitive request
+    capture remain intentional non-goals.

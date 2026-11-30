@@ -227,6 +227,7 @@ selected ID and its stated dependencies in a task.
 ### Q-10 Add Correlated Structured Runtime Errors
 
 - **Priority:** P2
+- **Status:** Completed by T78
 - **Why:** Runtime logs are sparse and do not associate requests with failures
   or unexpected exception responses.
 - **Scope:** Add request IDs, structured exception logging, and sanitized error
@@ -238,6 +239,12 @@ selected ID and its stated dependencies in a task.
 - **Dependencies:** Q-07; avoids overlap with health work.
 - **Likely files:** application middleware, error handlers, configuration, tests.
 - **Verification:** Unit error-path tests, live log check, full suites.
+- **Outcome:** Every HTTP response now carries a server-generated
+  `X-Request-ID`. Unexpected failures retain Starlette's generic plain-text 500
+  body while producing one correlated structured server event containing only
+  the request ID, method, route template, status, and exception class. FastAPI
+  4xx bodies remain unchanged and quiet. Focused tests verify secret and
+  traceback data never enters the response or structured log.
 
 ### Q-11 Define Backup and Recovery Operations
 

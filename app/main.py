@@ -26,6 +26,7 @@ from app.admin import (
 )
 from app.api import router as api_router
 from app.config import load_environment
+from app.runtime_errors import RuntimeErrorMiddleware
 from app.web import STATIC_DIR, router as web_router
 
 logger = logging.getLogger(__name__)
@@ -83,6 +84,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 
 app = FastAPI(title="Fla Chess", lifespan=lifespan)
+app.add_middleware(RuntimeErrorMiddleware)
 app.include_router(api_router, prefix="/api")
 app.include_router(web_router)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
