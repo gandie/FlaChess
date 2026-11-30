@@ -1151,3 +1151,19 @@
   - Residual risk: the live PostgreSQL volume was already migrated, so
     unmigrated failure behavior was verified by focused unit tests rather than
     by deleting persistent local data.
+
+- [T76](../done/T76_gate_migration_drift.md): Added explicit Alembic migration
+  integrity gates to the CI E2E job. CI now resets its PostgreSQL volume,
+  upgrades a clean database to `head`, asserts the installed revision matches a
+  configured head, and fails when `alembic check` detects metadata drift before
+  readiness and browser tests run. The operator migration guide now defines the
+  review, upgrade, head, and drift verification workflow.
+  - Files: `.github/workflows/tests.yml`, `tests/test_database_tools.py`,
+    `docs/GETTING_STARTED.md`, `docs/QUALITY.md`, and workflow records.
+  - Validation: 4 focused contract tests, Compose configuration, a clean
+    isolated database upgrade through revision `d3e8f1a6b2c4`, no-drift
+    autogenerate check, 208 full unit tests, 88.02% branch-aware coverage, and
+    all 12 Chromium E2E scenarios passed. Markdown and done-task evaluation
+    boundary validation also passed.
+  - Residual risk: none identified; automatic migration generation, downgrade
+    testing, and destructive deployment semantics remain intentional non-goals.

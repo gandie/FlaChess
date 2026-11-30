@@ -75,7 +75,14 @@ jobs:
           cache-from: type=gha,scope=e2e-tests
           cache-to: type=gha,mode=max,scope=e2e-tests
 
-      - name: Start application and database
+      - name: Reset database volume
+        run: >-
+          docker compose -p fla-chess-ci
+          -f docker-compose.yml
+          -f docker-compose.ci.yml
+          down --volumes --remove-orphans
+
+      - name: Start application and clean database
         run: >-
           docker compose -p fla-chess-ci
           -f docker-compose.yml
@@ -88,6 +95,20 @@ jobs:
           -f docker-compose.yml
           -f docker-compose.ci.yml
           exec -T app alembic upgrade head
+
+      - name: Verify migration head
+        run: >-
+          docker compose -p fla-chess-ci
+          -f docker-compose.yml
+          -f docker-compose.ci.yml
+          exec -T app alembic current --check-heads
+
+      - name: Check migration drift
+        run: >-
+          docker compose -p fla-chess-ci
+          -f docker-compose.yml
+          -f docker-compose.ci.yml
+          exec -T app alembic check
 
       - name: Verify database readiness
         run: >-

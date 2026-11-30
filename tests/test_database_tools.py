@@ -4,6 +4,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
+TEST_WORKFLOW = ROOT / ".github" / "workflows" / "tests.yml"
 
 
 class DatabaseToolTests(unittest.TestCase):
@@ -32,6 +33,20 @@ class DatabaseToolTests(unittest.TestCase):
         self.assertIn('ParameterSetName = "File"', helper)
         self.assertIn("Get-Content -LiteralPath $File -Raw", helper)
         self.assertIn('"-c", $Query', helper)
+
+    def test_ci_checks_clean_database_migration_head_and_drift(self) -> None:
+        workflow = TEST_WORKFLOW.read_text(encoding="utf-8")
+
+        volume_reset = workflow.index("down --volumes --remove-orphans")
+        upgrade = workflow.index("exec -T app alembic upgrade head")
+        head_check = workflow.index(
+            "exec -T app alembic current --check-heads",
+        )
+        drift_check = workflow.index("exec -T app alembic check")
+
+        self.assertLess(volume_reset, upgrade)
+        self.assertLess(upgrade, head_check)
+        self.assertLess(head_check, drift_check)
 
 
 if __name__ == "__main__":

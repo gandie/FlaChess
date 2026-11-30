@@ -187,6 +187,7 @@ selected ID and its stated dependencies in a task.
 ### Q-08 Gate Migration Drift
 
 - **Priority:** P1
+- **Status:** Completed by T76
 - **Why:** E2E applies migrations, but no explicit check proves Alembic
   migrations and SQLAlchemy metadata remain synchronized.
 - **Scope:** Add a clean-database migration test and Alembic drift check to CI;
@@ -197,6 +198,12 @@ selected ID and its stated dependencies in a task.
 - **Dependencies:** Q-07 is useful but not required.
 - **Likely files:** Docker/Compose, CI, migration tests, database docs.
 - **Verification:** Fresh migration, drift check, full unit and E2E suites.
+- **Outcome:** CI removes the E2E database volume before startup, upgrades the
+  resulting clean PostgreSQL database to `head`, asserts that the installed
+  revision is a configured head, and runs `alembic check` before readiness and
+  browser tests. A unit contract test protects the ordered CI gates, while the
+  migration guide documents upgrade, head, and drift verification without
+  automatic generation or destructive downgrade behavior.
 
 ### Q-09 Replace Runtime Asserts with Domain Errors
 

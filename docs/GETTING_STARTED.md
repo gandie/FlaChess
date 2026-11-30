@@ -211,7 +211,15 @@ From a running Compose stack:
 
 ```powershell
 docker compose exec app alembic upgrade head
+docker compose exec app alembic current --check-heads
+docker compose exec app alembic check
 ```
+
+Upgrade the database before comparing metadata. `current --check-heads` fails
+when the installed revision is not one of the configured migration heads;
+`check` fails when the database at `head` would require new autogenerate
+operations to match SQLAlchemy metadata. CI resets its PostgreSQL volume, then
+runs all three commands before starting readiness and browser checks.
 
 Compose keeps its application health check on process liveness so startup can
 be completed before an initial migration. After applying migrations, run the
@@ -226,6 +234,12 @@ Generate a migration after changing models:
 ```powershell
 docker compose exec app alembic revision --autogenerate -m "add tournament model"
 ```
+
+Review every generated operation before committing the revision. Do not
+hand-edit the database to hide schema differences. A model change must either
+be reflected by a reviewed migration or be reverted so `alembic check` stays
+clean. Destructive schema changes require an explicit operator-approved
+rollback and data-migration plan; this workflow does not test downgrades.
 
 For host-run Alembic commands, set `DATABASE_URL` to use `127.0.0.1`. The
 `postgres` hostname in `.env.example` is only resolvable inside the Compose
