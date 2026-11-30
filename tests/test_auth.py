@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import os
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
+import yaml
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -26,6 +28,24 @@ VALID_ENVIRONMENT = {
 
 
 class OperatorConfigTests(unittest.TestCase):
+    def test_deployment_examples_wire_all_operator_settings(self) -> None:
+        repo_root = Path(__file__).resolve().parents[1]
+        env_text = (repo_root / ".env.example").read_text(encoding="utf-8")
+        compose = yaml.safe_load(
+            (repo_root / "docker-compose.yml").read_text(encoding="utf-8")
+        )
+        app_environment = compose["services"]["app"]["environment"]
+
+        for setting in (
+            "OPERATOR_PASSWORD",
+            "OPERATOR_SESSION_SECRET",
+            "OPERATOR_SESSION_SECURE_COOKIE",
+        ):
+            self.assertIn(f"{setting}=", env_text)
+            self.assertIn(setting, app_environment)
+
+        self.assertIn("OPERATOR_SESSION_SECURE_COOKIE=false", env_text)
+
     def test_valid_operator_config_is_loaded(self) -> None:
         with patch.dict(os.environ, VALID_ENVIRONMENT, clear=True):
             config = load_operator_config()

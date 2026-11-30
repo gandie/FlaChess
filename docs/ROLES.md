@@ -183,6 +183,8 @@ public reads, allowed player creation, blocked PUBLIC mutations, operator
 mutations, SQLAdmin access, and missing-configuration startup failure. This
 task closes Q-12 only after the full unit, coverage, and E2E gates pass.
 
+**Completed by T85.**
+
 ## Acceptance Proof
 
 Q-12 is complete only when tests demonstrate:
@@ -197,6 +199,9 @@ Q-12 is complete only when tests demonstrate:
 - Wrong or stale sessions receive explicit authentication failures.
 - A stateful deployment without required security configuration does not start.
 - The full coverage-enabled unit gate and Chromium E2E suite pass.
+
+All acceptance items above are proven by the T81–T85 test and workflow evidence.
+Q-12 is complete as of T85.
 
 ## Explicit Non-Goals
 

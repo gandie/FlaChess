@@ -271,11 +271,10 @@ selected ID and its stated dependencies in a task.
 ### Q-12 Protect Network-Exposed Administration
 
 - **Priority:** P2, mandatory before public deployment
-- **Status:** Identity and authorization plan defined by T80; implementation
-  pending.
-- **Why:** SQLAdmin and mutation APIs are unauthenticated. The current
-  physically protected single-operator assumption does not transfer to a
-  shared or internet-facing environment.
+- **Status:** Completed by T85
+- **Why:** SQLAdmin and mutation APIs were unauthenticated, so the previous
+  physically protected single-operator assumption did not transfer to a shared
+  or internet-facing environment.
 - **Scope:** Implement the role and delivery contract in `docs/ROLES.md`;
   protect operator APIs and SQLAdmin consistently; retain public read-only
   spectator behavior and public player creation.
@@ -288,6 +287,12 @@ selected ID and its stated dependencies in a task.
 - **Likely files:** auth modules, middleware/dependencies, frontend, docs/tests.
 - **Verification:** Authorization matrix tests, unit suite, full E2E suite,
   deployment configuration test.
+- **Outcome:** T81–T85 added a shared-password OPERATOR session, default-deny API
+  mutation authorization, shared SQLAdmin protection, System-page operator
+  access, and production configuration guidance. PUBLIC retains all reads and
+  player creation only; all other API mutations and SQLAdmin require OPERATOR.
+  Startup fails closed without valid security configuration, deployment wiring
+  is tested, and full unit, coverage, Biome, and Chromium gates passed.
 
 ## Recommended Delivery Sequence
 

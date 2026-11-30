@@ -39,6 +39,33 @@ operator settings. Replace every development-only value before any shared or
 public deployment, and do not reuse the operator password as the session
 signing secret.
 
+### Public deployment security
+
+Before exposing Fla Chess beyond a physically protected development machine:
+
+1. Supply `OPERATOR_PASSWORD` from a secret manager or protected deployment
+   environment. Use a long, unique password and never commit it.
+2. Generate `OPERATOR_SESSION_SECRET` independently with at least 32
+   high-entropy characters. Use a secret manager; do not derive it from the
+   operator password.
+3. Terminate HTTPS at the trusted reverse proxy or ingress, restrict direct
+   access to the application port, and set
+   `OPERATOR_SESSION_SECURE_COOKIE=true`. Keep `Secure` disabled only for
+   explicit local HTTP development.
+4. Preserve the `Host` and `X-Forwarded-Proto` behavior expected by that trusted
+   proxy, and verify a real public request receives a cookie containing
+   `Secure`, `HttpOnly`, and `SameSite=Lax`.
+5. Limit access to the deployment environment and PostgreSQL. The application
+   still expects the deployment platform to provide TLS, network isolation, and
+   edge request controls.
+
+To rotate the operator password, replace `OPERATOR_PASSWORD` and restart the
+application. Existing sessions remain valid because the cookie contains a role
+marker, not a password. To revoke every current session while rotating, replace
+`OPERATOR_SESSION_SECRET` and restart as well; signed cookies from the previous
+secret become invalid immediately. Rotate both values if credential exposure is
+suspected.
+
 Keep `DATABASE_URL` consistent with `POSTGRES_DB`, `POSTGRES_USER`, and
 `POSTGRES_PASSWORD`. URL-encode a password that contains characters reserved
 in a URL.
@@ -73,6 +100,9 @@ set in the shell or container take precedence. For host-run commands, use
 
 ```powershell
 $env:DATABASE_URL = "postgresql+asyncpg://fla_chess:fla_chess@127.0.0.1:5432/fla_chess"
+$env:OPERATOR_PASSWORD = "<long unique password>"
+$env:OPERATOR_SESSION_SECRET = "<at least 32 high-entropy characters>"
+$env:OPERATOR_SESSION_SECURE_COOKIE = "false"
 .\venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 

@@ -78,6 +78,75 @@ def test_system_operator_access_flow(app_page: Page, base_url: str) -> None:
     expect(app_page.get_by_test_id("operator-login-form")).to_be_visible()
 
 
+def test_public_role_cannot_bypass_api_or_admin_boundary(
+    app_page: Page,
+    base_url: str,
+) -> None:
+    player_name = f"E2E Public Player {uuid4().hex[:8]}"
+    player_id: int | None = None
+    password = os.getenv("OPERATOR_PASSWORD", "development-only-change-me")
+    logout = app_page.request.post(f"{base_url}/api/auth/logout")
+    assert logout.ok
+
+    try:
+        assert app_page.request.get(f"{base_url}/").ok
+        assert app_page.request.get(f"{base_url}/api/tournament-summaries").ok
+        assert app_page.request.get(f"{base_url}/api/player-summaries").ok
+
+        created = app_page.request.post(
+            f"{base_url}/api/players",
+            data={"name": player_name},
+        )
+        assert created.ok
+        players = app_page.request.get(
+            f"{base_url}/api/player-summaries",
+        ).json()
+        player_id = int(
+            next(player["id"] for player in players if player["name"] == player_name)
+        )
+
+        blocked_update = app_page.request.patch(
+            f"{base_url}/api/players/{player_id}",
+            data={"name": f"{player_name} changed"},
+        )
+        assert blocked_update.status == 401
+        blocked_delete = app_page.request.delete(
+            f"{base_url}/api/players/{player_id}",
+        )
+        assert blocked_delete.status == 401
+        blocked_tournament = app_page.request.post(
+            f"{base_url}/api/tournaments",
+            data={"name": f"{player_name} tournament"},
+        )
+        assert blocked_tournament.status == 401
+
+        admin = app_page.request.get(
+            f"{base_url}/admin/",
+            max_redirects=0,
+        )
+        assert admin.status == 302
+        assert admin.headers["location"].endswith("/admin/login")
+
+        login = app_page.request.post(
+            f"{base_url}/api/auth/login",
+            data={"password": password},
+        )
+        assert login.ok
+        assert app_page.request.get(f"{base_url}/admin/").ok
+        operator_delete = app_page.request.delete(
+            f"{base_url}/api/players/{player_id}",
+        )
+        assert operator_delete.ok
+        player_id = None
+    finally:
+        if player_id is not None:
+            app_page.request.post(
+                f"{base_url}/api/auth/login",
+                data={"password": password},
+            )
+            app_page.request.delete(f"{base_url}/api/players/{player_id}")
+
+
 def test_player_and_tournament_creation_workflow(
     app_page: Page,
     base_url: str,

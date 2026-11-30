@@ -1283,3 +1283,20 @@
     System-page review showed no overflow.
   - Residual risk: production hardening and complete Q-12 acceptance proof
     remain intentionally scoped to T85.
+
+- [T85](../done/T85_complete_q12_hardening.md): Completed Q-12 hardening and
+  acceptance proof. Deployment examples now carry explicit operator
+  configuration, and the operator guide documents production secret handling,
+  HTTPS/Secure-cookie requirements, proxy and network responsibilities, plus
+  password/session-secret rotation. A deployment-wiring test and live
+  Chromium role-boundary scenario verify public reads and player creation,
+  blocked public updates/deletes/tournament mutations/admin access, and operator
+  API plus SQLAdmin access.
+  - Files: `.env.example`, operator/audit/role documentation, configuration
+    tests, and end-to-end acceptance coverage.
+  - Validation: Biome passed all 12 browser modules; 234 full unit tests passed;
+    branch-aware coverage passed at 88.59%; all 14 Chromium E2E scenarios passed
+    against a rebuilt and migrated Compose stack.
+  - Residual risk: TLS termination, network isolation, edge request controls, and
+    secret-manager selection remain deployment-operator responsibilities by
+    design; multi-operator identity and conflict policy remain non-goals.
