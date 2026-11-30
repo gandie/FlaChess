@@ -208,5 +208,33 @@ Run the full Python suite from the repository root:
 .\venv\Scripts\python.exe -m unittest discover .\tests\
 ```
 
+### End-to-end browser tests
+
+Install the optional Python Playwright and pytest dependencies:
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -e ".[e2e]"
+.\venv\Scripts\python.exe -m playwright install chromium
+```
+
+Start the application and database before running browser tests:
+
+```powershell
+docker compose up --build
+```
+
+Run the end-to-end suite from another terminal with pytest:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
+```
+
+Tests use `http://127.0.0.1:8000` by default. Set `E2E_BASE_URL` to target a
+different running Fla Chess instance:
+
+```powershell
+$env:E2E_BASE_URL = "http://127.0.0.1:8001"
+```
+
 Related implementation notes live in [Design](DESIGN.md), [Data](DATA.md),
 [Automation](AUTOMATION.md), and [Tie-breaks](TIE_BREAKS.md).

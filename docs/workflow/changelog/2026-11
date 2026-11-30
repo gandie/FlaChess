@@ -931,3 +931,15 @@
     discovery passed (194 tests).
   - Residual risk: the currently running Docker image must be rebuilt before
     it serves the corrected static assets.
+
+- [T62](../done/T62_prepare_playwright_e2e_infrastructure.md): Prepared Python
+  Playwright end-to-end testing through pytest. Added an optional `e2e`
+  dependency group, pytest discovery configuration, a configurable base URL
+  fixture, an empty end-to-end test location, and setup/run documentation.
+  - Files: `pyproject.toml`, `pytest.ini`, `tests/e2e/conftest.py`,
+    `docs/GETTING_STARTED.md`, and workflow records.
+  - Validation: Playwright and Chromium installed, pytest-playwright fixtures
+    were discovered, Markdown boundaries passed, `git diff --check` passed,
+    and full unittest discovery passed (194 tests).
+  - Residual risk: browser scenarios and their database seeding/reset policy
+    remain intentionally deferred to future test implementation tasks.
