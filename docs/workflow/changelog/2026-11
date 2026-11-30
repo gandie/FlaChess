@@ -1018,3 +1018,25 @@
     the migrated Chromium E2E gate passed all 8 scenarios.
   - Residual risk: future Black releases allowed by the lower-bound dependency
     may require review and reformatting after an intentional upgrade.
+
+- [T68](../done/T68_document_quality_audit.md): Added `docs/QUALITY.md` with
+  the current software-quality scores, repository strengths, and 12 stable,
+  agent-ready improvement items. Each item records priority, evidence, scope,
+  acceptance criteria, dependencies, likely files, and verification.
+  - Files: `docs/QUALITY.md` and workflow records.
+  - Validation: Markdown boundary validation passed; all 195 unit tests passed;
+    all 8 migrated Chromium E2E scenarios passed; `git diff --check` passed.
+  - Residual risk: recommendations remain planning inputs until an operator
+    selects each item and resolves any explicitly identified policy decisions.
+
+- [T69](../done/T69_require_pr_quality_gates.md): Enabled the `Tests` workflow
+  for every pull request and push to `main` while retaining manual dispatch.
+  Documented `Unit tests` and `End-to-end tests` as the required branch-
+  protection check names and marked quality audit item Q-01 complete.
+  - Files: `.github/workflows/tests.yml`, `docs/E2E_TESTING.md`,
+    `docs/QUALITY.md`, and workflow records.
+  - Validation: workflow YAML structure and job names validated; all 195 unit
+    tests passed; all 8 migrated Chromium E2E scenarios passed; Markdown
+    boundary validation and `git diff --check` passed.
+  - Residual risk: branch-protection rules are GitHub repository settings and
+    must be configured by an operator to require both documented check names.

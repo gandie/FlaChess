@@ -140,11 +140,11 @@ the scenario and tracked by the cleanup fixture. Never point this suite at an
 environment whose records must be preserved without first reviewing cleanup
 and permissions.
 
-### Manual GitHub Actions workflow
+### GitHub Actions workflow
 
-The `Tests` workflow is intentionally limited to `workflow_dispatch`. It does
-not run on pushes or pull requests. In GitHub, open **Actions**, select
-**Tests**, and choose **Run workflow**. Unit tests and end-to-end tests are
+The `Tests` workflow runs for pull requests, pushes to `main`, and manual
+`workflow_dispatch` runs. In GitHub, open **Actions**, select **Tests**, and
+choose **Run workflow** for a manual run. Unit tests and end-to-end tests are
 separate jobs and neither job uses `needs`, so either failure is isolated from
 the other job's test step.
 
@@ -160,7 +160,11 @@ application with PostgreSQL from `docker-compose.yml`, applies Alembic
 migrations, and runs pytest through `docker-compose.ci.yml`. It does not
 install packages into a separately provisioned application container.
 
-After manual runs have been reviewed and approved by the operator, a future
-pull request trigger can be considered. Do that only by deliberately adding a
-`pull_request` event to `.github/workflows/tests.yml`; retain the separate
-cache scopes and jobs unless a demonstrated need requires a redesign.
+Configure `main` branch protection to require both workflow checks:
+
+- `Unit tests`
+- `End-to-end tests`
+
+The workflow supplies and fails these checks; GitHub branch protection is the
+setting that prevents merging while a required check is failing. Keep the
+separate cache scopes and jobs unless a demonstrated need requires a redesign.
