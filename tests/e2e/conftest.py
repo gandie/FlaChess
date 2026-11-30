@@ -50,6 +50,16 @@ def app_page(page: Page, base_url: str) -> Iterator[Page]:
     errors: list[str] = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("dialog", lambda dialog: dialog.accept())
+    login = page.request.post(
+        f"{base_url}/api/auth/login",
+        data={
+            "password": os.getenv(
+                "OPERATOR_PASSWORD",
+                "development-only-change-me",
+            ),
+        },
+    )
+    assert login.ok, f"Operator login failed: {login.status} {login.text()}"
     page.goto(base_url, wait_until="domcontentloaded")
     yield page
     assert not errors, f"Uncaught browser errors: {errors}"

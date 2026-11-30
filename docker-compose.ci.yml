@@ -28,6 +28,7 @@ services:
       - chromium
     environment:
       E2E_BASE_URL: http://fla-chess:8000
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD-}
     depends_on:
       app:
         condition: service_healthy

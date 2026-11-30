@@ -4,6 +4,7 @@ import unittest
 from types import SimpleNamespace
 from typing import AsyncIterator
 
+from authentication import authenticate_operator
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
@@ -91,6 +92,7 @@ class ActivationSession:
 class TournamentStructureRouteTests(unittest.TestCase):
     def setUp(self) -> None:
         self.client = TestClient(app)
+        authenticate_operator(self.client)
 
     def tearDown(self) -> None:
         app.dependency_overrides.clear()

@@ -157,6 +157,8 @@ Protect all mutation methods under `/api`, retain only login and player creation
 as public exceptions, and normalize protected failures to JSON `401`. Add a route
 matrix test so new mutation routes cannot silently become public.
 
+**Completed by T82.**
+
 ### 3. Protect SQLAdmin with the shared operator session
 
 Connect SQLAdmin to the shared authentication backend. Verify anonymous access

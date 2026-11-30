@@ -59,11 +59,6 @@ async def logout(
     request: Request,
     response: Response,
 ) -> OperatorSessionResponse:
-    if not request.state.operator_authenticated:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Operator authentication required",
-        )
     response.delete_cookie(OPERATOR_COOKIE_NAME, path="/")
     return OperatorSessionResponse(role="PUBLIC")
 

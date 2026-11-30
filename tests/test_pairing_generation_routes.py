@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from typing import AsyncIterator
 from unittest.mock import AsyncMock, patch
 
+from authentication import authenticate_operator
 from fastapi.testclient import TestClient
 
 from app.database import get_session
@@ -160,6 +161,7 @@ class PairingPreviewDomainTests(unittest.IsolatedAsyncioTestCase):
 class PairingGenerationRouteTests(unittest.TestCase):
     def setUp(self) -> None:
         self.client = TestClient(app)
+        authenticate_operator(self.client)
 
     def tearDown(self) -> None:
         app.dependency_overrides.clear()

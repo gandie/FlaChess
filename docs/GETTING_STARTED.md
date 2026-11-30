@@ -100,8 +100,10 @@ cookie stores only the operator role marker, expires after 14 days, and has the
 Secure attribute when `OPERATOR_SESSION_SECURE_COOKIE=true`. Rotating the
 session secret invalidates existing sessions.
 
-These endpoints establish session state only. Existing mutation APIs and
-SQLAdmin remain unauthenticated until their dedicated Q-12 tasks are complete.
+Every `POST`, `PUT`, `PATCH`, or `DELETE` under `/api` now requires an operator
+session except `POST /api/auth/login` and `POST /api/players`. Public reads and
+player creation remain available. SQLAdmin remains unauthenticated until its
+dedicated Q-12 task is complete.
 
 ## First tournament
 

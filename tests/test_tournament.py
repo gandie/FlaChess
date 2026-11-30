@@ -4,6 +4,7 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from typing import AsyncIterator
 
+from authentication import authenticate_operator
 from fastapi.testclient import TestClient
 from sqlalchemy import BigInteger, DateTime, String, Text
 
@@ -117,6 +118,7 @@ class TournamentSchemaTests(unittest.TestCase):
 class TournamentRouteTests(unittest.TestCase):
     def setUp(self) -> None:
         self.client = TestClient(app)
+        authenticate_operator(self.client)
 
     def tearDown(self) -> None:
         app.dependency_overrides.clear()

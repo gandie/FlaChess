@@ -9,11 +9,13 @@ from fastapi.testclient import TestClient
 
 from app.auth import (
     OPERATOR_COOKIE_NAME,
+    PUBLIC_MUTATION_ROUTES,
     OperatorConfig,
     OperatorConfigurationError,
     OperatorSessionMiddleware,
     load_operator_config,
 )
+from app.main import app as main_app
 from app.routes.auth import router
 
 VALID_ENVIRONMENT = {
@@ -172,3 +174,54 @@ class OperatorSessionRouteTests(unittest.TestCase):
             self.client.get("/api/auth/session").json(),
             {"role": "PUBLIC"},
         )
+
+
+class OperatorAuthorizationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.handler_called = False
+        app = FastAPI()
+        app.state.operator_config = None
+
+        @app.post("/api/protected")
+        async def protected() -> dict[str, bool]:
+            self.handler_called = True
+            return {"ok": True}
+
+        @app.post("/api/players")
+        async def create_player() -> dict[str, bool]:
+            self.handler_called = True
+            return {"ok": True}
+
+        app.add_middleware(OperatorSessionMiddleware)
+        self.client = TestClient(app)
+
+    def test_registered_public_mutation_matrix_is_minimal(self) -> None:
+        actual_public_mutations = set()
+        actual_mutations = set()
+        paths = main_app.openapi()["paths"]
+        for path, operations in paths.items():
+            for method in operations:
+                route = (method.upper(), path)
+                if method in {"post", "put", "patch", "delete"}:
+                    actual_mutations.add(route)
+                    if route in PUBLIC_MUTATION_ROUTES:
+                        actual_public_mutations.add(route)
+
+        self.assertEqual(actual_public_mutations, PUBLIC_MUTATION_ROUTES)
+        self.assertTrue(PUBLIC_MUTATION_ROUTES.issubset(actual_mutations))
+
+    def test_public_player_creation_reaches_handler(self) -> None:
+        response = self.client.post("/api/players")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(self.handler_called)
+
+    def test_protected_public_mutation_returns_json_401_before_handler(self) -> None:
+        response = self.client.post("/api/protected")
+
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(
+            response.json(),
+            {"detail": "Operator authentication required"},
+        )
+        self.assertFalse(self.handler_called)

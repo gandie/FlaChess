@@ -6,10 +6,19 @@ from typing import Any
 
 from itsdangerous import BadData, URLSafeTimedSerializer
 from starlette.datastructures import Headers
+from starlette.responses import JSONResponse
+from starlette.status import HTTP_401_UNAUTHORIZED
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 OPERATOR_COOKIE_NAME = "fla_chess_operator"
 OPERATOR_SESSION_MAX_AGE = 14 * 24 * 60 * 60
+PUBLIC_MUTATION_ROUTES = frozenset(
+    {
+        ("POST", "/api/auth/login"),
+        ("POST", "/api/players"),
+    }
+)
+_MUTATION_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _SESSION_SALT = "fla-chess-operator-session"
 _MINIMUM_SECRET_LENGTH = 32
 
@@ -74,7 +83,26 @@ class OperatorSessionMiddleware:
     ) -> None:
         if scope["type"] == "http":
             self._set_operator_state(scope)
+            if self._operator_required(scope):
+                response = JSONResponse(
+                    {"detail": "Operator authentication required"},
+                    status_code=HTTP_401_UNAUTHORIZED,
+                )
+                await response(scope, receive, send)
+                return
         await self.app(scope, receive, send)
+
+    @staticmethod
+    def _operator_required(scope: Scope) -> bool:
+        path = scope.get("path")
+        method = scope.get("method")
+        if not isinstance(path, str) or not isinstance(method, str):
+            return False
+        if not path.startswith("/api/") or method not in _MUTATION_METHODS:
+            return False
+        if (method, path.rstrip("/")) in PUBLIC_MUTATION_ROUTES:
+            return False
+        return not scope.get("state", {}).get("operator_authenticated", False)
 
     @staticmethod
     def _set_operator_state(scope: Scope) -> None:

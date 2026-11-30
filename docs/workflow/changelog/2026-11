@@ -1240,3 +1240,17 @@
     Compose stack; Markdown boundaries passed.
   - Residual risk: this foundation does not yet protect mutation APIs or
     SQLAdmin, which remain the explicit scope of T82 and T83.
+
+- [T82](../done/T82_enforce_api_mutation_authorization.md): Added a centralized
+  default-deny authorization boundary for API mutations. Authenticated operator
+  sessions now control every `POST`, `PUT`, `PATCH`, and `DELETE` under `/api`;
+  only operator login and player creation remain public mutations. Unauthorized
+  requests return JSON `401` before route or database handlers run, while a route
+  inventory test prevents new mutation routes from becoming silently public.
+  - Files: `app/auth.py`, `app/routes/auth.py`, unit and browser test setup,
+    CI/Compose operator configuration, and role/operator documentation.
+  - Validation: 232 full unit tests passed; branch-aware coverage passed at
+    88.59%; all 12 Chromium E2E scenarios passed against a rebuilt and migrated
+    Compose stack; Markdown and route-matrix boundaries passed.
+  - Residual risk: SQLAdmin and frontend role controls remain intentionally
+    scoped to T83 and T84.
