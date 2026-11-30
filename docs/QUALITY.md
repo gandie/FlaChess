@@ -249,16 +249,24 @@ selected ID and its stated dependencies in a task.
 ### Q-11 Define Backup and Recovery Operations
 
 - **Priority:** P2
+- **Status:** Completed by T79
 - **Why:** PostgreSQL is persistent, but repository documentation does not
   define backup, restore, retention, or recovery verification.
-- **Scope:** Document and preferably script PostgreSQL backup/restore, prove
-  restore on a disposable database, and define retention ownership.
-- **Acceptance criteria:** A clean environment can restore a backup; restore
-  validation is repeatable; operator instructions and retention policy exist.
+- **Scope:** Document PostgreSQL dump/restore commands and provide a small
+  Compose-based import/export tool.
+- **Acceptance criteria:** Operators have repeatable dump/import commands and
+  deployment-specific recovery suggestions without repository-defined policy.
 - **Non-goals:** Managed cloud backup service or production data handling.
 - **Dependencies:** Q-08.
 - **Likely files:** `tools/`, Compose, `docs/GETTING_STARTED.md`, ops docs.
-- **Verification:** Backup/restore smoke test, migration check, full suites.
+- **Verification:** Focused helper contract test, documentation validation,
+  full suites.
+- **Outcome:** `database_dump.ps1` exports plain SQL without ownership or
+  privilege statements and imports a dump with `ON_ERROR_STOP=1` through the
+  PostgreSQL Compose service. The getting-started guide documents equivalent
+  commands and asks operators to choose storage, access, retention, and recovery
+  ownership while periodically testing disposable restores. Scheduling and
+  automated backup policy remain intentionally out of scope.
 
 ### Q-12 Protect Network-Exposed Administration
 

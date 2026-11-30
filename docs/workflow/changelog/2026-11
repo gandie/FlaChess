@@ -1196,3 +1196,17 @@
     done-task evaluation boundary validation passed.
   - Residual risk: none identified; external observability and sensitive request
     capture remain intentional non-goals.
+
+- [T79](../done/T79_document_database_dump_tools.md): Added a PowerShell helper
+  for exporting and importing plain PostgreSQL SQL dumps through Compose.
+  Operator documentation now includes helper and direct-command examples plus
+  suggestions for access control, storage, retention, and disposable restore
+  verification without defining a production backup policy.
+  - Files: `.gitignore`, `tools/database_dump.ps1`,
+    `tests/test_database_tools.py`, `docs/GETTING_STARTED.md`,
+    `docs/QUALITY.md`, and workflow records.
+  - Validation: 5 focused database-tool tests, PowerShell syntax parsing,
+    Markdown boundaries, 217 full unit tests, 88.22% branch-aware coverage, and
+    all 12 Chromium E2E scenarios passed.
+  - Residual risk: none identified; scheduling, backup storage, encryption,
+    retention policy, and recovery ownership remain operator decisions.

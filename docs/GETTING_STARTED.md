@@ -202,6 +202,44 @@ The helper uses the `.env.example` development values (`fla_chess` for
 settings change. It stops on SQL errors and passes an inline query as one
 argument to `psql -c`, or streams a selected SQL file through standard input.
 
+## PostgreSQL dumps
+
+With the PostgreSQL Compose service running, export a plain SQL dump through the
+repository helper:
+
+```powershell
+.\tools\database_dump.ps1 -Export .\backups\fla_chess.sql
+```
+
+Import a dump into an empty `fla_chess` database:
+
+```powershell
+.\tools\database_dump.ps1 -Import .\backups\fla_chess.sql
+```
+
+The helper creates the export directory when needed, omits ownership and
+privilege statements for portability, and stops imports on the first SQL error.
+Use the same `.env.example` development credentials as `psql.ps1`; update the
+`-U` and `-d` values in both helpers when the Compose database settings change.
+
+The equivalent direct commands are:
+
+```powershell
+docker compose exec -T postgres pg_dump -U fla_chess -d fla_chess `
+  --format=plain --no-owner --no-privileges |
+  Set-Content -LiteralPath .\backups\fla_chess.sql -Encoding utf8
+
+Get-Content -LiteralPath .\backups\fla_chess.sql -Raw |
+  docker compose exec -T postgres psql -U fla_chess -d fla_chess `
+  -v ON_ERROR_STOP=1
+```
+
+Treat dumps as sensitive application data: keep them out of version control,
+restrict access, choose storage and retention appropriate to the deployment,
+and periodically verify a restore into a disposable empty database. These
+commands are operator tools and examples only; they do not schedule backups,
+replicate them, enforce retention, or define recovery ownership.
+
 ## Database migrations
 
 Fla Chess uses an async Alembic environment configured through `DATABASE_URL`

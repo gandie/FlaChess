@@ -34,6 +34,19 @@ class DatabaseToolTests(unittest.TestCase):
         self.assertIn("Get-Content -LiteralPath $File -Raw", helper)
         self.assertIn('"-c", $Query', helper)
 
+    def test_database_dump_helper_supports_plain_export_and_import(self) -> None:
+        helper = (TOOLS / "database_dump.ps1").read_text(encoding="utf-8")
+
+        self.assertIn('ParameterSetName = "Export"', helper)
+        self.assertIn('ParameterSetName = "Import"', helper)
+        self.assertIn('"pg_dump"', helper)
+        self.assertIn('"--format=plain"', helper)
+        self.assertIn('"--no-owner"', helper)
+        self.assertIn('"--no-privileges"', helper)
+        self.assertIn("Set-Content -LiteralPath $exportPath -Encoding utf8", helper)
+        self.assertIn("Get-Content -LiteralPath $Import -Raw", helper)
+        self.assertIn('"ON_ERROR_STOP=1"', helper)
+
     def test_ci_checks_clean_database_migration_head_and_drift(self) -> None:
         workflow = TEST_WORKFLOW.read_text(encoding="utf-8")
 
