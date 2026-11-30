@@ -38,6 +38,8 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 COPY pytest.ini ./
 COPY Dockerfile ./
+COPY .env.example ./
+COPY docker-compose.yml ./
 COPY AGENTS.md ./
 COPY .github ./.github
 COPY docs/workflow ./docs/workflow

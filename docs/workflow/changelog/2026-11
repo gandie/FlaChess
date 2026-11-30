@@ -1300,3 +1300,7 @@
   - Residual risk: TLS termination, network isolation, edge request controls, and
     secret-manager selection remain deployment-operator responsibilities by
     design; multi-operator identity and conflict policy remain non-goals.
+  - Follow-up validation: the T85 deployment-wiring test initially failed in
+    the GitHub unit image because that image did not copy `.env.example` or
+    `docker-compose.yml`. The Docker unit stage now copies both repository
+    inputs, and the exact containerized unit/coverage commands pass.

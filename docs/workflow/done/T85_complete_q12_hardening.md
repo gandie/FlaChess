@@ -58,6 +58,7 @@ API, SQLAdmin, and browser surfaces, and close Q-12.
 ## Target Files
 - `.env.example`
 - `docker-compose.yml`
+- `Dockerfile`
 - `docs/GETTING_STARTED.md`
 - `docs/ROLES.md`
 - `docs/QUALITY.md`
@@ -71,6 +72,8 @@ API, SQLAdmin, and browser surfaces, and close Q-12.
 - `.\venv\Scripts\python.exe -m coverage report` passed at 88.59% coverage.
 - `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium` passed all
   14 scenarios against a rebuilt, migrated Compose stack.
+- The GitHub unit image was rebuilt and its exact unit/coverage commands passed
+  after adding `.env.example` and `docker-compose.yml` to test-image inputs.
 
 ## Rollback
 Restore the previous Q-12 status and remove only the final acceptance tests and
