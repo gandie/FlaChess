@@ -18,6 +18,12 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.config import load_environment
 from app.main import app
 
+VALID_OPERATOR_ENVIRONMENT = {
+    "OPERATOR_PASSWORD": "operator-password",
+    "OPERATOR_SESSION_SECRET": "0123456789abcdef0123456789abcdef",
+    "OPERATOR_SESSION_SECURE_COOKIE": "false",
+}
+
 
 class UnavailableConnection:
     async def __aenter__(self) -> None:
@@ -142,7 +148,10 @@ class AppTests(unittest.TestCase):
         with (
             patch.dict(
                 os.environ,
-                {"DATABASE_URL": "postgresql+asyncpg://user:password@localhost/db"},
+                {
+                    "DATABASE_URL": "postgresql+asyncpg://user:password@localhost/db",
+                    **VALID_OPERATOR_ENVIRONMENT,
+                },
             ),
             patch("app.main.create_async_engine", return_value=UnavailableEngine()),
             patch("app.main.async_sessionmaker", return_value=object()),
@@ -159,7 +168,10 @@ class AppTests(unittest.TestCase):
         with (
             patch.dict(
                 os.environ,
-                {"DATABASE_URL": "postgresql+asyncpg://user:password@localhost/db"},
+                {
+                    "DATABASE_URL": "postgresql+asyncpg://user:password@localhost/db",
+                    **VALID_OPERATOR_ENVIRONMENT,
+                },
             ),
             patch("app.main.create_async_engine", return_value=engine),
             patch("app.main.async_sessionmaker", return_value=object()),
@@ -171,6 +183,28 @@ class AppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(str(engine.connection.statement), "SELECT 1")
         self.assertTrue(engine.disposed)
+
+    def test_database_startup_fails_without_operator_configuration(self) -> None:
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "DATABASE_URL": ("postgresql+asyncpg://user:password@localhost/db"),
+                    "OPERATOR_PASSWORD": "",
+                    "OPERATOR_SESSION_SECRET": "",
+                    "OPERATOR_SESSION_SECURE_COOKIE": "",
+                },
+            ),
+            patch("app.main.create_async_engine") as create_engine,
+            self.assertRaisesRegex(
+                RuntimeError,
+                "OPERATOR_PASSWORD",
+            ),
+        ):
+            with TestClient(app):
+                pass
+
+        create_engine.assert_not_called()
 
     def test_dotenv_loads_without_overriding_process_environment(self) -> None:
         with TemporaryDirectory() as temp_dir:

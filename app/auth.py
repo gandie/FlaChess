@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from typing import Any
+
+from itsdangerous import BadData, URLSafeTimedSerializer
+from starlette.datastructures import Headers
+from starlette.types import ASGIApp, Receive, Scope, Send
+
+OPERATOR_COOKIE_NAME = "fla_chess_operator"
+OPERATOR_SESSION_MAX_AGE = 14 * 24 * 60 * 60
+_SESSION_SALT = "fla-chess-operator-session"
+_MINIMUM_SECRET_LENGTH = 32
+
+
+class OperatorConfigurationError(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True)
+class OperatorConfig:
+    password: str
+    session_secret: str
+    secure_cookie: bool
+
+
+def load_operator_config() -> OperatorConfig:
+    password = os.getenv("OPERATOR_PASSWORD", "").strip()
+    session_secret = os.getenv("OPERATOR_SESSION_SECRET", "").strip()
+    secure_cookie = os.getenv("OPERATOR_SESSION_SECURE_COOKIE", "").strip().lower()
+
+    if not password:
+        raise OperatorConfigurationError("OPERATOR_PASSWORD must be configured")
+    if len(session_secret) < _MINIMUM_SECRET_LENGTH:
+        raise OperatorConfigurationError(
+            "OPERATOR_SESSION_SECRET must contain at least 32 characters"
+        )
+    if secure_cookie not in {"true", "false"}:
+        raise OperatorConfigurationError(
+            "OPERATOR_SESSION_SECURE_COOKIE must be 'true' or 'false'"
+        )
+
+    return OperatorConfig(
+        password=password,
+        session_secret=session_secret,
+        secure_cookie=secure_cookie == "true",
+    )
+
+
+def create_operator_session(config: OperatorConfig) -> str:
+    serializer = URLSafeTimedSerializer(config.session_secret, salt=_SESSION_SALT)
+    return serializer.dumps("OPERATOR")
+
+
+def is_operator_session(config: OperatorConfig, token: str) -> bool:
+    serializer = URLSafeTimedSerializer(config.session_secret, salt=_SESSION_SALT)
+    try:
+        role = serializer.loads(token, max_age=OPERATOR_SESSION_MAX_AGE)
+    except BadData:
+        return False
+    return isinstance(role, str) and role == "OPERATOR"
+
+
+class OperatorSessionMiddleware:
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(
+        self,
+        scope: Scope,
+        receive: Receive,
+        send: Send,
+    ) -> None:
+        if scope["type"] == "http":
+            self._set_operator_state(scope)
+        await self.app(scope, receive, send)
+
+    @staticmethod
+    def _set_operator_state(scope: Scope) -> None:
+        config = getattr(scope["app"].state, "operator_config", None)
+        token = Headers(scope=scope).get("cookie")
+        authenticated = False
+        if isinstance(config, OperatorConfig) and token:
+            for part in token.split(";"):
+                name, separator, value = part.strip().partition("=")
+                if separator and name == OPERATOR_COOKIE_NAME:
+                    authenticated = is_operator_session(config, value)
+                    break
+
+        state: dict[str, Any] = scope.setdefault("state", {})
+        state["operator_authenticated"] = authenticated

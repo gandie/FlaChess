@@ -25,6 +25,10 @@ from app.admin import (
     TournamentSectionAdmin,
 )
 from app.api import router as api_router
+from app.auth import (
+    OperatorSessionMiddleware,
+    load_operator_config,
+)
 from app.config import load_environment
 from app.runtime_errors import RuntimeErrorMiddleware
 from app.web import STATIC_DIR, router as web_router
@@ -39,12 +43,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     engine: AsyncEngine | None = None
     app.state.session_factory = None
     app.state.database_engine = None
+    app.state.operator_config = None
 
     if not database_url:
         logger.warning(
             "DATABASE_URL is not set; starting without a database connection"
         )
     else:
+        app.state.operator_config = load_operator_config()
         engine = create_async_engine(database_url)
         app.state.database_engine = engine
         app.state.session_factory = async_sessionmaker(
@@ -85,6 +91,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 app = FastAPI(title="Fla Chess", lifespan=lifespan)
 app.add_middleware(RuntimeErrorMiddleware)
+app.add_middleware(OperatorSessionMiddleware)
 app.include_router(api_router, prefix="/api")
 app.include_router(web_router)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

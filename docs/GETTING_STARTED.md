@@ -24,7 +24,20 @@ Open:
 
 PostgreSQL is published on port `5432`. Compose reads `DATABASE_URL` and the
 PostgreSQL initialization settings from `.env`, which is ignored by Git. The
-checked-in `.env.example` uses development-only credentials.
+checked-in `.env.example` uses development-only database and operator
+credentials. Configure all three operator settings before starting a
+database-backed application:
+
+- `OPERATOR_PASSWORD` is the one shared operator login password.
+- `OPERATOR_SESSION_SECRET` signs the operator session cookie and must contain
+  at least 32 characters.
+- `OPERATOR_SESSION_SECURE_COOKIE` is `true` behind public HTTPS or `false` for
+  local HTTP development.
+
+Startup fails when a database-backed application has missing or malformed
+operator settings. Replace every development-only value before any shared or
+public deployment, and do not reuse the operator password as the session
+signing secret.
 
 Keep `DATABASE_URL` consistent with `POSTGRES_DB`, `POSTGRES_USER`, and
 `POSTGRES_PASSWORD`. URL-encode a password that contains characters reserved
@@ -73,6 +86,22 @@ the database. `GET /api/ready` is the deployment readiness check: it returns
 revisions match the migration script heads. It returns `503` with `database` or
 `migrations` status details when configuration, connectivity, or migration
 state is not usable.
+
+## Operator session foundation
+
+The shared operator credential is managed through:
+
+- `POST /api/auth/login` with `{"password": "..."}`;
+- `GET /api/auth/session` for the current `PUBLIC` or `OPERATOR` role;
+- `POST /api/auth/logout` to clear an authenticated session.
+
+Successful login creates a signed, HTTP-only, SameSite Lax cookie. The session
+cookie stores only the operator role marker, expires after 14 days, and has the
+Secure attribute when `OPERATOR_SESSION_SECURE_COOKIE=true`. Rotating the
+session secret invalidates existing sessions.
+
+These endpoints establish session state only. Existing mutation APIs and
+SQLAdmin remain unauthenticated until their dedicated Q-12 tasks are complete.
 
 ## First tournament
 

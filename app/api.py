@@ -10,6 +10,7 @@ from app.models import (
     TournamentSection,
 )
 from app.routes.crud import router as crud_router
+from app.routes.auth import router as auth_router
 from app.routes.games import router as games_router
 from app.routes.lifecycle import router as lifecycle_router
 from app.routes.memberships import router as memberships_router
@@ -29,6 +30,7 @@ from app.tournament_standings import (
 )
 
 router = APIRouter()
+router.include_router(auth_router)
 router.include_router(crud_router)
 router.include_router(tiebreaks_router)
 router.include_router(memberships_router)

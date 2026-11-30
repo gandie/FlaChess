@@ -1224,3 +1224,19 @@
   - Residual risk: Q-12 remains unimplemented until the five planned tasks land;
     deployment-level TLS termination and edge rate limiting remain operator
     infrastructure concerns.
+
+- [T81](../done/T81_add_operator_session_foundation.md): Added the Q-12 operator
+  session foundation. Database-backed startup now fails unless the shared
+  password, signing secret, and explicit secure-cookie mode are valid. Login,
+  role-status, and logout endpoints use one signed, HTTP-only, SameSite Lax,
+  14-day cookie, with wrong and tampered sessions remaining public. Existing
+  API mutations and SQLAdmin remain intentionally unauthenticated until later
+  tasks.
+  - Files: `app/auth.py`, `app/routes/auth.py`, `app/main.py`, `app/api.py`,
+    `pyproject.toml`, deployment examples, focused tests, and role/operator
+    documentation.
+  - Validation: 229 full unit tests passed; branch-aware coverage passed at
+    88.57%; all 12 Chromium E2E scenarios passed against a rebuilt and migrated
+    Compose stack; Markdown boundaries passed.
+  - Residual risk: this foundation does not yet protect mutation APIs or
+    SQLAdmin, which remain the explicit scope of T82 and T83.

@@ -50,7 +50,8 @@ cookie:
 3. Successful sign-in writes only an operator-role marker to the signed server
    session. The password and password-derived value are not stored in cookies.
 4. The cookie is HTTP-only and SameSite Lax. Public HTTPS deployment sets its
-   Secure flag; local HTTP development may explicitly disable that flag.
+   Secure flag; local HTTP development may explicitly disable that flag. The
+   cookie and signed timestamp expire after 14 days.
 5. A public session-status endpoint reports whether the current browser is
    `PUBLIC` or `OPERATOR`; it exposes no credential or secret.
 6. An operator-only sign-out endpoint clears the session. Signing-secret
@@ -147,6 +148,8 @@ Add operator configuration validation, the shared session service, login,
 session-status, logout, and secure cookie middleware. Start fail-closed when
 the database-backed app lacks valid security configuration. Test valid and
 invalid configuration, wrong passwords, session creation, and logout.
+
+**Completed by T81.**
 
 ### 2. Enforce the default-deny API mutation boundary
 

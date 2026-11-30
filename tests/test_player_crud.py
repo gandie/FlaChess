@@ -76,7 +76,12 @@ class PlayerCrudAdminTests(unittest.TestCase):
         with (
             patch.dict(
                 os.environ,
-                {"DATABASE_URL": "postgresql+asyncpg://user:password@localhost/db"},
+                {
+                    "DATABASE_URL": "postgresql+asyncpg://user:password@localhost/db",
+                    "OPERATOR_PASSWORD": "operator-password",
+                    "OPERATOR_SESSION_SECRET": ("0123456789abcdef0123456789abcdef"),
+                    "OPERATOR_SESSION_SECURE_COOKIE": "false",
+                },
             ),
             patch("app.main.create_async_engine", return_value=engine),
             patch("app.main.async_sessionmaker", return_value=object()),
