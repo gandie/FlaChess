@@ -1,36 +1,60 @@
-FROM python:3.12-slim AS source
+FROM python:3.12.8-slim AS python
 
 WORKDIR /app
 
 COPY pyproject.toml ./
+COPY app/__init__.py ./app/__init__.py
+
+
+FROM python AS runtime-dependencies
+
+RUN pip install --no-cache-dir . \
+    && pip check
+
+
+FROM runtime-dependencies AS development-dependencies
+
+RUN pip install --no-cache-dir ".[dev]" \
+    && pip check
+
+
+FROM runtime-dependencies AS e2e-dependencies
+
+RUN pip install --no-cache-dir ".[e2e]" \
+    && pip check
+
+
+FROM runtime-dependencies AS base
+
 COPY app ./app
 COPY alembic.ini ./
 COPY migrations ./migrations
 
 
-FROM source AS base
+FROM development-dependencies AS unit-tests
 
-RUN pip install --no-cache-dir .
-
-
-FROM base AS unit-tests
-
-RUN pip install --no-cache-dir ".[dev]"
-
+COPY app ./app
+COPY alembic.ini ./
+COPY migrations ./migrations
 COPY pytest.ini ./
+COPY Dockerfile ./
 COPY tests ./tests
 COPY tools ./tools
 
 CMD ["python", "-m", "unittest", "discover", "tests"]
 
 
-FROM source AS e2e-tests
+FROM e2e-dependencies AS e2e-tests
 
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends libatomic1 \
-    && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir ".[e2e]" \
-    && python -m playwright install --with-deps chromium
+    && rm -rf /var/lib/apt/lists/*
+
+COPY app ./app
+COPY alembic.ini ./
+COPY migrations ./migrations
+
+RUN python -m playwright install --with-deps chromium
 
 COPY pytest.ini ./
 COPY tests ./tests

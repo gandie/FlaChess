@@ -40,6 +40,10 @@ Install the optional browser-test dependencies and Chromium:
 .\venv\Scripts\python.exe -m playwright install chromium
 ```
 
+The E2E group is fully pinned in `pyproject.toml`, including its transitive
+dependencies. After installation, `pip check` verifies that the pinned browser
+test and runtime dependency sets remain compatible.
+
 Start a migrated application and PostgreSQL from the repository root:
 
 ```powershell

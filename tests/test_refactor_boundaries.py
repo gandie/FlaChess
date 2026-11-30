@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -13,6 +14,50 @@ from boundary_checks.refactor_boundaries import (
 
 
 class RefactorBoundaryTests(unittest.TestCase):
+    def test_python_dependencies_are_exactly_pinned(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        config = tomllib.loads(
+            (repo_root / "pyproject.toml").read_text(encoding="utf-8")
+        )
+
+        dependency_groups = [
+            config["build-system"]["requires"],
+            config["project"]["dependencies"],
+            *config["project"]["optional-dependencies"].values(),
+        ]
+
+        for dependencies in dependency_groups:
+            for dependency in dependencies:
+                with self.subTest(dependency=dependency):
+                    self.assertIn("==", dependency)
+                    self.assertNotIn("<", dependency)
+                    self.assertNotIn(">", dependency)
+
+    def test_installed_dependencies_are_compatible(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        result = subprocess.run(
+            [sys.executable, "-m", "pip", "check"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_docker_installs_dependencies_before_application_sources(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        dockerfile = (repo_root / "Dockerfile").read_text(encoding="utf-8")
+
+        self.assertLess(
+            dockerfile.index("COPY pyproject.toml ./"),
+            dockerfile.index("RUN pip install --no-cache-dir ."),
+        )
+        self.assertLess(
+            dockerfile.index("RUN pip install --no-cache-dir ."),
+            dockerfile.index("COPY app ./app"),
+        )
+
     def test_python_sources_pass_ruff(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent
         result = subprocess.run(

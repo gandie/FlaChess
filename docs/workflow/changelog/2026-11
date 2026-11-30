@@ -1060,3 +1060,21 @@
   - Residual risk: future Ruff releases allowed by the lower-bound dependency
     may introduce new findings and require an intentional review or ruleset
     adjustment.
+
+- [T71](../done/T71_pin_dependencies_in_pyproject.md): Replaced open Python
+  dependency lower bounds with exact runtime, development, and E2E closure pins
+  in `pyproject.toml`. Docker now installs each pinned dependency tier before
+  copying full application sources, allowing source-only image rebuilds to
+  reuse the dependency layers, while CI and hosts continue to install directly
+  from the same project metadata.
+  - Files: `pyproject.toml`, `Dockerfile`,
+    `tests/test_refactor_boundaries.py`, `docs/GETTING_STARTED.md`,
+    `docs/E2E_TESTING.md`, `docs/QUALITY.md`, and workflow records.
+  - Validation: pinned editable install and `pip check` passed; repeated Docker
+    builds reused the runtime and development install layers; Ruff, Black, and
+    dependency boundary checks passed; all 199 host and pinned-container unit
+    tests passed; all 8 migrated Chromium E2E scenarios passed; Markdown
+    boundary validation passed.
+  - Residual risk: dependency updates remain an intentional reviewed change to
+    the exact pins in `pyproject.toml`, with the documented compatibility and
+    full test gates rerun.

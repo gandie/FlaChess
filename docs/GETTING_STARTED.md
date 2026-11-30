@@ -38,6 +38,21 @@ into the existing virtual environment:
 .\venv\Scripts\python.exe -m pip install -e ".[dev]"
 ```
 
+`pyproject.toml` is the only dependency source. Every direct and transitive
+Python package is pinned, so a clean install reproduces the reviewed
+environment:
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\venv\Scripts\python.exe -m pip check
+```
+
+To update a dependency set, intentionally change its exact pins in
+`pyproject.toml`, install it, run `pip check`, and then run the full unit and E2E
+gates before reviewing the change. Docker installs runtime, development, and
+E2E dependencies in layers created before application sources are copied, so
+source-only rebuilds reuse the pinned dependency layers.
+
 FastAPI and Alembic automatically load the project-root `.env`. Values already
 set in the shell or container take precedence. For host-run commands, use
 `127.0.0.1` instead of the Compose hostname `postgres`:

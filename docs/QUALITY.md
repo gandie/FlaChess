@@ -85,16 +85,21 @@ selected ID and its stated dependencies in a task.
 ### Q-03 Lock Python and Quality Dependencies
 
 - **Priority:** P0
+- **Status:** Completed by T71
 - **Why:** Open lower bounds in `pyproject.toml` allow CI, Docker, and hosts to
   resolve different transitive versions over time.
-- **Scope:** Select one standard lock workflow, produce a reviewed lock artifact,
-  and use it in Docker and CI installs.
+- **Scope:** Use exact pins in `pyproject.toml` as the reviewed lock surface and
+  reuse those pins in Docker and CI installs.
 - **Acceptance criteria:** A documented command reproduces the dependency set;
   CI and Docker use the locked set; package compatibility passes.
 - **Non-goals:** Automatic dependency upgrades or runtime dependency redesign.
-- **Dependencies:** Decide lock tool before implementation.
-- **Likely files:** `pyproject.toml`, lock file, `Dockerfile`, CI, setup docs.
-- **Verification:** Frozen install, `pip check`, full unit and E2E suites.
+- **Dependencies:** None.
+- **Files:** `pyproject.toml`, `Dockerfile`, setup docs, boundary tests.
+- **Verification:** Exact-pin boundary, `pip check`, cached Docker dependency
+  stages, full unit suite, and full E2E suite.
+- **Outcome:** Runtime, development, and E2E dependency closures are pinned in
+  `pyproject.toml`; hosts, Docker, and CI consume the same definitions; Docker
+  dependency layers are established before application-source copies.
 
 ### Q-04 Add Static Type Checking
 
