@@ -271,12 +271,14 @@ selected ID and its stated dependencies in a task.
 ### Q-12 Protect Network-Exposed Administration
 
 - **Priority:** P2, mandatory before public deployment
+- **Status:** Identity and authorization plan defined by T80; implementation
+  pending.
 - **Why:** SQLAdmin and mutation APIs are unauthenticated. The current
   physically protected single-operator assumption does not transfer to a
   shared or internet-facing environment.
-- **Scope:** Decide identity and authorization semantics first; then protect
-  operator APIs and SQLAdmin consistently; retain read-only spectator behavior
-  where explicitly approved.
+- **Scope:** Implement the role and delivery contract in `docs/ROLES.md`;
+  protect operator APIs and SQLAdmin consistently; retain public read-only
+  spectator behavior and public player creation.
 - **Acceptance criteria:** Unauthorized access cannot mutate data or open admin;
   approved operator roles can perform existing workflows; tests cover boundary
   cases; deployment fails closed when security configuration is absent.

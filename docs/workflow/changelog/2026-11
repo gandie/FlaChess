@@ -1210,3 +1210,17 @@
     all 12 Chromium E2E scenarios passed.
   - Residual risk: none identified; scheduling, backup storage, encryption,
     retention policy, and recovery ownership remain operator decisions.
+
+- [T80](../done/T80_define_operator_public_role_contract.md): Defined the
+  approved `OPERATOR` and `PUBLIC` role model for Q-12 and selected one shared
+  operator password with a signed HTTP-only session shared by API authorization
+  and SQLAdmin. The role contract records the complete matrix, fail-closed
+  configuration, central default-deny mutation rule, frontend entry point, test
+  acceptance proof, and five independently task-sized implementation steps.
+  - Files: `docs/ROLES.md`, `docs/QUALITY.md`, and workflow records.
+  - Validation: Markdown boundaries passed; 217 full unit tests passed; the
+    branch-aware coverage report passed at 88.22%; and all 12 Chromium E2E
+    scenarios passed against a started, migrated Compose stack.
+  - Residual risk: Q-12 remains unimplemented until the five planned tasks land;
+    deployment-level TLS termination and edge rate limiting remain operator
+    infrastructure concerns.
