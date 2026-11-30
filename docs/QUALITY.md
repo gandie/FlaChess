@@ -166,6 +166,7 @@ selected ID and its stated dependencies in a task.
 ### Q-07 Separate Liveness and Database Readiness
 
 - **Priority:** P1
+- **Status:** Completed by T75
 - **Why:** `/api/health` always succeeds even while the documented runtime can
   be serving without a usable database.
 - **Scope:** Keep a process liveness endpoint; add a database-aware readiness
