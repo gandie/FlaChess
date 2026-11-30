@@ -140,6 +140,22 @@ class PairingPreviewDomainTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertIs(preview.pairing_format, PairingFormat.SWISS)
 
+    async def test_preview_rejects_missing_plan_without_assertion(self) -> None:
+        session = PreviewSession()
+        session.section.planned_round_count = None
+
+        with (
+            patch(
+                "app.pairing.generation.prepare_pairing",
+                return_value=object(),
+            ),
+            self.assertRaisesRegex(
+                PairingGenerationError,
+                "planned round count",
+            ),
+        ):
+            await preview_next_round(7, session)
+
 
 class PairingGenerationRouteTests(unittest.TestCase):
     def setUp(self) -> None:

@@ -107,7 +107,10 @@ def validate_round_count(
     participants: tuple[PairingParticipant, ...],
 ) -> int:
     planned = state.section.planned_round_count
-    assert planned is not None
+    if planned is None:
+        raise PairingGenerationError(
+            "The section is missing a planned round count.",
+        )
     return validate_planned_round_count(
         state.pairing_format,
         len(participants),

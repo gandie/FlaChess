@@ -1,12 +1,16 @@
+import ast
 import unittest
 from dataclasses import FrozenInstanceError
 from decimal import Decimal
+from pathlib import Path
+from types import SimpleNamespace
 
 from app.pairing import (
     Color,
     ColorAllocationContext,
     ColorAllocationError,
     PairingFormat,
+    PairingGenerationError,
     PairingParticipant,
     RoundCountError,
     allocate_colors,
@@ -18,14 +22,43 @@ from app.pairing import (
     order_for_downward_float,
     validate_planned_round_count,
 )
+from app.pairing.generation_plan import validate_round_count
+from app.pairing.generation_state import GenerationState
 
 
 class PairingTypeTests(unittest.TestCase):
+    def test_application_sources_do_not_contain_runtime_assertions(self) -> None:
+        app_root = Path(__file__).resolve().parent.parent / "app"
+        assertions = [
+            f"{source.relative_to(app_root)}:{node.lineno}"
+            for source in app_root.rglob("*.py")
+            for node in ast.walk(
+                ast.parse(source.read_text(encoding="utf-8")),
+            )
+            if isinstance(node, ast.Assert)
+        ]
+
+        self.assertEqual(assertions, [])
+
     def test_pairing_inputs_are_immutable(self) -> None:
         participant = PairingParticipant(participant_id=4, seed_position=2)
 
         with self.assertRaises(FrozenInstanceError):
             participant.seed_position = 3  # type: ignore[misc]
+
+    def test_round_count_rejects_missing_plan_without_assertion(self) -> None:
+        state = GenerationState(
+            section=SimpleNamespace(planned_round_count=None),
+            pairing_format=PairingFormat.SWISS,
+            participants=(),
+            rounds=(),
+            games=(),
+            records=(),
+            tiebreaks=(),
+        )
+
+        with self.assertRaisesRegex(PairingGenerationError, "planned round count"):
+            validate_round_count(state, ())
 
 
 class RoundCountTests(unittest.TestCase):

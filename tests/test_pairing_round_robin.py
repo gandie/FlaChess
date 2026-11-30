@@ -10,6 +10,7 @@ from app.pairing import (
     RoundRobinPairingError,
     plan_round_robin_round,
 )
+from app.pairing.round_robin import _build_plan, validate_schedule
 
 
 class RoundRobinPlanningTests(unittest.TestCase):
@@ -109,6 +110,14 @@ class RoundRobinPlanningTests(unittest.TestCase):
                 (PairingParticipant(10, 1), PairingParticipant(10, 2)),
                 1,
             )
+
+    def test_empty_schedule_pair_is_a_domain_error(self) -> None:
+        with self.assertRaisesRegex(RoundRobinPairingError, "empty pairing"):
+            validate_schedule((((None, None),),), (), 1)
+
+    def test_empty_plan_pair_is_a_domain_error(self) -> None:
+        with self.assertRaisesRegex(RoundRobinPairingError, "empty pairing"):
+            _build_plan(((None, None),), 1)
 
     def assert_complete_schedule(
         self,

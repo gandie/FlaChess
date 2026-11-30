@@ -14,6 +14,7 @@ from app.models import (
 from app.pairing.generation_plan import prepare_pairing
 from app.pairing.generation_state import (
     PairingGenerationConflict,
+    PairingGenerationError,
     load_generation_state,
 )
 from app.pairing.types import (
@@ -50,7 +51,10 @@ async def preview_next_round(
     state = await load_generation_state(section_id, session)
     prepared = prepare_pairing(state, expected_round_number)
     planned = state.section.planned_round_count
-    assert planned is not None
+    if planned is None:
+        raise PairingGenerationError(
+            "The section is missing a planned round count.",
+        )
     return PairingPreview(
         section_id=state.section.id,
         pairing_format=state.pairing_format,

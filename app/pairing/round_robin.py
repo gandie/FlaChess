@@ -89,11 +89,8 @@ def validate_schedule(
         appearances: Counter[int] = Counter()
         byes = 0
         for first, second in schedule_round:
-            if first is None and second is None:
-                raise RoundRobinPairingError("The schedule contains an empty pairing.")
             if first is None or second is None:
-                participant = first if second is None else second
-                assert participant is not None
+                participant = _bye_participant(first, second)
                 appearances[participant.participant_id] += 1
                 byes += 1
                 continue
@@ -121,8 +118,7 @@ def _build_plan(schedule_round: ScheduleRound, round_number: int) -> PairingPlan
     pair_number = 0
     for first, second in schedule_round:
         if first is None or second is None:
-            participant = first if second is None else second
-            assert participant is not None
+            participant = _bye_participant(first, second)
             outcomes.append(
                 PlannedOutcome(participant.participant_id, PlannedOutcomeType.BYE),
             )
@@ -144,3 +140,14 @@ def _build_plan(schedule_round: ScheduleRound, round_number: int) -> PairingPlan
             ),
         )
     return PairingPlan(round_number, tuple(games), tuple(outcomes))
+
+
+def _bye_participant(
+    first: PairingParticipant | None,
+    second: PairingParticipant | None,
+) -> PairingParticipant:
+    if first is not None:
+        return first
+    if second is not None:
+        return second
+    raise RoundRobinPairingError("The schedule contains an empty pairing.")

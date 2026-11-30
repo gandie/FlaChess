@@ -208,6 +208,7 @@ selected ID and its stated dependencies in a task.
 ### Q-09 Replace Runtime Asserts with Domain Errors
 
 - **Priority:** P1
+- **Status:** Completed by T77
 - **Why:** Pairing code uses assertions for required invariants. Python can
   remove them under optimized mode, weakening runtime protection.
 - **Scope:** Replace production `assert` statements with explicit domain
@@ -218,6 +219,10 @@ selected ID and its stated dependencies in a task.
 - **Dependencies:** None.
 - **Likely files:** `app/pairing/`, route tests, domain tests.
 - **Verification:** Optimized-mode focused tests, full unit and E2E suites.
+- **Outcome:** All five production pairing assertions now raise existing
+  pairing domain errors with stable messages. Focused tests exercise every
+  replaced branch, an AST boundary test prevents production assertions from
+  returning, and the focused suite passes under optimized Python.
 
 ### Q-10 Add Correlated Structured Runtime Errors
 

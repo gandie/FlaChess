@@ -1167,3 +1167,17 @@
     boundary validation also passed.
   - Residual risk: none identified; automatic migration generation, downgrade
     testing, and destructive deployment semantics remain intentional non-goals.
+
+- [T77](../done/T77_replace_runtime_asserts.md): Replaced all five production
+  pairing assertions with stable `PairingGenerationError` or
+  `RoundRobinPairingError` validation. Focused tests now cover every replaced
+  branch, including malformed knockout and round-robin pairing state, and an
+  AST regression guard rejects future production assertions.
+  - Files: `app/pairing/generation.py`,
+    `app/pairing/generation_knockout.py`, `app/pairing/generation_plan.py`,
+    `app/pairing/round_robin.py`, pairing domain tests, `docs/QUALITY.md`, and
+    workflow records.
+  - Validation: 56 focused optimized-mode tests, 214 full unit tests, 88.13%
+    branch-aware coverage, and all 12 Chromium E2E scenarios passed.
+  - Residual risk: none identified; pairing policy and response architecture
+    remain intentionally unchanged.

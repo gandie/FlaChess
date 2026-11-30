@@ -112,7 +112,10 @@ def structural_bye(
     records: list[RoundParticipant],
 ) -> KnockoutPredecessor:
     participant = first if second is None else second
-    assert participant is not None
+    if participant is None:
+        raise PairingGenerationError(
+            "The knockout bracket contains an empty match.",
+        )
     has_bye = any(
         record.participant_id == participant.id
         and record.participation_type is ParticipationType.BYE

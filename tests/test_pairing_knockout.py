@@ -8,6 +8,8 @@ from app.pairing import (
     PlannedOutcomeType,
     plan_knockout_round,
 )
+from app.pairing.generation_knockout import structural_bye
+from app.pairing.generation_state import PairingGenerationError
 
 
 class KnockoutPairingTests(unittest.TestCase):
@@ -123,6 +125,10 @@ class KnockoutPairingTests(unittest.TestCase):
                 3,
                 (KnockoutPredecessor(10), KnockoutPredecessor(20)),
             )
+
+    def test_empty_structural_bye_is_a_domain_error(self) -> None:
+        with self.assertRaisesRegex(PairingGenerationError, "empty match"):
+            structural_bye(None, None, [])
 
     def test_identical_inputs_are_deterministic(self) -> None:
         expected = plan_knockout_round(self.eight, 1)
