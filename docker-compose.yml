@@ -37,6 +37,22 @@ services:
       retries: 12
       start_period: 5s
 
+  readiness:
+    build:
+      context: .
+      target: runtime
+    profiles:
+      - operations
+    command:
+      [
+        "python",
+        "-c",
+        "import urllib.request; urllib.request.urlopen('http://app:8000/api/ready', timeout=5)",
+      ]
+    depends_on:
+      app:
+        condition: service_healthy
+
   postgres:
     image: postgres:18.7-alpine3.24
     environment:

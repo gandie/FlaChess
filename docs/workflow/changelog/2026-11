@@ -1133,3 +1133,21 @@
   - Residual risk: Biome version upgrades remain an intentional pinned-image
     change, and the rule set intentionally excludes formatting and assist
     rewrites to keep Q-06 scoped to JavaScript correctness.
+
+- [T75](../done/T75_separate_liveness_and_database_readiness.md): Separated
+  process liveness from database readiness. `/api/health` remains
+  database-independent, while `/api/ready` checks PostgreSQL connectivity and
+  exact Alembic head equality with explicit HTTP 503 reasons. Compose retains
+  liveness for startup and adds a distinct readiness service after migrations;
+  CI now runs that probe before browser tests.
+  - Files: `app/api.py`, `app/main.py`, `app/readiness.py`,
+    `tests/test_readiness.py`, `docker-compose.yml`,
+    `docker-compose.ci.yml`, `.github/workflows/tests.yml`,
+    `docs/GETTING_STARTED.md`, `docs/QUALITY.md`, and workflow records.
+  - Validation: 5 focused readiness tests, Compose configuration, 207 full unit
+    tests, 88.02% branch-aware coverage, live Alembic upgrade and Compose
+    readiness checks, all 12 Chromium E2E scenarios, and Markdown boundary
+    plus done-task evaluation boundary validation passed.
+  - Residual risk: the live PostgreSQL volume was already migrated, so
+    unmigrated failure behavior was verified by focused unit tests rather than
+    by deleting persistent local data.

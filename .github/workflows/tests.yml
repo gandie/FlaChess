@@ -89,6 +89,13 @@ jobs:
           -f docker-compose.ci.yml
           exec -T app alembic upgrade head
 
+      - name: Verify database readiness
+        run: >-
+          docker compose -p fla-chess-ci
+          -f docker-compose.yml
+          -f docker-compose.ci.yml
+          run --rm --no-deps readiness
+
       - name: Run end-to-end tests
         run: >-
           docker compose -p fla-chess-ci

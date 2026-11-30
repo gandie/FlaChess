@@ -37,6 +37,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     database_url = os.getenv("DATABASE_URL")
     engine: AsyncEngine | None = None
     app.state.session_factory = None
+    app.state.database_engine = None
 
     if not database_url:
         logger.warning(
@@ -44,6 +45,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         )
     else:
         engine = create_async_engine(database_url)
+        app.state.database_engine = engine
         app.state.session_factory = async_sessionmaker(
             engine,
             expire_on_commit=False,

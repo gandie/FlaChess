@@ -17,7 +17,8 @@ docker compose up --build
 Open:
 
 - [Application](http://127.0.0.1:8000)
-- [API health](http://127.0.0.1:8000/api/health)
+- [Process liveness](http://127.0.0.1:8000/api/health)
+- [Database readiness](http://127.0.0.1:8000/api/ready)
 - [Interactive API documentation](http://127.0.0.1:8000/docs)
 - [SQLAdmin](http://127.0.0.1:8000/admin)
 
@@ -65,6 +66,13 @@ $env:DATABASE_URL = "postgresql+asyncpg://fla_chess:fla_chess@127.0.0.1:5432/fla
 The application checks PostgreSQL during startup. If `DATABASE_URL` is unset or
 the database cannot be reached, it logs a warning and continues to serve
 routes that do not use the database.
+
+`GET /api/health` is a process-liveness check and deliberately does not require
+the database. `GET /api/ready` is the deployment readiness check: it returns
+`200` only after a database query succeeds and the installed `alembic_version`
+revisions match the migration script heads. It returns `503` with `database` or
+`migrations` status details when configuration, connectivity, or migration
+state is not usable.
 
 ## First tournament
 
@@ -203,6 +211,14 @@ From a running Compose stack:
 
 ```powershell
 docker compose exec app alembic upgrade head
+```
+
+Compose keeps its application health check on process liveness so startup can
+be completed before an initial migration. After applying migrations, run the
+separate database readiness probe:
+
+```powershell
+docker compose run --rm --no-deps readiness
 ```
 
 Generate a migration after changing models:

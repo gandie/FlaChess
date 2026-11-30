@@ -177,6 +177,11 @@ selected ID and its stated dependencies in a task.
 - **Dependencies:** None.
 - **Likely files:** `app/main.py`, API routes, Compose, tests, docs.
 - **Verification:** Unit failure-mode tests, live container checks, full suites.
+- **Outcome:** `/api/health` remains a database-independent process liveness
+  check. `/api/ready` returns `200` only when PostgreSQL is reachable and the
+  installed Alembic revisions match configured heads, otherwise returning
+  explicit `503` readiness details. Compose startup uses liveness while a
+  separate readiness service and CI check verify the migrated runtime.
 
 ### Q-08 Gate Migration Drift
 

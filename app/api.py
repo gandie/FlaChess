@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,6 +20,7 @@ from app.routes.round_participants import router as round_participants_router
 from app.routes.tournament_catalog import router as tournament_catalog_router
 from app.routes.tournament_workspace import router as tournament_workspace_router
 from app.routes.tiebreaks import router as tiebreaks_router
+from app.readiness import DatabaseReadiness, check_database_readiness
 from app.schemas import SectionStandingResponse
 from app.tournament_standings import (
     StandingComputationError,
@@ -118,3 +119,20 @@ async def recompute_standings(
 @router.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@router.get(
+    "/ready",
+    response_model=DatabaseReadiness,
+    responses={status.HTTP_503_SERVICE_UNAVAILABLE: {"model": DatabaseReadiness}},
+)
+async def ready(
+    request: Request,
+    response: Response,
+) -> DatabaseReadiness:
+    readiness = await check_database_readiness(
+        getattr(request.app.state, "database_engine", None)
+    )
+    if readiness.status == "not_ready":
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return readiness
