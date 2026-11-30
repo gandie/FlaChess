@@ -147,6 +147,44 @@
   letter-spacing: 0.08em;
 }
 
+.operator-access-card {
+  margin-bottom: 0.8rem;
+  border-top: 0.3rem solid var(--clock);
+}
+
+.operator-access-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.8fr);
+  align-items: end;
+  gap: clamp(1rem, 4vw, 3rem);
+}
+
+.operator-access-heading h2 {
+  grid-column: 1;
+  margin-bottom: 0.35rem;
+}
+
+.operator-access-heading .muted {
+  grid-column: 1;
+  margin-bottom: 0;
+}
+
+.operator-access-heading .operator-login-form,
+.operator-access-heading .action-group {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+}
+
+.operator-login-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.operator-login-form .button {
+  justify-self: start;
+}
+
 @media (max-width: 64rem) {
   .command-deck {
     grid-template-columns: 8rem minmax(0, 1fr);
@@ -170,6 +208,18 @@
 
   .command-deck {
     min-height: 0;
+  }
+
+  .operator-access-heading {
+    grid-template-columns: 1fr;
+  }
+
+  .operator-access-heading h2,
+  .operator-access-heading .muted,
+  .operator-access-heading .operator-login-form,
+  .operator-access-heading .action-group {
+    grid-row: auto;
+    grid-column: 1;
   }
 
   .command-signal {

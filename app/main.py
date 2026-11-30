@@ -26,7 +26,9 @@ from app.admin import (
 )
 from app.api import router as api_router
 from app.auth import (
+    OperatorConfig,
     OperatorSessionMiddleware,
+    SQLAdminOperatorAuthentication,
     load_operator_config,
 )
 from app.config import load_environment
@@ -34,6 +36,35 @@ from app.runtime_errors import RuntimeErrorMiddleware
 from app.web import STATIC_DIR, router as web_router
 
 logger = logging.getLogger(__name__)
+
+
+def mount_admin(
+    app: FastAPI,
+    engine: AsyncEngine,
+    config: OperatorConfig,
+) -> None:
+    if getattr(app.state, "admin_mounted", False):
+        return
+
+    admin = Admin(
+        app,
+        engine=engine,
+        authentication_backend=SQLAdminOperatorAuthentication(config),
+    )
+    admin.add_view(PlayerAdmin)
+    admin.add_view(TournamentAdmin)
+    admin.add_view(TournamentParticipantAdmin)
+    admin.add_view(TournamentPhaseAdmin)
+    admin.add_view(TournamentSectionAdmin)
+    admin.add_view(SectionTiebreakAdmin)
+    admin.add_view(SectionParticipantAdmin)
+    admin.add_view(TournamentRoundAdmin)
+    admin.add_view(RoundParticipantAdmin)
+    admin.add_view(GameAdmin)
+    admin.add_view(SectionStandingAdmin)
+    admin.add_view(SectionStandingValueAdmin)
+    app.mount("/admin", admin.app, name="admin")
+    app.state.admin_mounted = True
 
 
 @asynccontextmanager
@@ -57,22 +88,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             engine,
             expire_on_commit=False,
         )
-        if not getattr(app.state, "admin_mounted", False):
-            admin = Admin(app, engine=engine)
-            admin.add_view(PlayerAdmin)
-            admin.add_view(TournamentAdmin)
-            admin.add_view(TournamentParticipantAdmin)
-            admin.add_view(TournamentPhaseAdmin)
-            admin.add_view(TournamentSectionAdmin)
-            admin.add_view(SectionTiebreakAdmin)
-            admin.add_view(SectionParticipantAdmin)
-            admin.add_view(TournamentRoundAdmin)
-            admin.add_view(RoundParticipantAdmin)
-            admin.add_view(GameAdmin)
-            admin.add_view(SectionStandingAdmin)
-            admin.add_view(SectionStandingValueAdmin)
-            app.mount("/admin", admin.app, name="admin")
-            app.state.admin_mounted = True
+        mount_admin(app, engine, app.state.operator_config)
         try:
             async with engine.connect() as connection:
                 await connection.execute(text("SELECT 1"))

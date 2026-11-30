@@ -1,9 +1,17 @@
 import { api, ApiError } from "./api.js";
 import {
+  getOperatorRole,
+  loadOperatorSession,
+  onOperatorRoleChange,
+  signInOperator,
+  signOutOperator,
+} from "./auth.js";
+import {
   badge,
   element,
   emptyState,
   errorSummary,
+  field,
   page,
   pendingAction,
   status,
@@ -215,6 +223,8 @@ function systemView() {
     actions: [checkButton],
   });
 
+  const accessCard = operatorAccessCard();
+
   const healthCard = element("section", {
     className: "card",
     attributes: { "data-testid": "health-card" },
@@ -254,7 +264,7 @@ function systemView() {
     attributes: { "data-testid": "error-result" },
   });
   errorCard.append(errorResult);
-  root.append(healthCard, errorCard);
+  root.append(accessCard, healthCard, errorCard);
 
   async function checkHealth(signal) {
     healthResult.replaceChildren(status("Checking API health\u2026"));
@@ -311,6 +321,114 @@ function systemView() {
       void checkHealth(signal);
     },
   };
+}
+
+function operatorAccessCard() {
+  const card = element("section", {
+    className: "card operator-access-card",
+    attributes: { "data-testid": "operator-access-card" },
+  });
+  const result = element("div", {
+    className: "result-slot compact",
+    attributes: { "data-testid": "operator-access-result" },
+  });
+
+  function render(role) {
+    card.replaceChildren();
+    const operator = role === "OPERATOR";
+    card.append(
+      badge(operator ? "Operator access" : "Public access", operator ? "success" : "clock"),
+      element("div", { className: "operator-access-heading" }),
+      result,
+    );
+    const heading = card.querySelector(".operator-access-heading");
+    heading.append(
+      element("h2", {
+        text: operator ? "You control the room." : "Enter the operator desk.",
+      }),
+      element("p", {
+        className: "muted",
+        text: operator
+          ? "This browser is signed in for tournament operations and SQLAdmin."
+          : "Public tournament reading and player creation stay available.",
+      }),
+    );
+
+    if (operator) {
+      const actions = element("div", { className: "action-group" });
+      const adminLink = element("a", {
+        className: "button",
+        text: "Open SQLAdmin",
+        attributes: {
+          href: "/admin",
+          "data-testid": "open-sqladmin",
+        },
+      });
+      const signOutButton = element("button", {
+        className: "button button-secondary",
+        text: "Sign out",
+        attributes: {
+          type: "button",
+          "data-testid": "operator-sign-out",
+        },
+      });
+      signOutButton.addEventListener("click", () => {
+        void pendingAction(signOutButton, async () => {
+          result.replaceChildren(status("Signing out\u2026"));
+          try {
+            await signOutOperator();
+            result.replaceChildren(status("Signed out.", "success"));
+          } catch (error) {
+            result.replaceChildren(status(errorSummary(error), "error"));
+          }
+        });
+      });
+      actions.append(adminLink, signOutButton);
+      heading.append(actions);
+      return;
+    }
+
+    const password = field({
+      id: "operator-password",
+      label: "Operator password",
+      type: "password",
+      help: "The shared password configured for this installation.",
+    });
+    const form = element("form", {
+      className: "operator-login-form",
+      attributes: { "data-testid": "operator-login-form" },
+    });
+    const signInButton = element("button", {
+      className: "button",
+      text: "Sign in as operator",
+      attributes: { type: "submit" },
+    });
+    form.append(password.wrapper, signInButton);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void pendingAction(signInButton, async () => {
+        result.replaceChildren(status("Signing in\u2026"));
+        try {
+          await signInOperator(password.control.value);
+          password.control.value = "";
+          result.replaceChildren(status("Operator access granted.", "success"));
+        } catch (error) {
+          result.replaceChildren(status(errorSummary(error), "error"));
+          password.control.focus();
+        }
+      });
+    });
+    heading.append(form);
+  }
+
+  onOperatorRoleChange(render, () => card.isConnected);
+  queueMicrotask(() => {
+    render(getOperatorRole());
+    void loadOperatorSession().catch((error) => {
+      result.replaceChildren(status(errorSummary(error), "error"));
+    });
+  });
+  return card;
 }
 
 function notFoundView() {
@@ -394,4 +512,5 @@ const router = createRouter({
   },
 });
 
+void loadOperatorSession().catch(() => {});
 router.start();

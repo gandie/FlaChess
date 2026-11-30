@@ -5,10 +5,9 @@ from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
 from app.auth import (
-    OPERATOR_COOKIE_NAME,
-    OPERATOR_SESSION_MAX_AGE,
     OperatorConfig,
-    create_operator_session,
+    clear_operator_cookie,
+    set_operator_cookie,
 )
 
 router = APIRouter()
@@ -35,15 +34,7 @@ async def login(
             detail="Invalid operator credentials",
         )
 
-    response.set_cookie(
-        OPERATOR_COOKIE_NAME,
-        create_operator_session(config),
-        max_age=OPERATOR_SESSION_MAX_AGE,
-        httponly=True,
-        secure=config.secure_cookie,
-        samesite="lax",
-        path="/",
-    )
+    set_operator_cookie(response, config)
     return OperatorSessionResponse(role="OPERATOR")
 
 
@@ -59,7 +50,7 @@ async def logout(
     request: Request,
     response: Response,
 ) -> OperatorSessionResponse:
-    response.delete_cookie(OPERATOR_COOKIE_NAME, path="/")
+    clear_operator_cookie(response)
     return OperatorSessionResponse(role="PUBLIC")
 
 

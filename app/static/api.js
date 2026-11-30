@@ -9,6 +9,9 @@ export class ApiError extends Error {
 }
 
 function messageForStatus(status) {
+  if (status === 401) {
+    return "Operator sign-in is required.";
+  }
   if (status === 404) {
     return "The requested resource was not found.";
   }
@@ -72,9 +75,17 @@ export async function apiRequest(
     }
 
     const detail = payload?.detail ?? null;
+    if (response.status === 401) {
+      document.dispatchEvent(new CustomEvent("operator-session-expired"));
+    }
     throw new ApiError(messageForStatus(response.status), {
       status: response.status,
-      kind: response.status === 422 ? "validation" : "http",
+      kind:
+        response.status === 401
+          ? "authentication"
+          : response.status === 422
+            ? "validation"
+            : "http",
       detail,
     });
   }

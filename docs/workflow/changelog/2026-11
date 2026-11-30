@@ -1254,3 +1254,32 @@
     Compose stack; Markdown and route-matrix boundaries passed.
   - Residual risk: SQLAdmin and frontend role controls remain intentionally
     scoped to T83 and T84.
+
+- [T83](../done/T83_protect_sqladmin_operator_session.md): Protected SQLAdmin
+  with the same signed operator cookie and password used by the API. Anonymous
+  admin navigation and direct mutation requests now redirect to SQLAdmin login
+  before model handlers run. SQLAdmin login creates the shared operator session,
+  and logout clears it; an API-authenticated browser can use existing admin
+  workflows without a second identity or cookie.
+  - Files: `app/auth.py`, `app/main.py`, `tests/test_player_crud.py`, and
+    operator/role documentation.
+  - Validation: 233 full unit tests passed; branch-aware coverage passed at
+    88.59%; all 12 Chromium E2E scenarios passed against a rebuilt and migrated
+    Compose stack; Markdown and task metadata boundaries passed.
+  - Residual risk: frontend role entry and controls remain intentionally scoped
+    to T84.
+
+- [T84](../done/T84_add_frontend_operator_access.md): Added the frontend
+  operator access flow. A central session module loads and caches the current
+  role, the System page shows PUBLIC sign-in or OPERATOR sign-out and SQLAdmin
+  access, and stale or blocked operator requests normalize as explicit
+  authentication-required errors. Public reading and player creation remain
+  available.
+  - Files: `app/static/auth.js`, `app/static/api.js`, `app/static/app.js`,
+    responsive operator-access styles, browser tests, and role/operator docs.
+  - Validation: Biome passed all 12 browser modules; 233 full unit tests passed;
+    branch-aware coverage passed at 88.59%; all 13 Chromium E2E scenarios
+    passed against a rebuilt and migrated Compose stack; desktop and 390px
+    System-page review showed no overflow.
+  - Residual risk: production hardening and complete Q-12 acceptance proof
+    remain intentionally scoped to T85.

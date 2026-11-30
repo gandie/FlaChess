@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import os
+import secrets
 from dataclasses import dataclass
 from typing import Any
 
 from itsdangerous import BadData, URLSafeTimedSerializer
+from sqladmin.authentication import AuthenticationBackend
 from starlette.datastructures import Headers
-from starlette.responses import JSONResponse
+from starlette.requests import Request
+from starlette.responses import JSONResponse, RedirectResponse, Response
 from starlette.status import HTTP_401_UNAUTHORIZED
 from starlette.types import ASGIApp, Receive, Scope, Send
 
@@ -69,6 +72,60 @@ def is_operator_session(config: OperatorConfig, token: str) -> bool:
     except BadData:
         return False
     return isinstance(role, str) and role == "OPERATOR"
+
+
+class SQLAdminOperatorAuthentication(AuthenticationBackend):
+    def __init__(self, config: OperatorConfig) -> None:
+        self.config = config
+        self.middlewares: list[Any] = []
+
+    async def login(self, request: Request) -> Response | bool:
+        form = await request.form()
+        password = form.get("password")
+        if not isinstance(password, str) or not secrets.compare_digest(
+            password,
+            self.config.password,
+        ):
+            return False
+
+        response = RedirectResponse(
+            request.url_for("admin:index"),
+            status_code=302,
+        )
+        set_operator_cookie(response, self.config)
+        return response
+
+    async def logout(self, request: Request) -> Response:
+        response = RedirectResponse(
+            request.url_for("admin:login"),
+            status_code=302,
+        )
+        clear_operator_cookie(response)
+        return response
+
+    async def authenticate(self, request: Request) -> bool:
+        return bool(getattr(request.state, "operator_authenticated", False))
+
+    async def get_user_id(self, request: Request) -> str | None:
+        if await self.authenticate(request):
+            return "OPERATOR"
+        return None
+
+
+def set_operator_cookie(response: Response, config: OperatorConfig) -> None:
+    response.set_cookie(
+        OPERATOR_COOKIE_NAME,
+        create_operator_session(config),
+        max_age=OPERATOR_SESSION_MAX_AGE,
+        httponly=True,
+        secure=config.secure_cookie,
+        samesite="lax",
+        path="/",
+    )
+
+
+def clear_operator_cookie(response: Response) -> None:
+    response.delete_cookie(OPERATOR_COOKIE_NAME, path="/")
 
 
 class OperatorSessionMiddleware:

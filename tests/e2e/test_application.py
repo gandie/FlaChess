@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from uuid import uuid4
 
 import pytest
@@ -49,6 +50,32 @@ def test_operator_shell_navigation_and_health(
     ).to_be_visible()
     app_page.get_by_role("link", name="Number of wins", exact=True).click()
     expect(app_page.locator("#number_of_wins")).to_be_focused()
+
+
+def test_system_operator_access_flow(app_page: Page, base_url: str) -> None:
+    logout = app_page.request.post(f"{base_url}/api/auth/logout")
+    assert logout.ok
+    app_page.goto(f"{base_url}/#/system", wait_until="domcontentloaded")
+
+    card = app_page.get_by_test_id("operator-access-card")
+    expect(card).to_contain_text("Public access")
+    login_form = app_page.get_by_test_id("operator-login-form")
+    login_form.get_by_label("Operator password").fill(
+        os.getenv("OPERATOR_PASSWORD", "development-only-change-me"),
+    )
+    with app_page.expect_response(
+        lambda response: response.url.endswith("/api/auth/login"),
+    ):
+        login_form.get_by_role("button", name="Sign in as operator").click()
+
+    expect(card).to_contain_text("Operator access")
+    expect(app_page.get_by_test_id("open-sqladmin")).to_have_attribute(
+        "href",
+        "/admin",
+    )
+    app_page.get_by_test_id("operator-sign-out").click()
+    expect(card).to_contain_text("Public access")
+    expect(app_page.get_by_test_id("operator-login-form")).to_be_visible()
 
 
 def test_player_and_tournament_creation_workflow(

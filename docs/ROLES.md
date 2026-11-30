@@ -165,11 +165,15 @@ Connect SQLAdmin to the shared authentication backend. Verify anonymous access
 and anonymous direct form submissions cannot open, create, edit, or delete;
 verify an API-authenticated operator can use existing admin workflows.
 
+**Completed by T83.**
+
 ### 4. Add operator access and state to the current frontend
 
 Add System-page sign-in, role display, sign-out, and the operator-only SQLAdmin
 link. Load session state centrally and present `401` responses consistently.
 Keep player creation and all read-only screens public.
+
+**Completed by T84.**
 
 ### 5. Complete deployment hardening and Q-12 acceptance proof
 

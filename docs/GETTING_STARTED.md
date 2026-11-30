@@ -100,10 +100,13 @@ cookie stores only the operator role marker, expires after 14 days, and has the
 Secure attribute when `OPERATOR_SESSION_SECURE_COOKIE=true`. Rotating the
 session secret invalidates existing sessions.
 
+Open the System page to see the current `PUBLIC` or `OPERATOR` role. PUBLIC
+visitors can enter the shared password there; OPERATOR users can sign out or
+open SQLAdmin. Operator passwords are never stored in browser local storage.
+
 Every `POST`, `PUT`, `PATCH`, or `DELETE` under `/api` now requires an operator
 session except `POST /api/auth/login` and `POST /api/players`. Public reads and
-player creation remain available. SQLAdmin remains unauthenticated until its
-dedicated Q-12 task is complete.
+player creation remain available. SQLAdmin uses the same operator session.
 
 ## First tournament
 
@@ -201,8 +204,10 @@ SQLAdmin is mounted at `/admin` and provides list, detail, create, edit, search,
 and delete forms for Player, Tournament, and Tournament Participant records.
 Lifecycle edits are excluded so transitions remain route-controlled.
 
-SQLAdmin is currently unauthenticated. It is intended for a physically
-protected, single-operator deployment.
+SQLAdmin uses the same signed operator cookie as the API. Anonymous page and
+direct mutation requests redirect to `/admin/login`. The SQLAdmin login form
+accepts the configured operator password; its username field is not an account
+identity. Logging out from SQLAdmin clears the same session used by the API.
 
 ## Database development
 

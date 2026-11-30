@@ -69,6 +69,23 @@ def test_api_request_normalizes_http_and_network_failures(app_page: Page) -> Non
               });
             }
 
+            window.fetch = async () => new Response(
+              JSON.stringify({ detail: "Operator authentication required" }),
+              {
+                status: 401,
+                headers: { "content-type": "application/json" },
+              },
+            );
+            try {
+              await apiRequest("/api/frontend-test/protected");
+            } catch (error) {
+              outcomes.push({
+                message: error.message,
+                status: error.status,
+                kind: error.kind,
+              });
+            }
+
             const failure = new TypeError("connection failed");
             window.fetch = async () => {
               throw failure;
@@ -103,6 +120,11 @@ def test_api_request_normalizes_http_and_network_failures(app_page: Page) -> Non
             "message": "The server returned an unexpected response.",
             "status": 502,
             "kind": "unexpected-response",
+        },
+        {
+            "message": "Operator sign-in is required.",
+            "status": 401,
+            "kind": "authentication",
         },
         {
             "message": "The application server is unavailable.",
