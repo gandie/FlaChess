@@ -102,6 +102,38 @@ class RefactorBoundaryTests(unittest.TestCase):
             msg=result.stdout + result.stderr,
         )
 
+    def test_application_coverage_has_a_branch_aware_floor(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        config = tomllib.loads(
+            (repo_root / "pyproject.toml").read_text(encoding="utf-8")
+        )
+        coverage = config["tool"]["coverage"]
+
+        self.assertTrue(coverage["run"]["branch"])
+        self.assertEqual(coverage["run"]["source"], ["app"])
+        self.assertGreaterEqual(coverage["report"]["fail_under"], 87.0)
+        self.assertTrue(coverage["report"]["show_missing"])
+
+    def test_agent_instructions_require_explicit_quality_gates(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        instruction_paths = [
+            repo_root / "AGENTS.md",
+            repo_root / ".github" / "agents" / "friday.agent.md",
+            repo_root / "docs" / "workflow" / "README.md",
+            *sorted((repo_root / ".github" / "skills").glob("*/SKILL.md")),
+        ]
+        required_commands = [
+            r".\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests",
+            r".\venv\Scripts\python.exe -m coverage report",
+            r".\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium",
+        ]
+
+        for instruction_path in instruction_paths:
+            content = instruction_path.read_text(encoding="utf-8")
+            for command in required_commands:
+                with self.subTest(path=instruction_path.name, command=command):
+                    self.assertIn(command, content)
+
     def test_python_sources_are_black_formatted(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent
 

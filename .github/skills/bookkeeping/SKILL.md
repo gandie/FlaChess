@@ -22,9 +22,12 @@ Enforce low-ceremony, folder-driven bookkeeping so each task has a clear artifac
 - No separate backlog index file is used.
 - Each task file must contain a `Why Needed` section explaining why the change is required.
 - A task is not complete until changelog entry and validation evidence are recorded.
-- A task is not complete until full test suite passes via `.\\venv\\Scripts\\python.exe -m unittest discover .\\tests\\`.
+- A task is not complete until the coverage-enabled full unit gate and report
+  pass:
+  `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`
+  followed by `.\venv\Scripts\python.exe -m coverage report`.
 - A task is not complete until the full E2E suite passes via
-  `.\\venv\\Scripts\\python.exe -m pytest tests\\e2e --browser chromium` against
+  `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium` against
   a migrated, reachable development or CI-equivalent instance.
 - Folder location is the only status protocol (`tasks/` = active, `done/` = complete).
 - No protocol extension is allowed (no custom lifecycle metadata fields such as `Status` or `Priority` in task files).
@@ -58,8 +61,9 @@ Every new task file must follow this template exactly (no additional lifecycle m
 - <path/to/file>
 
 ## Verification
-- .\\venv\\Scripts\\python.exe -m unittest discover .\\tests\\
-- .\\venv\\Scripts\\python.exe -m pytest tests\\e2e --browser chromium
+- .\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\
+- .\venv\Scripts\python.exe -m coverage report
+- .\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
 
 ## Rollback
 <Rollback plan>
@@ -82,10 +86,12 @@ Task files use sequential T-prefixed numbers without leading zeros (T1, T2, T17,
 - Keep scope minimal; do not widen task intent.
 
 3. On completion:
-- Run full suite and confirm pass: `.\\venv\\Scripts\\python.exe -m unittest discover .\\tests\\`.
+- Run the coverage-enabled full unit gate and report:
+  `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`
+  followed by `.\venv\Scripts\python.exe -m coverage report`.
 - Run the full E2E suite and confirm pass against a migrated, reachable local
   or CI-equivalent instance:
-  `.\\venv\\Scripts\\python.exe -m pytest tests\\e2e --browser chromium`.
+  `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium`.
 - Add an entry to current monthly file in docs/workflow/changelog/.
 - Ensure `Why Needed` remains accurate for the shipped change.
 - Update task metadata and completion notes.
@@ -138,20 +144,25 @@ agent_evaluation:
 
 ## Validation Contract
 - Mandatory completion gate:
-  - .\\venv\\Scripts\\python.exe -m unittest discover .\\tests\\
-  - .\\venv\\Scripts\\python.exe -m pytest tests\\e2e --browser chromium
+  - .\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\
+  - .\venv\Scripts\python.exe -m coverage report
+  - .\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
+- Execute the gate commands; do not infer that quality checks ran because they
+  appear in repository configuration. The coverage-enabled unit command
+  invokes unit boundaries for Ruff, mypy, Black, and dependency health.
 - Execute documented validation commands verbatim; do not add PowerShell call
   operators or other command transformations.
 - Unit and E2E gates are independent and both are required. Targeted tests,
   build checks, and linting do not replace either gate.
 - Run markdown boundary validation when docs are touched:
-  - .\\venv\\Scripts\\python.exe -m unittest discover -s tests -p "test_markdown_boundaries.py"
+  - .\venv\Scripts\python.exe -m unittest discover -s tests -p "test_markdown_boundaries.py"
 - Run done-task evaluation boundary validation when done-task files are touched:
-  - .\\venv\\Scripts\\python.exe -m unittest discover -s tests -p "test_done_task_evaluation_boundaries.py"
+  - .\venv\Scripts\python.exe -m unittest discover -s tests -p "test_done_task_evaluation_boundaries.py"
 - Run targeted or full tests for implementation changes per task verification section.
 
 ## Anti-Patterns
-- Moving a task to docs/workflow/done/ before full-suite unittest discover passes.
+- Moving a task to docs/workflow/done/ before the coverage-enabled full unit
+  gate and report pass.
 - Moving a task to docs/workflow/done/ before the full E2E suite passes.
 - Closing a task without moving it to docs/workflow/done/.
 - Recording completion without test evidence.

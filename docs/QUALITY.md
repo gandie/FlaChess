@@ -123,6 +123,7 @@ selected ID and its stated dependencies in a task.
 ### Q-05 Establish Coverage Baselines
 
 - **Priority:** P1
+- **Status:** Completed by T73
 - **Why:** Test count is known, but untested branches and meaningful coverage
   regressions are invisible.
 - **Scope:** Add coverage tooling, collect application coverage for the unit
@@ -134,6 +135,10 @@ selected ID and its stated dependencies in a task.
 - **Dependencies:** Q-02; Q-04 is independent.
 - **Likely files:** `pyproject.toml`, Docker, CI, `.gitignore`, tests/docs.
 - **Verification:** Coverage command, threshold gate, full unit and E2E suites.
+- **Outcome:** Coverage 7.18.0 measures the unit suite with branch analysis
+  over `app/`. The 2026-11-30 baseline is 87.97% across 2,722 statements and
+  570 branches, with an 87.00% configured floor. Local reports, the Docker
+  unit target, and CI show per-file branch coverage and fail below the floor.
 
 ### Q-06 Gate Frontend JavaScript Quality
 

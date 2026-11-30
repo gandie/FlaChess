@@ -7,4 +7,7 @@ __pycache__
 .pytest_cache
 .mypy_cache
 fla_chess.egg-info
-docs
+docs/*
+!docs/workflow/
+docs/workflow/*
+!docs/workflow/README.md

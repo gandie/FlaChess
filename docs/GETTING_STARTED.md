@@ -235,11 +235,20 @@ Check Python formatting with Black:
 .\venv\Scripts\python.exe -m black --check app tests
 ```
 
-Run the full Python suite from the repository root:
+Run the unit suite with branch coverage and enforce the configured application
+floor:
 
 ```powershell
-.\venv\Scripts\python.exe -m unittest discover .\tests\
+.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\
+.\venv\Scripts\python.exe -m coverage report
 ```
+
+The initial 2026-11-30 baseline is 87.97% across 2,722 application statements
+and 570 branches. The checked floor is 87.00%; the report includes per-file
+branch coverage so pairing, standings, and route regressions remain visible.
+
+The coverage command is the full Python unit gate. It also runs the unit
+boundary checks for Ruff, mypy, Black, dependency pins, and compatibility.
 
 ### End-to-end browser tests
 

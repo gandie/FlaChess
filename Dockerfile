@@ -38,10 +38,13 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 COPY pytest.ini ./
 COPY Dockerfile ./
+COPY AGENTS.md ./
+COPY .github ./.github
+COPY docs/workflow ./docs/workflow
 COPY tests ./tests
 COPY tools ./tools
 
-CMD ["python", "-m", "unittest", "discover", "tests"]
+CMD ["sh", "-c", "python -m coverage run -m unittest discover tests && python -m coverage report"]
 
 
 FROM e2e-dependencies AS e2e-tests

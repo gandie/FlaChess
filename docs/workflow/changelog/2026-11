@@ -1095,3 +1095,22 @@
   - Residual risk: test modules and migrations intentionally remain outside the
     strict application baseline and must be brought into a later dedicated
     typing scope if desired.
+
+- [T73](../done/T73_establish_coverage_baselines.md): Added an exactly pinned
+  Coverage.py 7.18.0 development dependency and branch-aware `app/` reporting
+  with a checked 87.00% floor. The initial unit baseline is 87.97% across 2,722
+  statements and 570 branches; local documentation, Docker, and CI now use the
+  same gate and generated coverage data is ignored.
+  - Files: `pyproject.toml`, `Dockerfile`, `.github/workflows/tests.yml`,
+    `tests/test_refactor_boundaries.py`, `.gitignore`, `.dockerignore`,
+    `AGENTS.md`,
+    `.github/agents/`, `.github/skills/`, `docs/GETTING_STARTED.md`,
+    `docs/QUALITY.md`, and workflow records.
+  - Validation: the branch-aware host and Docker coverage gates passed 202
+    tests at 87.97%; the full host unit gate passed 201 tests; all 8 migrated
+    Chromium E2E scenarios passed; the agent-instruction boundary proves the
+    exact coverage and E2E commands are explicit; `pip check` and
+    `git diff --check` passed.
+  - Residual risk: overall application coverage can remain above the floor if
+    growth concentrates in untested files; the per-file branch report is the
+    visible review aid for that distribution risk.

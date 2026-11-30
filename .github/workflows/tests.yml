@@ -35,7 +35,7 @@ jobs:
       - name: Run static type checking
         run: docker run --rm fla-chess:unit-tests python -m mypy app
 
-      - name: Run unit tests
+      - name: Run unit tests with coverage
         run: docker run --rm fla-chess:unit-tests
 
   e2e-tests:

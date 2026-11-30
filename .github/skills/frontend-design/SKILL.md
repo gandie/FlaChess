@@ -43,10 +43,12 @@ Try to do a lot of this planning and iteration in your thinking, and only show i
 ## Completion gate
 
 Visual review and focused component checks supplement, but never replace, the
-repository task gates. Do not mark a design task complete until the full unit
-and full Chromium E2E suites pass against a migrated local or CI-equivalent
-instance. If the E2E environment is unavailable, keep the task active and
-report the blocked gate.
+repository task gates. Before completion, call
+`.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`,
+`.\venv\Scripts\python.exe -m coverage report`, and
+`.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium` against a
+migrated local or CI-equivalent instance. If the E2E environment is
+unavailable, keep the task active and report the blocked gate.
 
 ## Restraint and self-critique
 
