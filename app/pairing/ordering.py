@@ -43,4 +43,3 @@ def order_for_downward_float(
     participants: Iterable[PairingParticipant],
 ) -> tuple[PairingParticipant, ...]:
     return tuple(sorted(participants, key=downward_float_order_key))
-

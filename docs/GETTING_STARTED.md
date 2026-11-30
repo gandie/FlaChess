@@ -31,11 +31,11 @@ in a URL.
 
 ## Run on the host
 
-Install the project and its FastAPI, database, and migration dependencies into
-the existing virtual environment:
+Install the project, application dependencies, and development quality tools
+into the existing virtual environment:
 
 ```powershell
-.\venv\Scripts\python.exe -m pip install -e .
+.\venv\Scripts\python.exe -m pip install -e ".[dev]"
 ```
 
 FastAPI and Alembic automatically load the project-root `.env`. Values already
@@ -201,6 +201,12 @@ For host-run Alembic commands, set `DATABASE_URL` to use `127.0.0.1`. The
 network.
 
 ## Tests
+
+Check Python formatting with Black:
+
+```powershell
+.\venv\Scripts\python.exe -m black --check app tests
+```
 
 Run the full Python suite from the repository root:
 

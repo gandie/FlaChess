@@ -12,10 +12,7 @@ from app.pairing import (
 
 class KnockoutPairingTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.eight = tuple(
-            PairingParticipant(seed * 10, seed)
-            for seed in range(1, 9)
-        )
+        self.eight = tuple(PairingParticipant(seed * 10, seed) for seed in range(1, 9))
 
     def test_first_round_uses_standard_seeded_bracket_order(self) -> None:
         plan = plan_knockout_round(tuple(reversed(self.eight)), 1)
@@ -97,9 +94,7 @@ class KnockoutPairingTests(unittest.TestCase):
     def test_predecessors_must_match_expected_bracket_slots(self) -> None:
         cases = (
             (),
-            (
-                KnockoutPredecessor(10, 80, Decimal("1"), Decimal("0")),
-            ),
+            (KnockoutPredecessor(10, 80, Decimal("1"), Decimal("0")),),
             (
                 KnockoutPredecessor(10, 80, Decimal("1"), Decimal("0")),
                 KnockoutPredecessor(10, 50, Decimal("1"), Decimal("0")),

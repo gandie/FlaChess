@@ -17,6 +17,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+dev = [
+    "black>=25.1",
+]
 e2e = [
     "playwright>=1.55",
     "pytest>=8.3",

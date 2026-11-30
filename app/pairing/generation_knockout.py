@@ -69,14 +69,9 @@ def first_round_predecessors(
     round_: TournamentRound,
 ) -> tuple[KnockoutPredecessor, ...]:
     entrants = first_round_field(state)
-    participants = {
-        participant.seed_position: participant
-        for participant in entrants
-    }
+    participants = {participant.seed_position: participant for participant in entrants}
     round_games = [game for game in state.games if game.round_id == round_.id]
-    round_records = [
-        record for record in state.records if record.round_id == round_.id
-    ]
+    round_records = [record for record in state.records if record.round_id == round_.id]
     slots = standard_seed_slots(1 << (len(participants) - 1).bit_length())
     return tuple(
         bracket_predecessor(
@@ -103,14 +98,10 @@ def bracket_predecessor(
         return structural_bye(first, second, records)
     game = find_bracket_game(first.id, second.id, games)
     first_score = (
-        game.white_score
-        if game.white_participant_id == first.id
-        else game.black_score
+        game.white_score if game.white_participant_id == first.id else game.black_score
     )
     second_score = (
-        game.white_score
-        if game.white_participant_id == second.id
-        else game.black_score
+        game.white_score if game.white_participant_id == second.id else game.black_score
     )
     return KnockoutPredecessor(first.id, second.id, first_score, second_score)
 

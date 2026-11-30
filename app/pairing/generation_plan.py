@@ -89,13 +89,10 @@ def validate_round_sequence(
             "Existing rounds must use uninterrupted numbering from 1.",
         )
     target = len(numbers) + 1
-    invalid_expected = (
-        expected_round_number is not None
-        and (
-            isinstance(expected_round_number, bool)
-            or not isinstance(expected_round_number, int)
-            or expected_round_number != target
-        )
+    invalid_expected = expected_round_number is not None and (
+        isinstance(expected_round_number, bool)
+        or not isinstance(expected_round_number, int)
+        or expected_round_number != target
     )
     if invalid_expected:
         raise PairingGenerationConflict(
@@ -180,8 +177,7 @@ def dispatch_plan(
 
 def previous_pairs(state: GenerationState) -> tuple[tuple[int, int], ...]:
     pairs = tuple(
-        (game.white_participant_id, game.black_participant_id)
-        for game in state.games
+        (game.white_participant_id, game.black_participant_id) for game in state.games
     )
     return pairs
 
@@ -203,10 +199,7 @@ def validate_plan_eligibility(
             game.black_participant_id,
         )
     }
-    outcome_ids = {
-        outcome.participant_id
-        for outcome in plan.outcomes
-    }
+    outcome_ids = {outcome.participant_id for outcome in plan.outcomes}
     planned_ids.update(outcome_ids)
     ineligible = planned_ids - eligible_ids
     if ineligible:

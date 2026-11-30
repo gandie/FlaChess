@@ -74,9 +74,7 @@ def normalize_previous_pairs(
     previous_pairs: Iterable[tuple[int, int]],
     participants: Sequence[PairingParticipant],
 ) -> set[SearchPair]:
-    participant_ids = {
-        participant.participant_id for participant in participants
-    }
+    participant_ids = {participant.participant_id for participant in participants}
     normalized: set[SearchPair] = set()
     for pair in previous_pairs:
         if len(pair) != 2 or pair[0] == pair[1]:
@@ -92,7 +90,9 @@ def select_bye(
 ) -> tuple[PairingParticipant | None, tuple[PairingParticipant, ...]]:
     if len(ordered) % 2 == 0:
         return None, ordered
-    eligible = [participant for participant in reversed(ordered) if not participant.bye_count]
+    eligible = [
+        participant for participant in reversed(ordered) if not participant.bye_count
+    ]
     if not eligible:
         raise SwissPairingError(
             "An odd field cannot receive a second bye for any participant.",
@@ -105,10 +105,7 @@ def pair_first_round(
     ordered: tuple[PairingParticipant, ...],
 ) -> tuple[ParticipantPair, ...]:
     half = len(ordered) // 2
-    return tuple(
-        (ordered[index], ordered[-index - 1])
-        for index in range(half)
-    )
+    return tuple((ordered[index], ordered[-index - 1]) for index in range(half))
 
 
 def prioritize_downward_floaters(
@@ -129,11 +126,7 @@ def prioritize_downward_floaters(
                     participant.participant_id,
                 ),
             )
-            group = [
-                participant
-                for participant in group
-                if participant != floater
-            ]
+            group = [participant for participant in group if participant != floater]
             group.append(floater)
         reordered.extend(group)
     return tuple(reordered)

@@ -55,7 +55,4 @@ async def list_tournament_summaries(
     ).order_by(Tournament.starts_at.nulls_last(), Tournament.id)
 
     result = await session.execute(statement)
-    return [
-        TournamentSummary.model_validate(row)
-        for row in result.all()
-    ]
+    return [TournamentSummary.model_validate(row) for row in result.all()]

@@ -120,7 +120,9 @@ def validate_exact_coverage(
         raise PairingValidationError(
             "The plan must contain exactly one result for every participant.",
         )
-    duplicated = [participant_id for participant_id, count in appearances.items() if count != 1]
+    duplicated = [
+        participant_id for participant_id, count in appearances.items() if count != 1
+    ]
     if duplicated:
         raise PairingValidationError(
             "Each participant must appear exactly once in a complete plan.",
@@ -175,4 +177,3 @@ def validate_format_outcomes(
 
 def _normalized_pair(pair: tuple[int, int]) -> frozenset[int]:
     return frozenset(pair)
-

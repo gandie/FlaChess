@@ -42,10 +42,9 @@ class PlayerModelTests(unittest.TestCase):
             source,
             format="JPEG",
         )
-        data_uri = (
-            "data:image/jpeg;base64,"
-            + base64.b64encode(source.getvalue()).decode("ascii")
-        )
+        data_uri = "data:image/jpeg;base64," + base64.b64encode(
+            source.getvalue()
+        ).decode("ascii")
 
         player = PlayerCreate(name="Nora", avatar=data_uri)
 

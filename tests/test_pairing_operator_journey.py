@@ -18,7 +18,6 @@ from app.models import (
     TournamentPhaseFormat,
 )
 
-
 FORMATS = (
     (
         TournamentPhaseFormat.SWISS,
@@ -74,11 +73,7 @@ class JourneySession:
             for index in range(1, 5)
         ]
         self.batches = iter(
-            [
-                values
-                for _ in range(3)
-                for values in (self.participants, [], [])
-            ],
+            [values for _ in range(3) for values in (self.participants, [], [])],
         )
         self.added: list[object] = []
         self.games: dict[int, Game] = {}
@@ -243,7 +238,9 @@ class PairingOperatorUIContractTests(unittest.TestCase):
         confirmation = operations.split(
             "function pairingConfirmAction",
             1,
-        )[1].split("function pairingAutomation", 1)[0]
+        )[1].split(
+            "function pairingAutomation", 1
+        )[0]
 
         self.assertNotIn("previewResult", confirmation)
         self.assertIn("errorSummary(error)", confirmation)

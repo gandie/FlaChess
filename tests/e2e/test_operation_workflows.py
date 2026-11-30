@@ -9,7 +9,6 @@ from playwright.sync_api import Page, expect
 from conftest import E2eRecords
 from test_crud_workflows import create_player
 
-
 pytestmark = pytest.mark.e2e
 
 
@@ -118,7 +117,9 @@ def test_automated_round_completes_tournament_circle_and_public_display(
     ):
         app_page.get_by_role("button", name="Preview next round").click()
     expect(app_page.get_by_role("heading", name="Preview round 1")).to_be_visible()
-    expect(app_page.get_by_role("table", name="Round 1 pairing preview")).to_be_visible()
+    expect(
+        app_page.get_by_role("table", name="Round 1 pairing preview")
+    ).to_be_visible()
     with app_page.expect_response(
         lambda response: (
             response.request.method == "POST"
@@ -139,8 +140,7 @@ def test_automated_round_completes_tournament_circle_and_public_display(
     game.get_by_label("Comment").fill("Decisive game from the E2E workflow.")
     with app_page.expect_response(
         lambda response: (
-            response.request.method == "PATCH"
-            and "/api/games/" in response.url
+            response.request.method == "PATCH" and "/api/games/" in response.url
         ),
     ):
         game.get_by_role("button", name="Save game result").click()
@@ -281,10 +281,7 @@ def test_manual_round_pairing_and_participation_controls(
         players,
     )
     app_page.goto(
-        (
-            f"{base_url}/#/tournaments/{tournament_id}"
-            f"/sections/{section_id}"
-        ),
+        (f"{base_url}/#/tournaments/{tournament_id}" f"/sections/{section_id}"),
         wait_until="domcontentloaded",
     )
     expect(
@@ -311,8 +308,7 @@ def test_manual_round_pairing_and_participation_controls(
     pairing.get_by_label("Comment").fill("Manual draw")
     with app_page.expect_response(
         lambda response: (
-            response.request.method == "POST"
-            and response.url.endswith("/api/games")
+            response.request.method == "POST" and response.url.endswith("/api/games")
         ),
     ):
         pairing.get_by_role("button", name="Add pairing").click()

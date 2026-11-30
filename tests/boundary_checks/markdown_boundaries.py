@@ -52,11 +52,7 @@ def _iter_sections(lines: list[str], file_key: str) -> list[tuple[str, int]]:
         return sections
 
     for idx, (start_line, title) in enumerate(headings):
-        end_line = (
-            headings[idx + 1][0] - 1
-            if idx + 1 < len(headings)
-            else len(lines)
-        )
+        end_line = headings[idx + 1][0] - 1 if idx + 1 < len(headings) else len(lines)
         section_len = end_line - start_line + 1
         section_key = f"{file_key}::{title}"
         sections.append((section_key, section_len))

@@ -90,7 +90,7 @@ class AppTests(unittest.TestCase):
     def test_static_frontend_modules_are_served(self) -> None:
         expected_assets = {
             "index.html": "Fla Chess",
-            "styles.css": './styles/tokens.css',
+            "styles.css": "./styles/tokens.css",
             "styles/tokens.css": "--color-brass: #d6a54b",
             "styles/base.css": ".skip-link",
             "styles/layout.css": ".app-shell",

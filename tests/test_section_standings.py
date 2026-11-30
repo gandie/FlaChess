@@ -26,6 +26,7 @@ from app.tournament_standings import (
     calculate_standings,
 )
 
+
 class SectionStandingModelTests(unittest.TestCase):
     def test_standing_tables_define_snapshot_identity(self) -> None:
         standing_table = Base.metadata.tables[SectionStanding.__tablename__]
@@ -50,10 +51,13 @@ class SectionStandingModelTests(unittest.TestCase):
             {constraint.name for constraint in value_table.constraints},
         )
 
+
 class SectionStandingCalculationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.participants = [
-            SectionParticipant(id=participant_id, participant_id=participant_id, section_id=9)
+            SectionParticipant(
+                id=participant_id, participant_id=participant_id, section_id=9
+            )
             for participant_id in range(1, 5)
         ]
         self.rounds = [

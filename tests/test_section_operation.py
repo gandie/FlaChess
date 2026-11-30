@@ -55,7 +55,9 @@ def named_operation_session() -> OperationSession:
         tie_break_locked_at=None,
         planned_round_count=5,
     )
-    participant = SimpleNamespace(id=20, player_name="Nora", player_avatar=AVATAR, rating=1800)
+    participant = SimpleNamespace(
+        id=20, player_name="Nora", player_avatar=AVATAR, rating=1800
+    )
     round_ = SimpleNamespace(id=30, number=1)
     tiebreak = SimpleNamespace(
         id=25,
@@ -63,7 +65,22 @@ def named_operation_session() -> OperationSession:
         sequence=1,
         parameter=None,
     )
-    game = SimpleNamespace(
+    game = named_operation_game()
+    record = named_operation_record()
+    return OperationSession(
+        [
+            OperationResult(row=(section, 7, "Club Open", TournamentLifecycle.ACTIVE)),
+            OperationResult(values=[participant]),
+            OperationResult(values=[round_]),
+            OperationResult(values=[tiebreak]),
+            OperationResult(values=[game]),
+            OperationResult(values=[record]),
+        ],
+    )
+
+
+def named_operation_game() -> SimpleNamespace:
+    return SimpleNamespace(
         id=40,
         round_id=30,
         white_participant_id=20,
@@ -77,7 +94,10 @@ def named_operation_session() -> OperationSession:
         recorded_at=None,
         comment="Decisive game",
     )
-    record = SimpleNamespace(
+
+
+def named_operation_record() -> SimpleNamespace:
+    return SimpleNamespace(
         id=50,
         round_id=30,
         participant_id=22,
@@ -85,16 +105,6 @@ def named_operation_session() -> OperationSession:
         participation_type=ParticipationType.BYE,
         score_awarded=Decimal("1"),
         comment="Full-point bye",
-    )
-    return OperationSession(
-        [
-            OperationResult(row=(section, 7, "Club Open", TournamentLifecycle.ACTIVE)),
-            OperationResult(values=[participant]),
-            OperationResult(values=[round_]),
-            OperationResult(values=[tiebreak]),
-            OperationResult(values=[game]),
-            OperationResult(values=[record]),
-        ],
     )
 
 
@@ -118,9 +128,9 @@ class SectionOperationRouteTests(unittest.TestCase):
             "/api/tournament-sections/{section_id}/operation",
             paths,
         )
-        schema = paths[
-            "/api/tournament-sections/{section_id}/operation"
-        ]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+        schema = paths["/api/tournament-sections/{section_id}/operation"]["get"][
+            "responses"
+        ]["200"]["content"]["application/json"]["schema"]
         self.assertIn("SectionOperationResponse", schema["$ref"])
 
     def test_operation_returns_named_members_and_round_structure(self) -> None:
@@ -147,7 +157,9 @@ class SectionOperationRouteTests(unittest.TestCase):
             payload["rounds"][0]["games"][0]["white_player_avatar"],
             "data:image/png;base64,AAAA",
         )
-        self.assertEqual(payload["rounds"][0]["records"][0]["participation_type"], "bye")
+        self.assertEqual(
+            payload["rounds"][0]["records"][0]["participation_type"], "bye"
+        )
 
     def test_operation_returns_404_for_missing_section(self) -> None:
         self.use_session(OperationSession([OperationResult()]))

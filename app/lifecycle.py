@@ -15,7 +15,6 @@ from app.models import (
     SectionLifecycle,
 )
 
-
 LifecycleState = TypeVar("LifecycleState", bound=Enum)
 
 

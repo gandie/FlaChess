@@ -21,10 +21,7 @@ def allocate_colors(
     context: ColorAllocationContext,
 ) -> ColorAssignment:
     validate_context(first, second, context)
-    if (
-        context.pairing_format is PairingFormat.SWISS
-        and context.round_number == 1
-    ):
+    if context.pairing_format is PairingFormat.SWISS and context.round_number == 1:
         return allocate_first_swiss_round(first, second, context.pair_number)
     candidates = (
         ColorAssignment(first.participant_id, second.participant_id),
@@ -54,9 +51,7 @@ def allocate_first_swiss_round(
     )
     lower_seed = second if higher_seed is first else first
     white, black = (
-        (higher_seed, lower_seed)
-        if pair_number % 2
-        else (lower_seed, higher_seed)
+        (higher_seed, lower_seed) if pair_number % 2 else (lower_seed, higher_seed)
     )
     return ColorAssignment(white.participant_id, black.participant_id)
 
@@ -107,4 +102,3 @@ def _balance_after(participant: PairingParticipant, color: Color) -> int:
         for prior_color in participant.color_history
     )
     return balance + (1 if color is Color.WHITE else -1)
-

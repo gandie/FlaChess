@@ -89,7 +89,10 @@ class PairingOrderTests(unittest.TestCase):
 
     def test_seed_order_uses_stable_participant_id_as_final_tie_break(self) -> None:
         self.assertEqual(
-            [participant.participant_id for participant in order_by_seed(self.participants)],
+            [
+                participant.participant_id
+                for participant in order_by_seed(self.participants)
+            ],
             [10, 20, 30, 40],
         )
 

@@ -5,7 +5,6 @@ from uuid import uuid4
 import pytest
 from playwright.sync_api import Page, expect
 
-
 pytestmark = pytest.mark.e2e
 
 
@@ -45,7 +44,9 @@ def test_operator_shell_navigation_and_health(
 
     navigation.get_by_role("link", name="Manual").click()
     expect(app_page.get_by_test_id("page-title")).to_have_text("Manual")
-    expect(app_page.get_by_role("heading", name="Tie-break calculations")).to_be_visible()
+    expect(
+        app_page.get_by_role("heading", name="Tie-break calculations")
+    ).to_be_visible()
     app_page.get_by_role("link", name="Number of wins", exact=True).click()
     expect(app_page.locator("#number_of_wins")).to_be_focused()
 
@@ -131,14 +132,18 @@ def test_overview_visual_contract_is_responsive(app_page: Page) -> None:
 
     desktop_boxes = [card.bounding_box() for card in cards.all()]
     assert all(box is not None for box in desktop_boxes)
-    assert max(box["y"] for box in desktop_boxes) - min(
-        box["y"] for box in desktop_boxes
-    ) < 2
+    assert (
+        max(box["y"] for box in desktop_boxes) - min(box["y"] for box in desktop_boxes)
+        < 2
+    )
     assert min(box["x"] for box in desktop_boxes) > 0
     assert max(box["x"] + box["width"] for box in desktop_boxes) <= 1440
-    assert command_deck.evaluate(
-        "(node) => getComputedStyle(node).display",
-    ) == "grid"
+    assert (
+        command_deck.evaluate(
+            "(node) => getComputedStyle(node).display",
+        )
+        == "grid"
+    )
     assert command_deck.locator("h2").evaluate(
         "(node) => parseFloat(getComputedStyle(node).fontSize)",
     ) > cards.first.locator("p").evaluate(
@@ -152,17 +157,18 @@ def test_overview_visual_contract_is_responsive(app_page: Page) -> None:
     expect(cards).to_have_count(3)
     mobile_boxes = [card.bounding_box() for card in cards.all()]
     assert all(box is not None for box in mobile_boxes)
-    assert max(box["x"] for box in mobile_boxes) - min(
-        box["x"] for box in mobile_boxes
-    ) < 2
-    assert mobile_boxes[0]["y"] < mobile_boxes[1]["y"] < mobile_boxes[2]["y"]
-    assert app_page.get_by_test_id("primary-navigation").evaluate(
-        "(node) => getComputedStyle(node).display",
-    ) == "grid"
-    assert all(
-        box["x"] >= 0 and box["x"] + box["width"] <= 390
-        for box in mobile_boxes
+    assert (
+        max(box["x"] for box in mobile_boxes) - min(box["x"] for box in mobile_boxes)
+        < 2
     )
+    assert mobile_boxes[0]["y"] < mobile_boxes[1]["y"] < mobile_boxes[2]["y"]
+    assert (
+        app_page.get_by_test_id("primary-navigation").evaluate(
+            "(node) => getComputedStyle(node).display",
+        )
+        == "grid"
+    )
+    assert all(box["x"] >= 0 and box["x"] + box["width"] <= 390 for box in mobile_boxes)
     assert app_page.evaluate(
         "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth",
     )

@@ -58,4 +58,3 @@ def validate_positive_integer(value: int, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         raise RoundCountError(f"{name.capitalize()} must be a positive integer.")
     return value
-

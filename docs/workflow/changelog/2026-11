@@ -1005,3 +1005,16 @@
     passed.
   - Residual risk: operators still must provide a migrated, reachable local or
     CI-equivalent E2E environment before a task can complete.
+
+- [T67](../done/T67_add_black_quality_gate.md): Added Black as a project
+  development dependency, formatted application and test Python source with
+  vanilla defaults, and added separate `black --check` boundary checks for
+  `app/` and `tests/`. Updated local setup guidance and the unit-test Docker
+  target so Black cannot be omitted from the quality environment.
+  - Files: `pyproject.toml`, `Dockerfile`, Python files under `app/` and
+    `tests/`, `docs/GETTING_STARTED.md`, and workflow records.
+  - Validation: vanilla `black --check app tests` passed for all 104 files;
+    full host unit discovery and the unit-test container each passed 195 tests;
+    the migrated Chromium E2E gate passed all 8 scenarios.
+  - Residual risk: future Black releases allowed by the lower-bound dependency
+    may require review and reformatting after an intentional upgrade.

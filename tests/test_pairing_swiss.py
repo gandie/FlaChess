@@ -158,10 +158,7 @@ def pair_ids(plan: object) -> tuple[tuple[int, int], ...]:
 
 
 def unordered_pair_ids(plan: object) -> tuple[tuple[int, int], ...]:
-    return tuple(
-        tuple(sorted(pair))
-        for pair in pair_ids(plan)
-    )
+    return tuple(tuple(sorted(pair)) for pair in pair_ids(plan))
 
 
 if __name__ == "__main__":

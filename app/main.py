@@ -39,7 +39,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     app.state.session_factory = None
 
     if not database_url:
-        logger.warning("DATABASE_URL is not set; starting without a database connection")
+        logger.warning(
+            "DATABASE_URL is not set; starting without a database connection"
+        )
     else:
         engine = create_async_engine(database_url)
         app.state.session_factory = async_sessionmaker(

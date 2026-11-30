@@ -136,17 +136,12 @@ class TournamentWorkspaceRouteTests(unittest.TestCase):
         payload = response.json()
         self.assertEqual(payload["name"], "Club Open")
         self.assertEqual(payload["participants"][0]["player_name"], "Nora")
-        self.assertEqual(payload["participants"][0]["player_avatar"], "data:image/png;base64,AAAA")
+        self.assertEqual(
+            payload["participants"][0]["player_avatar"], "data:image/png;base64,AAAA"
+        )
         open_section = payload["phases"][0]["sections"][0]
         self.assertEqual(open_section["participants"][0]["rating"], 1800)
-        self.assertEqual(open_section["participants"][0]["player_avatar"], "data:image/png;base64,AAAA")
-        self.assertEqual(
-            open_section["participants"][0]["source_section_name"],
-            "Preliminary",
-        )
-        self.assertEqual(open_section["participants"][0]["source_rank"], 2)
-        self.assertEqual(open_section["participants"][0]["seed_position"], 4)
-        self.assertFalse(open_section["participants"][0]["is_withdrawn"])
+        self.assert_workspace_member(open_section["participants"][0])
         self.assertTrue(open_section["tiebreaks"][0]["supported"])
         self.assertEqual(
             payload["supported_tiebreak_codes"],
@@ -155,7 +150,19 @@ class TournamentWorkspaceRouteTests(unittest.TestCase):
         self.assertFalse(payload["readiness"]["can_activate"])
         self.assertIn("at least two", payload["readiness"]["blocking_issues"][0])
 
-    def test_workspace_marks_unsupported_rule_without_new_activation_block(self) -> None:
+    def assert_workspace_member(self, member: dict[str, object]) -> None:
+        self.assertEqual(
+            member["player_avatar"],
+            "data:image/png;base64,AAAA",
+        )
+        self.assertEqual(member["source_section_name"], "Preliminary")
+        self.assertEqual(member["source_rank"], 2)
+        self.assertEqual(member["seed_position"], 4)
+        self.assertFalse(member["is_withdrawn"])
+
+    def test_workspace_marks_unsupported_rule_without_new_activation_block(
+        self,
+    ) -> None:
         tournament = Tournament(id=7, name="Club Open")
         tournament.lifecycle = TournamentLifecycle.DRAFT
         participants = [

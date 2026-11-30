@@ -134,9 +134,7 @@ class RoundRobinPlanningTests(unittest.TestCase):
                     game.black_participant_id,
                 )
             ]
-            appearances.extend(
-                outcome.participant_id for outcome in plan.outcomes
-            )
+            appearances.extend(outcome.participant_id for outcome in plan.outcomes)
             self.assertCountEqual(
                 appearances,
                 [participant.participant_id for participant in participants],

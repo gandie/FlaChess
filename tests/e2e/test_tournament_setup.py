@@ -8,7 +8,6 @@ from playwright.sync_api import Page, expect
 from conftest import E2eRecords
 from test_crud_workflows import create_player, create_tournament
 
-
 pytestmark = pytest.mark.e2e
 
 
@@ -187,8 +186,7 @@ def test_draft_setup_and_structure_controls_complete_a_full_cycle(
     member = section_card.locator(".member-row").filter(has_text=player_one)
     with app_page.expect_response(
         lambda response: (
-            response.request.method == "POST"
-            and response.url.endswith("/re-enter")
+            response.request.method == "POST" and response.url.endswith("/re-enter")
         ),
     ):
         member.get_by_role("button", name="Re-enter").click()

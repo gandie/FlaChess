@@ -157,18 +157,18 @@ class PairingGenerationRouteTests(unittest.TestCase):
     def test_pairing_routes_expose_read_and_command_contracts(self) -> None:
         paths = app.openapi()["paths"]
 
-        preview = paths[
-            "/api/tournament-sections/{section_id}/pairing/preview"
-        ]["get"]
-        confirm = paths[
-            "/api/tournament-sections/{section_id}/pairing/confirm"
-        ]["post"]
-        self.assertIn("PairingPlanRead", preview["responses"]["200"]["content"][
-            "application/json"
-        ]["schema"]["$ref"])
-        self.assertIn("PairingConfirmationCommand", confirm["requestBody"][
-            "content"
-        ]["application/json"]["schema"]["$ref"])
+        preview = paths["/api/tournament-sections/{section_id}/pairing/preview"]["get"]
+        confirm = paths["/api/tournament-sections/{section_id}/pairing/confirm"]["post"]
+        self.assertIn(
+            "PairingPlanRead",
+            preview["responses"]["200"]["content"]["application/json"]["schema"][
+                "$ref"
+            ],
+        )
+        self.assertIn(
+            "PairingConfirmationCommand",
+            confirm["requestBody"]["content"]["application/json"]["schema"]["$ref"],
+        )
 
     def test_preview_returns_complete_plan_without_generating(self) -> None:
         self.use_session()
@@ -267,9 +267,12 @@ class PairingGenerationRouteTests(unittest.TestCase):
             (PairingGenerationError("Participant 10 is missing a seed position."), 422),
         )
         for error, expected_status in cases:
-            with self.subTest(status=expected_status), patch(
-                "app.routes.pairing_generation.preview_next_round",
-                new=AsyncMock(side_effect=error),
+            with (
+                self.subTest(status=expected_status),
+                patch(
+                    "app.routes.pairing_generation.preview_next_round",
+                    new=AsyncMock(side_effect=error),
+                ),
             ):
                 response = self.client.get(
                     "/api/tournament-sections/9/pairing/preview",

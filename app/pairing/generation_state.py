@@ -188,8 +188,7 @@ def pairing_participants(
             )
         standing = standings_by_id[participant.id]
         values = tuple(
-            standing.values.get(rule.id, Decimal("0"))
-            for rule in state.tiebreaks
+            standing.values.get(rule.id, Decimal("0")) for rule in state.tiebreaks
         )
         result.append(
             PairingParticipant(

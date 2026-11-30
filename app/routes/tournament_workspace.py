@@ -185,8 +185,7 @@ def readiness(
                 f"{section.name}: unsupported tie-break codes are configured.",
             )
     return TournamentReadiness(
-        can_activate=tournament.lifecycle is TournamentLifecycle.DRAFT
-        and not blockers,
+        can_activate=tournament.lifecycle is TournamentLifecycle.DRAFT and not blockers,
         blocking_issues=blockers,
         setup_warnings=warnings,
     )

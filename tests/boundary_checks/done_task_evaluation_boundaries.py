@@ -167,7 +167,5 @@ def format_violations(violations: list[DoneTaskEvaluationViolation]) -> str:
 
     lines = ["Done-task evaluation boundary violations detected:"]
     for violation in violations:
-        lines.append(
-            f"- [{violation.kind}] {violation.key}: {violation.reason}"
-        )
+        lines.append(f"- [{violation.kind}] {violation.key}: {violation.reason}")
     return "\n".join(lines)

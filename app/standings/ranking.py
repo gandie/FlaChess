@@ -88,9 +88,7 @@ def direct_encounter(
 ) -> dict[int, Decimal]:
     values = dict.fromkeys(participant_ids, ZERO)
     group_by_participant = {
-        participant_id: group
-        for group in groups
-        for participant_id in group
+        participant_id: group for group in groups for participant_id in group
     }
     for game in games:
         if game.black_id not in group_by_participant[game.white_id]:

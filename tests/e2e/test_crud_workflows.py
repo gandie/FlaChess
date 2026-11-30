@@ -8,7 +8,6 @@ from playwright.sync_api import Page, expect
 
 from conftest import E2eRecords
 
-
 pytestmark = pytest.mark.e2e
 
 AVATAR = base64.b64decode(
@@ -79,8 +78,7 @@ def test_player_create_edit_avatar_and_delete(
     expect(create_form).to_contain_text("Avatar ready to save")
     with app_page.expect_response(
         lambda response: (
-            response.request.method == "POST"
-            and response.url.endswith("/api/players")
+            response.request.method == "POST" and response.url.endswith("/api/players")
         ),
     ) as response_info:
         create_form.get_by_role("button", name="Create player").click()
@@ -88,17 +86,17 @@ def test_player_create_edit_avatar_and_delete(
     players = app_page.request.get(f"{base_url}/api/player-summaries").json()
     player_id = e2e_records.track_player(
         int(
-            next(
-                player["id"]
-                for player in players
-                if player["name"] == original_name
-            ),
+            next(player["id"] for player in players if player["name"] == original_name),
         ),
     )
 
-    player_row = app_page.get_by_test_id("player-directory").get_by_role(
-        "row",
-    ).filter(has_text=original_name)
+    player_row = (
+        app_page.get_by_test_id("player-directory")
+        .get_by_role(
+            "row",
+        )
+        .filter(has_text=original_name)
+    )
     expect(player_row).to_be_visible()
     expect(player_row.locator("img")).to_be_visible()
     player_row.get_by_role("button", name="Edit").click()
@@ -113,7 +111,9 @@ def test_player_create_edit_avatar_and_delete(
     ):
         edit_form.get_by_role("button", name="Save player").click()
     expect(
-        app_page.get_by_test_id("player-directory").get_by_role("row").filter(
+        app_page.get_by_test_id("player-directory")
+        .get_by_role("row")
+        .filter(
             has_text=updated_name,
         ),
     ).to_be_visible()

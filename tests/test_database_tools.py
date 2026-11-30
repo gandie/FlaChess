@@ -2,7 +2,6 @@ from pathlib import Path
 import re
 import unittest
 
-
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 
@@ -21,8 +20,7 @@ class DatabaseToolTests(unittest.TestCase):
         script = (TOOLS / "cleanup_database.sql").read_text(encoding="utf-8")
 
         truncate = re.search(
-            r"TRUNCATE TABLE tournament,\s*player "
-            r"RESTART IDENTITY CASCADE;",
+            r"TRUNCATE TABLE tournament,\s*player " r"RESTART IDENTITY CASCADE;",
             script,
         )
         self.assertIsNotNone(truncate)

@@ -47,10 +47,7 @@ def participant_totals(
     games: Sequence[CompletedGame],
     round_records: Sequence[RoundParticipant],
 ) -> tuple[dict[int, ParticipantTotals], dict[int, dict[int, Decimal]]]:
-    totals = {
-        participant_id: ParticipantTotals()
-        for participant_id in participant_ids
-    }
+    totals = {participant_id: ParticipantTotals() for participant_id in participant_ids}
     round_points: dict[int, dict[int, Decimal]] = defaultdict(
         lambda: defaultdict(lambda: ZERO),
     )

@@ -66,8 +66,7 @@ def build_circle_schedule(
     for _ in range(len(slots) - 1):
         rounds.append(
             tuple(
-                (slots[index], slots[-index - 1])
-                for index in range(len(slots) // 2)
+                (slots[index], slots[-index - 1]) for index in range(len(slots) // 2)
             ),
         )
         slots = [slots[0], slots[-1], *slots[1:-1]]
@@ -81,7 +80,9 @@ def validate_schedule(
 ) -> None:
     if len(schedule) != round_count:
         raise RoundRobinPairingError("The circle schedule has an invalid round count.")
-    expected_appearances = Counter(participant.participant_id for participant in participants)
+    expected_appearances = Counter(
+        participant.participant_id for participant in participants
+    )
     actual_pairs: list[frozenset[int]] = []
     expected_byes = len(participants) % 2
     for schedule_round in schedule:

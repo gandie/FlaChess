@@ -148,13 +148,9 @@ def _plan_first_round(
     ordered = order_by_seed(participants)
     bracket_size = 1 << calculate_knockout_round_count(len(ordered))
     slots = standard_seed_slots(bracket_size)
-    bracket = {
-        seed: participant
-        for seed, participant in enumerate(ordered, start=1)
-    }
+    bracket = {seed: participant for seed, participant in enumerate(ordered, start=1)}
     pair_slots = (
-        (slots[index], slots[index + 1])
-        for index in range(0, bracket_size, 2)
+        (slots[index], slots[index + 1]) for index in range(0, bracket_size, 2)
     )
     games: list[PlannedGame] = []
     outcomes: list[PlannedOutcome] = []
@@ -192,11 +188,7 @@ def standard_seed_slots(bracket_size: int) -> tuple[int, ...]:
     size = 2
     while size < bracket_size:
         size *= 2
-        slots = tuple(
-            seed
-            for slot in slots
-            for seed in (slot, size + 1 - slot)
-        )
+        slots = tuple(seed for slot in slots for seed in (slot, size + 1 - slot))
     return slots
 
 

@@ -37,9 +37,7 @@ def validate_pairing_seed_positions(
     memberships: Iterable[tuple[int | None, bool]],
 ) -> None:
     eligible_seeds = [
-        seed_position
-        for seed_position, is_withdrawn in memberships
-        if not is_withdrawn
+        seed_position for seed_position, is_withdrawn in memberships if not is_withdrawn
     ]
     if len(eligible_seeds) < 2:
         return

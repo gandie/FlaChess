@@ -32,9 +32,7 @@ def validate_completed_round(
     member_ids: set[int],
 ) -> None:
     round_games = [game for game in games if game.round_id == round_.id]
-    round_records = [
-        record for record in records if record.round_id == round_.id
-    ]
+    round_records = [record for record in records if record.round_id == round_.id]
     if not round_games and not round_records:
         raise PairingGenerationConflict(
             f"Round {round_.number} has no games or participation records.",
@@ -117,8 +115,6 @@ def round_participant_ids(
         )
     }
     ids.update(
-        record.participant_id
-        for record in records
-        if record.round_id == round_.id
+        record.participant_id for record in records if record.round_id == round_.id
     )
     return ids

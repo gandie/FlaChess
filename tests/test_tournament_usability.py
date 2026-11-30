@@ -67,7 +67,7 @@ class TournamentUsabilityFrontendTests(unittest.TestCase):
         self.assertIn("example.result", manual)
         self.assertIn("Higher tie-break values rank ahead", manual)
         self.assertIn("Awarded non-paired", manual)
-        self.assertIn('data-manual-target', manual)
+        self.assertIn("data-manual-target", manual)
         self.assertIn("scrollIntoView", manual)
         self.assertNotIn("#/manual?", manual)
         self.assertIn(".manual-rule", styles)
@@ -252,7 +252,9 @@ class TournamentUsabilityFrontendTests(unittest.TestCase):
         self.assertIn(".tournament-desk", styles)
         self.assertIn(".section-operation-action", styles)
 
-    def test_tournament_setup_uses_direct_player_actions_and_compact_sections(self) -> None:
+    def test_tournament_setup_uses_direct_player_actions_and_compact_sections(
+        self,
+    ) -> None:
         players = self.static_asset("players.js")
         structure = self.static_asset("structure.js")
         tournaments = self.static_asset("tournaments.js")
@@ -277,7 +279,7 @@ class TournamentUsabilityFrontendTests(unittest.TestCase):
         self.assertIn("preserveView: true", tournaments)
         self.assertIn("captureWorkspaceState", tournaments)
         self.assertIn("restoreWorkspaceState", tournaments)
-        self.assertIn('focus({ preventScroll: true })', tournaments)
+        self.assertIn("focus({ preventScroll: true })", tournaments)
         self.assertIn('control.dataset.generatedSeed === "true"', tournaments)
         self.assertIn("tournament-workspace", tournaments)
         self.assertIn("Edit tournament metadata", tournaments)
@@ -311,7 +313,9 @@ class TournamentUsabilityFrontendTests(unittest.TestCase):
         self.assertIn("Create knockout phase 1", tournaments)
         self.assertIn("sequence: 1", tournaments)
         self.assertIn("format: phaseFormat", tournaments)
-        self.assertIn("The tournament was created, but phase 1 was not added", tournaments)
+        self.assertIn(
+            "The tournament was created, but phase 1 was not added", tournaments
+        )
 
     def test_player_display_opens_separately_and_refreshes_periodically(self) -> None:
         assets = (
@@ -344,7 +348,3 @@ class TournamentUsabilityFrontendTests(unittest.TestCase):
         self.assertIn("resultsCard.append(byes)", display)
         self.assertIn(".display-byes", styles)
         self.assertNotIn(".display-participation", styles)
-
-
-if __name__ == "__main__":
-    unittest.main()

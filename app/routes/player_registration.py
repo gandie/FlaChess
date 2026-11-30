@@ -88,10 +88,7 @@ async def list_tournament_participants(
         .where(TournamentParticipant.tournament_id == tournament_id)
         .order_by(Player.name, TournamentParticipant.id),
     )
-    return [
-        TournamentParticipantSummary.model_validate(row)
-        for row in result.all()
-    ]
+    return [TournamentParticipantSummary.model_validate(row) for row in result.all()]
 
 
 @router.post(

@@ -279,9 +279,7 @@ class TournamentStructureRouteTests(unittest.TestCase):
 class TournamentStructureAdminTests(unittest.TestCase):
     def test_admin_views_use_relationship_selectors(self) -> None:
         phase_fields = [column.key for column in TournamentPhaseAdmin.form_columns]
-        section_fields = [
-            column.key for column in TournamentSectionAdmin.form_columns
-        ]
+        section_fields = [column.key for column in TournamentSectionAdmin.form_columns]
         participant_fields = [
             column.key for column in SectionParticipantAdmin.form_columns
         ]

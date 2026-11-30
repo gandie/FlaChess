@@ -15,6 +15,8 @@ RUN pip install --no-cache-dir .
 
 FROM base AS unit-tests
 
+RUN pip install --no-cache-dir ".[dev]"
+
 COPY pytest.ini ./
 COPY tests ./tests
 COPY tools ./tools

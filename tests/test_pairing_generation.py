@@ -22,13 +22,16 @@ from app.pairing.generation_state import GenerationState
 from app.pairing.types import PairingFormat
 
 ROUND_ROBIN = TournamentPhaseFormat.ROUND_ROBIN
-SWISS = TournamentPhaseFormat.SWISS
+
+
 class ScalarResult:
     def __init__(self, values: list[object]) -> None:
         self.values = values
 
     def all(self) -> list[object]:
         return list(self.values)
+
+
 class GenerationSession:
     def __init__(
         self,
@@ -70,6 +73,8 @@ class GenerationSession:
 
     async def rollback(self) -> None:
         self.rollback_count += 1
+
+
 class PairingGenerationTests(unittest.IsolatedAsyncioTestCase):
     async def test_command_persists_complete_round(self) -> None:
         section = make_section(ROUND_ROBIN, 3)
@@ -87,10 +92,7 @@ class PairingGenerationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session.commit_count, 1)
         self.assertEqual(session.rollback_count, 0)
         self.assertEqual(
-            {
-                record.participation_type
-                for record in generated.records
-            },
+            {record.participation_type for record in generated.records},
             {ParticipationType.PAIRED},
         )
 
@@ -167,10 +169,10 @@ class PairingGenerationTests(unittest.IsolatedAsyncioTestCase):
             prepare_pairing_plan(missing, None)
 
     def test_missing_seed_and_skipped_round_rejected(self) -> None:
-        missing_seed = make_state(SWISS, 1, 2)
+        missing_seed = make_state(TournamentPhaseFormat.SWISS, 1, 2)
         missing_seed.participants[1].seed_position = None
         skipped = replace(
-            make_state(SWISS, 2, 2),
+            make_state(TournamentPhaseFormat.SWISS, 2, 2),
             rounds=(make_round(81, 2),),
         )
 

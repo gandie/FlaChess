@@ -160,5 +160,6 @@ async def confirm_pairing(
         replace(preview, plan=generated.plan),
         generated.round.id,
     )
-from dataclasses import replace
 
+
+from dataclasses import replace

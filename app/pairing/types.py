@@ -71,4 +71,3 @@ class ColorAllocationContext:
 class ColorAssignment:
     white_participant_id: int
     black_participant_id: int
-

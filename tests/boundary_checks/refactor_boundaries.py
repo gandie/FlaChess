@@ -71,9 +71,7 @@ def _iter_functions(tree: ast.Module, file_key: str) -> list[tuple[str, int]]:
                 if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     size = _function_line_count(child)
                     if size is not None:
-                        result.append(
-                            (_function_id(file_key, child, node.name), size)
-                        )
+                        result.append((_function_id(file_key, child, node.name), size))
 
     return result
 
