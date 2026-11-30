@@ -959,3 +959,19 @@
     and database verification found no leftover E2E records.
   - Residual risk: browser coverage intentionally samples the core workflow
     rather than every tournament format and lifecycle transition.
+
+- [T64](../done/T64_expand_e2e_tournament_workflows.md): Expanded Chromium
+  E2E coverage across player and tournament CRUD, minimal and full draft setup,
+  phase/section/membership/tie-break maintenance, automated pairing preview and
+  confirmation, result and standings operation, section/tournament closeout,
+  public display, manual round/pairing/participation controls, and operator
+  manual navigation. Unique records are tracked by an asserting teardown
+  fixture and documentation now states which destructive actions remain
+  API-only.
+  - Files: `tests/e2e/`, `docs/E2E_TESTING.md`, and workflow records.
+  - Validation: all 8 Chromium E2E scenarios passed, all 194 unittests passed,
+    Markdown and done-task boundary tests passed (1 test each), `git diff
+    --check` passed, and database verification found no leftover E2E records.
+  - Residual risk: all three pure pairing formats retain focused route/unit
+    coverage, while the browser operation circle intentionally exercises Swiss
+    and the format-independent manual fallback.

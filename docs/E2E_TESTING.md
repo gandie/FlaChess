@@ -7,17 +7,29 @@ journeys that connect the browser, API, and database.
 
 ## What the suite protects
 
-The initial suite checks:
+The suite checks:
 
 - the branded application shell, active navigation, and route changes;
 - health and normalized error feedback from the System screen;
-- player creation and draft tournament creation with an opening phase;
+- the operator manual and its in-page tie-break chapter links;
+- player creation, avatar upload, editing, and deletion;
+- tournament creation without setup, metadata editing, and deletion;
+- draft registration add/remove behavior, phase and section creation/editing/
+  deletion, section assignment, membership editing/withdrawal/re-entry/removal,
+  and tie-break configuration/removal;
+- automated Swiss preview and confirmation, result entry, standings
+  recomputation, section finish, tournament finish, and the public final display;
+- manual rounds, manual pairings, game results, participation records, and
+  participation edits when pairing automation is unavailable;
 - the desktop and narrow-screen visual hierarchy, card ordering, and overflow
   boundary.
 
-Creation tests use unique names and remove the records they create through the
-API. They still require a real database and should run against a development
-instance, not a production deployment.
+Creation tests use unique names and track every player and tournament for
+fixture teardown. Cleanup deletes tournaments before players through the
+public API and asserts that deletion succeeds. Player and tournament deletion
+are API-level checks because those two destructive controls are not currently
+exposed in the operator frontend. The suite still requires a real database and
+should run against a development instance, not a production deployment.
 
 ## Setup
 
@@ -87,7 +99,9 @@ to the smallest useful region instead.
 Wait with Playwright expectations, response events, and locator state. Do not
 use `time.sleep`, fixed `page.wait_for_timeout` calls, arbitrary network-idle
 states, or other static delays. Browser tests must synchronize on the state
-that proves the application reached the expected point.
+that proves the application reached the expected point. Long workflows may
+reload after a persisted edit when the next destructive control is otherwise
+hidden by the refreshed disclosure state.
 
 ## Visual assertions
 
@@ -107,6 +121,6 @@ copy, spacing, palette, or content changes require a new image baseline.
 
 Browser scenarios need a reachable `E2E_BASE_URL`, a migrated PostgreSQL
 database, and Chromium installed on the runner. Keep creation data scoped to
-the scenario and clean it in a `finally` block. Never point this suite at an
+the scenario and tracked by the cleanup fixture. Never point this suite at an
 environment whose records must be preserved without first reviewing cleanup
 and permissions.

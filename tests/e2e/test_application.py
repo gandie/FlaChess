@@ -43,6 +43,12 @@ def test_operator_shell_navigation_and_health(
 
     assert app_page.request.get(f"{base_url}/api/health").ok
 
+    navigation.get_by_role("link", name="Manual").click()
+    expect(app_page.get_by_test_id("page-title")).to_have_text("Manual")
+    expect(app_page.get_by_role("heading", name="Tie-break calculations")).to_be_visible()
+    app_page.get_by_role("link", name="Number of wins", exact=True).click()
+    expect(app_page.locator("#number_of_wins")).to_be_focused()
+
 
 def test_player_and_tournament_creation_workflow(
     app_page: Page,
