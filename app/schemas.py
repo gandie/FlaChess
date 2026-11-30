@@ -294,7 +294,11 @@ class GameCreate(ScoreMixin):
             raise ValueError("white_score and black_score must be set together")
         cls.validate_score(white_score)
         cls.validate_score(black_score)
-        if white_score is not None and white_score + black_score != 1:
+        if (
+            white_score is not None
+            and black_score is not None
+            and white_score + black_score != 1
+        ):
             raise ValueError("game scores must sum to 1")
 
 

@@ -217,6 +217,12 @@ network.
 
 ## Tests
 
+Check application types with the strict mypy baseline:
+
+```powershell
+.\venv\Scripts\python.exe -m mypy app
+```
+
 Check Python correctness and imports with Ruff:
 
 ```powershell

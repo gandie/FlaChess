@@ -1,3 +1,5 @@
+from enum import Enum
+
 from fastapi import APIRouter
 from fastcrud import crud_router
 
@@ -47,7 +49,7 @@ def _include_crud(
     create_schema: type,
     update_schema: type,
     path: str,
-    tags: list[str],
+    tags: list[str | Enum],
     deleted_methods: list[str] | None = None,
     select_schema: type | None = None,
 ) -> None:

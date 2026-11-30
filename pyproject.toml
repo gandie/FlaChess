@@ -80,7 +80,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "ast-serialize==0.13.1",
     "black==26.10.1",
+    "librt==0.17.0",
+    "mypy==2.4.1",
     "mypy_extensions==1.2.0",
     "packaging==26.4",
     "pathspec==1.1.1",
@@ -110,3 +113,10 @@ select = ["B", "E4", "E7", "E9", "F"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.mypy]
+files = ["app"]
+python_version = "3.12"
+strict = true
+show_error_codes = true
+pretty = true

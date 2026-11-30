@@ -104,6 +104,7 @@ selected ID and its stated dependencies in a task.
 ### Q-04 Add Static Type Checking
 
 - **Priority:** P1
+- **Status:** Completed by T72
 - **Why:** Domain and database code rely on structured types, but no type
   checker catches contract drift or invalid nullable assumptions.
 - **Scope:** Choose Pyright or mypy; type-check application code first; define a
@@ -114,6 +115,10 @@ selected ID and its stated dependencies in a task.
 - **Dependencies:** Q-02.
 - **Likely files:** `pyproject.toml`, checker config, `app/`, Docker, CI.
 - **Verification:** Type check, unit suite, E2E suite.
+- **Outcome:** Mypy 2.4.1 runs in strict mode for all application modules,
+  catches 65 files of local contract drift through the unit boundary suite, and
+  runs explicitly in the Docker-based CI unit job. The initial baseline has no
+  broad `Any` casts or external-library suppressions.
 
 ### Q-05 Establish Coverage Baselines
 

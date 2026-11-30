@@ -46,11 +46,14 @@ def validate_pairing_seed_positions(
             "Every eligible participant needs a seed position before section "
             "activation.",
         )
-    if any(seed_position <= 0 for seed_position in eligible_seeds):
+    assigned_seeds = [
+        seed_position for seed_position in eligible_seeds if seed_position is not None
+    ]
+    if any(seed_position <= 0 for seed_position in assigned_seeds):
         raise SectionMembershipValidationError(
             "Seed positions must be positive integers.",
         )
-    if len(set(eligible_seeds)) != len(eligible_seeds):
+    if len(set(assigned_seeds)) != len(assigned_seeds):
         raise SectionMembershipValidationError(
             "Seed positions must be unique within a section.",
         )

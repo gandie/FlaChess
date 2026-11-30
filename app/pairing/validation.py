@@ -21,7 +21,7 @@ def validate_complete_plan(
     participants: Sequence[PairingParticipant],
     pairing_format: PairingFormat,
     *,
-    previous_pairs: Iterable[tuple[int, int]] = (),
+    previous_pairs: Iterable[Iterable[int]] = (),
     max_repeat_pairs: int = 0,
 ) -> PairingPlan:
     validate_participants(participants)
@@ -175,5 +175,5 @@ def validate_format_outcomes(
             )
 
 
-def _normalized_pair(pair: tuple[int, int]) -> frozenset[int]:
+def _normalized_pair(pair: Iterable[int]) -> frozenset[int]:
     return frozenset(pair)

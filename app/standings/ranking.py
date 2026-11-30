@@ -33,11 +33,13 @@ def ranking_values(
     round_numbers: Iterable[int],
     rules: Sequence[SectionTiebreak],
 ) -> tuple[dict[int, dict[int, Decimal]], dict[int, tuple[Decimal, ...]]]:
-    keys = {
+    keys: dict[int, tuple[Decimal, ...]] = {
         participant_id: (-totals[participant_id].points,)
         for participant_id in participant_ids
     }
-    values = {participant_id: {} for participant_id in participant_ids}
+    values: dict[int, dict[int, Decimal]] = {
+        participant_id: {} for participant_id in participant_ids
+    }
     for rule in rules:
         groups = equal_key_groups(participant_ids, keys)
         rule_values = tiebreak_values(

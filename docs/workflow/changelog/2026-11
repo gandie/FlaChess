@@ -1078,3 +1078,20 @@
   - Residual risk: dependency updates remain an intentional reviewed change to
     the exact pins in `pyproject.toml`, with the documented compatibility and
     full test gates rerun.
+
+- [T72](../done/T72_add_static_type_checking.md): Added an exactly pinned
+  mypy 2.4.1 development dependency and a strict application-only baseline in
+  `pyproject.toml`. Corrected the initial nullable, tuple-shape, generic, and
+  invariant collection findings without suppressions, then enforced the check
+  through the unit boundary suite and an explicit Docker-based CI step.
+  - Files: `pyproject.toml`, `app/`, `tests/test_refactor_boundaries.py`,
+    `.github/workflows/tests.yml`, `docs/GETTING_STARTED.md`,
+    `docs/QUALITY.md`, and workflow records.
+  - Validation: strict mypy passed all 65 application files locally and in the
+    unit-test image; `pip check` and all 7 refactor boundaries passed; all 200
+    host and container unit tests passed; all 8 migrated Chromium E2E scenarios
+    passed; Ruff, Black, Markdown, done-task evaluation, and `git diff --check`
+    passed.
+  - Residual risk: test modules and migrations intentionally remain outside the
+    strict application baseline and must be brought into a later dedicated
+    typing scope if desired.

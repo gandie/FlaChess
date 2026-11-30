@@ -32,6 +32,9 @@ jobs:
           cache-from: type=gha,scope=unit-tests
           cache-to: type=gha,mode=max,scope=unit-tests
 
+      - name: Run static type checking
+        run: docker run --rm fla-chess:unit-tests python -m mypy app
+
       - name: Run unit tests
         run: docker run --rm fla-chess:unit-tests
 

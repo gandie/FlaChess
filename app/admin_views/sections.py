@@ -40,7 +40,7 @@ class SectionTiebreakAdmin(ModelView, model=SectionTiebreak):
 
     async def on_model_change(
         self,
-        data: dict,
+        data: dict[str, Any],
         model: Any,
         is_created: bool,
         request: Request,
@@ -100,7 +100,7 @@ class SectionParticipantAdmin(ModelView, model=SectionParticipant):
 
     async def on_model_change(
         self,
-        data: dict,
+        data: dict[str, Any],
         model: Any,
         is_created: bool,
         request: Request,

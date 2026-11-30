@@ -184,7 +184,7 @@ def _plan_first_round(
 
 
 def standard_seed_slots(bracket_size: int) -> tuple[int, ...]:
-    slots = (1, 2)
+    slots: tuple[int, ...] = (1, 2)
     size = 2
     while size < bracket_size:
         size *= 2
