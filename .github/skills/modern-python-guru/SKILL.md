@@ -42,6 +42,12 @@ Write short, clear, Pythonic code. Keep it simple. Build only what is needed now
 3. Keep diffs tight and easy to review.
 4. Validate with direct, practical checks.
 
+## Completion Gate
+- Python-specific checks are additive to the repository completion contract.
+- Do not mark a task complete until the full unit and full E2E suites pass.
+- If the migrated E2E environment is unavailable, keep the task active and
+  report completion as blocked rather than substituting targeted tests.
+
 ## Boundary-Driven Refactor Protocol
 Use this when strict file/function limits are enforced.
 

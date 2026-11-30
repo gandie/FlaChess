@@ -23,6 +23,9 @@ Enforce low-ceremony, folder-driven bookkeeping so each task has a clear artifac
 - Each task file must contain a `Why Needed` section explaining why the change is required.
 - A task is not complete until changelog entry and validation evidence are recorded.
 - A task is not complete until full test suite passes via `.\\venv\\Scripts\\python.exe -m unittest discover .\\tests\\`.
+- A task is not complete until the full E2E suite passes via
+  `.\\venv\\Scripts\\python.exe -m pytest tests\\e2e --browser chromium` against
+  a migrated, reachable development or CI-equivalent instance.
 - Folder location is the only status protocol (`tasks/` = active, `done/` = complete).
 - No protocol extension is allowed (no custom lifecycle metadata fields such as `Status` or `Priority` in task files).
 - Each done task file must include an operator-filled `agent_evaluation` YAML frontmatter block after it is moved into `docs/workflow/done/`.
@@ -56,6 +59,7 @@ Every new task file must follow this template exactly (no additional lifecycle m
 
 ## Verification
 - .\\venv\\Scripts\\python.exe -m unittest discover .\\tests\\
+- .\\venv\\Scripts\\python.exe -m pytest tests\\e2e --browser chromium
 
 ## Rollback
 <Rollback plan>
@@ -79,6 +83,9 @@ Task files use sequential T-prefixed numbers without leading zeros (T1, T2, T17,
 
 3. On completion:
 - Run full suite and confirm pass: `.\\venv\\Scripts\\python.exe -m unittest discover .\\tests\\`.
+- Run the full E2E suite and confirm pass against a migrated, reachable local
+  or CI-equivalent instance:
+  `.\\venv\\Scripts\\python.exe -m pytest tests\\e2e --browser chromium`.
 - Add an entry to current monthly file in docs/workflow/changelog/.
 - Ensure `Why Needed` remains accurate for the shipped change.
 - Update task metadata and completion notes.
@@ -132,8 +139,11 @@ agent_evaluation:
 ## Validation Contract
 - Mandatory completion gate:
   - .\\venv\\Scripts\\python.exe -m unittest discover .\\tests\\
+  - .\\venv\\Scripts\\python.exe -m pytest tests\\e2e --browser chromium
 - Execute documented validation commands verbatim; do not add PowerShell call
   operators or other command transformations.
+- Unit and E2E gates are independent and both are required. Targeted tests,
+  build checks, and linting do not replace either gate.
 - Run markdown boundary validation when docs are touched:
   - .\\venv\\Scripts\\python.exe -m unittest discover -s tests -p "test_markdown_boundaries.py"
 - Run done-task evaluation boundary validation when done-task files are touched:
@@ -142,6 +152,7 @@ agent_evaluation:
 
 ## Anti-Patterns
 - Moving a task to docs/workflow/done/ before full-suite unittest discover passes.
+- Moving a task to docs/workflow/done/ before the full E2E suite passes.
 - Closing a task without moving it to docs/workflow/done/.
 - Recording completion without test evidence.
 - Completing a task file without an explicit `Why Needed` section.

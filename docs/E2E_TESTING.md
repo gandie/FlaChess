@@ -82,6 +82,21 @@ different local or CI instance:
 $env:E2E_BASE_URL = "http://127.0.0.1:8001"
 ```
 
+## Task completion gate
+
+The complete Chromium suite is a mandatory gate for every completed task,
+alongside the full unit suite. Run it against a migrated, reachable
+development or CI-equivalent stack:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
+```
+
+A task remains active if this suite cannot run or does not pass. Focused
+scenarios, unit tests, Docker builds, and static checks are additive evidence,
+not substitutes for the full E2E gate. Record the command and result in the task
+artifact and changelog entry.
+
 ## Selector and waiting policy
 
 Prefer selectors in this order:

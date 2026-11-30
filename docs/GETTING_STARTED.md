@@ -229,6 +229,11 @@ Run the end-to-end suite from another terminal with pytest:
 .\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
 ```
 
+Both the full unit suite and the full Chromium E2E suite are required task
+completion gates. Keep the task active if either suite cannot run or pass.
+Targeted tests and build checks supplement these gates but do not replace
+them.
+
 Tests use `http://127.0.0.1:8000` by default. Set `E2E_BASE_URL` to target a
 different running Fla Chess instance:
 

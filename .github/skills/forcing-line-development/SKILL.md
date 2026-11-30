@@ -39,7 +39,8 @@ Apply chess-style forcing-line reasoning to software work: generate candidate mo
 - Avoid opportunistic expansions.
 
 6. Verify and close:
-- Run defined validations.
+- Run defined validations, including the mandatory full unit and E2E suites
+  before any task is considered complete.
 - Record residual risk and deferred branches explicitly.
 
 ## Hard Rules

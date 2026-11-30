@@ -23,6 +23,13 @@ Build FastAPI endpoints with official patterns and clean contracts, not ad-hoc s
 3. Implement minimal endpoint and model wiring.
 4. Verify with a focused request/response test.
 
+## Completion Gate
+- Focused request/response tests are additive to the repository completion
+  contract, not replacements for it.
+- Do not mark a task complete until the full unit and full E2E suites pass.
+- If the E2E environment is unavailable, keep the task active and report the
+  missing gate explicitly.
+
 ## Anti-Patterns
 - Guessing framework behavior.
 - Mixing unrelated web patterns into FastAPI code.

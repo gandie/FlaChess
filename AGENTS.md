@@ -56,6 +56,8 @@ After each completed task, update repository state before closing the run:
 - Record outcome in the repository's changelog system.
 - Finalize task state according to repository-local workflow rules.
 - Align defaults/examples with shipped behavior (for example config defaults, sample configs, README usage examples).
+- Do not complete a task until both the full unit suite and the full E2E suite
+  pass. Skill-specific or targeted validation is additive, not a replacement.
 
 Use bookkeeping skill for any task-handling operation.
 
@@ -66,6 +68,7 @@ Stop-check before handoff:
 2. Changelog entry exists and reflects actual validation.
 3. Task state has been finalized per repository-local rules.
 4. Defaults/examples are consistent with current runtime behavior.
+5. Full unit and full E2E suites passed as the mandatory completion gates.
 
 If any item is not complete, task is not complete.
 

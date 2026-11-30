@@ -58,6 +58,8 @@ When facts conflict, trust in this order:
 ## Completion Contract
 Before final response:
 - Confirm requested scope is complete.
+- Confirm the full unit and full E2E completion gates passed. If either suite
+  cannot run, keep the task active and report it as incomplete.
 - Report files changed.
 - Report validation performed and outcome.
 - Report residual risk or explicit none.

@@ -990,3 +990,18 @@
   - Residual risk: the workflow has not yet been executed by GitHub-hosted
     Actions because automatic pull request triggers intentionally remain
     disabled.
+
+- [T66](../done/T66_require_e2e_completion_gate.md): Made the complete Chromium
+  E2E suite a mandatory task completion gate alongside full unit discovery.
+  Updated repository agent rules, the Friday agent, every project skill, the
+  task workflow template, and operator testing playbooks so targeted tests and
+  static checks cannot substitute for either full suite.
+  - Files: `AGENTS.md`, `.github/agents/friday.agent.md`,
+    `.github/skills/*/SKILL.md`, `docs/workflow/README.md`,
+    `docs/E2E_TESTING.md`, `docs/GETTING_STARTED.md`, and workflow records.
+  - Validation: full unit discovery passed all 194 tests; the migrated local
+    Chromium E2E gate passed all 8 scenarios; Markdown boundaries and
+    done-task evaluation boundaries passed (1 test each); `git diff --check`
+    passed.
+  - Residual risk: operators still must provide a migrated, reachable local or
+    CI-equivalent E2E environment before a task can complete.
