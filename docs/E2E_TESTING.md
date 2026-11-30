@@ -124,3 +124,28 @@ database, and Chromium installed on the runner. Keep creation data scoped to
 the scenario and tracked by the cleanup fixture. Never point this suite at an
 environment whose records must be preserved without first reviewing cleanup
 and permissions.
+
+### Manual GitHub Actions workflow
+
+The `Tests` workflow is intentionally limited to `workflow_dispatch`. It does
+not run on pushes or pull requests. In GitHub, open **Actions**, select
+**Tests**, and choose **Run workflow**. Unit tests and end-to-end tests are
+separate jobs and neither job uses `needs`, so either failure is isolated from
+the other job's test step.
+
+Both jobs use Docker Buildx and the GitHub Actions cache backend. Docker layer
+caching preserves the base and Python dependency installation when
+`pyproject.toml` and the earlier Dockerfile layers are unchanged. The E2E
+image has a separate cache scope for its installed optional dependencies and
+Playwright Chromium layer. That puts browser downloads inside a cached image
+layer rather than downloading Chromium on every workflow run.
+
+The E2E job builds the `e2e-tests` image once, starts the same image as the
+application with PostgreSQL from `docker-compose.yml`, applies Alembic
+migrations, and runs pytest through `docker-compose.ci.yml`. It does not
+install packages into a separately provisioned application container.
+
+After manual runs have been reviewed and approved by the operator, a future
+pull request trigger can be considered. Do that only by deliberately adding a
+`pull_request` event to `.github/workflows/tests.yml`; retain the separate
+cache scopes and jobs unless a demonstrated need requires a redesign.

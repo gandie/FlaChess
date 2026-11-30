@@ -1,0 +1,87 @@
+name: Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build unit test image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: unit-tests
+          tags: fla-chess:unit-tests
+          load: true
+          cache-from: type=gha,scope=unit-tests
+          cache-to: type=gha,mode=max,scope=unit-tests
+
+      - name: Run unit tests
+        run: docker run --rm fla-chess:unit-tests
+
+  e2e-tests:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql+asyncpg://fla_chess:fla_chess@postgres:5432/fla_chess
+      POSTGRES_DB: fla_chess
+      POSTGRES_USER: fla_chess
+      POSTGRES_PASSWORD: fla_chess
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build end-to-end test image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: e2e-tests
+          tags: fla-chess:e2e-tests
+          load: true
+          cache-from: type=gha,scope=e2e-tests
+          cache-to: type=gha,mode=max,scope=e2e-tests
+
+      - name: Start application and database
+        run: >-
+          docker compose -p fla-chess-ci
+          -f docker-compose.yml
+          -f docker-compose.ci.yml
+          up -d --wait --no-build postgres app
+
+      - name: Migrate database
+        run: >-
+          docker compose -p fla-chess-ci
+          -f docker-compose.yml
+          -f docker-compose.ci.yml
+          exec -T app alembic upgrade head
+
+      - name: Run end-to-end tests
+        run: >-
+          docker compose -p fla-chess-ci
+          -f docker-compose.yml
+          -f docker-compose.ci.yml
+          run --rm --no-deps e2e
+
+      - name: Stop application and database
+        if: always()
+        run: >-
+          docker compose -p fla-chess-ci
+          -f docker-compose.yml
+          -f docker-compose.ci.yml
+          down --volumes --remove-orphans

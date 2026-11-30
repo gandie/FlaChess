@@ -975,3 +975,18 @@
   - Residual risk: all three pure pairing formats retain focused route/unit
     coverage, while the browser operation circle intentionally exercises Swiss
     and the format-independent manual fallback.
+
+- [T65](../done/T65_add_manual_github_test_workflows.md): Added a manually
+  triggered GitHub Actions workflow with independent unit and E2E jobs, cached
+  Docker Buildx layers, dedicated Docker test targets, Playwright Chromium
+  installation, and an isolated Compose-backed PostgreSQL E2E environment.
+  Files: `.github/workflows/tests.yml`, `Dockerfile`, `.dockerignore`,
+  `docker-compose.yml`, `docker-compose.ci.yml`, `docs/E2E_TESTING.md`, and
+  workflow records.
+  - Validation: both Docker images built; containerized unit discovery passed
+    all 194 tests; the migrated Compose E2E environment passed all 8 Chromium
+    scenarios; the host full suite and Markdown boundary test passed; Compose
+    configuration and `git diff --check` passed.
+  - Residual risk: the workflow has not yet been executed by GitHub-hosted
+    Actions because automatic pull request triggers intentionally remain
+    disabled.

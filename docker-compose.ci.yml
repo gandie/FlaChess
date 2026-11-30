@@ -1,0 +1,33 @@
+services:
+  app:
+    image: fla-chess:e2e-tests
+    ports: !override []
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    networks:
+      default:
+        aliases:
+          - fla-chess
+
+  e2e:
+    image: fla-chess:e2e-tests
+    command:
+      - python
+      - -m
+      - pytest
+      - tests/e2e
+      - --browser
+      - chromium
+    environment:
+      E2E_BASE_URL: http://fla-chess:8000
+    depends_on:
+      app:
+        condition: service_healthy
+
+  postgres:
+    ports: !override []
