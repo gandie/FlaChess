@@ -123,6 +123,7 @@ operator workflows, follow the
 | Work with tournaments and persisted data | [Data model](docs/DATA.md) |
 | Trace pairing automation | [Automation](docs/AUTOMATION.md) |
 | Understand ranking rules | [Tie-breaks](docs/TIE_BREAKS.md) |
+| Run browser-level application tests | [End-to-end testing](docs/E2E_TESTING.md) |
 | Reuse server-side CRUD patterns | [CRUD helpers](docs/CRUD_HELPERS.md) |
 | Follow repository task history | [Workflow](docs/workflow/README.md) |
 

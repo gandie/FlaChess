@@ -943,3 +943,19 @@
     and full unittest discovery passed (194 tests).
   - Residual risk: browser scenarios and their database seeding/reset policy
     remain intentionally deferred to future test implementation tasks.
+
+- [T63](../done/T63_add_basic_e2e_coverage.md): Added basic Chromium coverage
+  for the operator shell, navigation, health/error feedback, player and
+  tournament creation, cleanup, and durable desktop/mobile layout contracts.
+  Added focused `data-testid` hooks and comprehensive E2E testing
+  documentation without screenshot baselines or static waits.
+  - Files: `app/static/index.html`, `app/static/app.js`,
+    `app/static/render.js`, `app/static/players.js`,
+    `app/static/tournaments.js`, `tests/e2e/conftest.py`,
+    `tests/e2e/test_application.py`, `docs/E2E_TESTING.md`,
+    `docs/GETTING_STARTED.md`, `README.md`, and workflow records.
+  - Validation: all 3 Chromium E2E scenarios passed, all 194 unittests passed,
+    Markdown and done-task boundary tests passed, `git diff --check` passed,
+    and database verification found no leftover E2E records.
+  - Residual risk: browser coverage intentionally samples the core workflow
+    rather than every tournament format and lifecycle transition.

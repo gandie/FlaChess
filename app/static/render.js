@@ -15,7 +15,10 @@ export function element(tag, { className = "", text, attributes = {} } = {}) {
 }
 
 export function page({ eyebrow, title, description, actions = [] }) {
-  const section = element("section", { className: "page" });
+  const section = element("section", {
+    className: "page",
+    attributes: { "data-testid": "page" },
+  });
   const headingGroup = element("div", { className: "page-heading" });
   const copy = element("div");
 
@@ -25,6 +28,7 @@ export function page({ eyebrow, title, description, actions = [] }) {
   const heading = element("h1", { text: title });
   heading.id = "page-title";
   heading.tabIndex = -1;
+  heading.dataset.testid = "page-title";
   copy.append(heading);
 
   if (description) {

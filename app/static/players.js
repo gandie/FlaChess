@@ -24,7 +24,12 @@ function readFileAsDataUrl(file) {
 }
 
 function playerForm({ player, onSave }) {
-  const form = element("form", { className: "form-stack" });
+  const form = element("form", {
+    className: "form-stack",
+    attributes: {
+      "data-testid": player ? "player-edit-form" : "player-create-form",
+    },
+  });
   const name = field({
     id: "player_name",
     label: "Player name",
@@ -101,6 +106,7 @@ function playerForm({ player, onSave }) {
     attributes: { type: "submit" },
   });
   const result = element("div", { className: "result-slot" });
+  result.dataset.testid = player ? "player-edit-result" : "player-create-result";
   const avatarArea = element("div", { className: "avatar-editor" });
   avatarArea.append(avatar.wrapper, preview, remove);
   form.append(name.wrapper, avatarArea, submit, result);
@@ -148,10 +154,12 @@ export function playerDirectoryView() {
     description: "Maintain reusable player records for tournament registration.",
   });
   root.classList.add("catalog-page");
+  root.dataset.testid = "players-page";
   const layout = element("div", { className: "catalog-layout" });
   const directoryCard = element("section", { className: "card" });
   directoryCard.append(element("h2", { text: "Player directory" }));
   const directoryResult = element("div", { className: "result-slot" });
+  directoryResult.dataset.testid = "player-directory";
   directoryCard.append(directoryResult);
 
   const editorCard = element("section", { className: "card" });

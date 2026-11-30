@@ -10,13 +10,17 @@
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <div class="app-shell">
-      <header class="app-header">
-        <a class="brand" href="#/" aria-label="Fla Chess overview">
+    <div class="app-shell" data-testid="app-shell">
+      <header class="app-header" data-testid="app-header">
+        <a class="brand" href="#/" aria-label="Fla Chess overview" data-testid="brand">
           <img class="brand-mark" src="/static/fla_chess_icon.png" alt="">
           <span class="brand-name">Fla Chess</span>
         </a>
-        <nav class="primary-nav" aria-label="Primary navigation">
+        <nav
+          class="primary-nav"
+          aria-label="Primary navigation"
+          data-testid="primary-navigation"
+        >
           <a href="#/" data-route-link="/"><span>Overview</span></a>
           <a href="#/tournaments" data-route-link="/tournaments">
             <span>Tournaments</span>
@@ -28,7 +32,12 @@
       </header>
 
       <main id="main-content" class="app-main" tabindex="-1">
-        <div id="app-view" class="view" aria-live="polite">
+        <div
+          id="app-view"
+          class="view"
+          aria-live="polite"
+          data-testid="app-view"
+        >
           <section class="loading-state">
             <span class="spinner" aria-hidden="true"></span>
             <p>Loading the application&hellip;</p>
@@ -38,7 +47,11 @@
 
       <footer class="app-footer">
         <span>Local tournament operations</span>
-        <span class="connection-status" id="app-connection-status">Ready</span>
+        <span
+          class="connection-status"
+          id="app-connection-status"
+          data-testid="connection-status"
+        >Ready</span>
       </footer>
     </div>
 

@@ -343,12 +343,14 @@ export function tournamentCatalogView(navigate) {
     {},
     { includeOpeningPhase: true },
   );
+  form.dataset.testid = "tournament-create-form";
   const submit = element("button", {
     className: "button",
     text: "Create draft",
     attributes: { type: "submit" },
   });
   const createResult = element("div", { className: "result-slot" });
+  createResult.dataset.testid = "tournament-create-result";
   form.append(submit, createResult);
   createCard.append(form);
   layout.append(catalogCard, createCard);
@@ -498,6 +500,7 @@ export function tournamentOverviewView({ tournamentId }) {
     description: "Review lifecycle and tournament metadata.",
   });
   root.classList.add("tournament-page");
+  root.dataset.testid = "tournament-overview-page";
   const result = element("div", { className: "result-slot" });
   root.append(result);
 

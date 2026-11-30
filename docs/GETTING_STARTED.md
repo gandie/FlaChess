@@ -236,5 +236,9 @@ different running Fla Chess instance:
 $env:E2E_BASE_URL = "http://127.0.0.1:8001"
 ```
 
+The suite creates and removes uniquely named development records. See
+[End-to-end testing](E2E_TESTING.md) for covered journeys, stable selector
+rules, automatic-waiting requirements, tracing, and responsive visual checks.
+
 Related implementation notes live in [Design](DESIGN.md), [Data](DATA.md),
 [Automation](AUTOMATION.md), and [Tie-breaks](TIE_BREAKS.md).

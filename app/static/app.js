@@ -29,10 +29,14 @@ function overviewView() {
       "Set the board, run the round, record the result. Every tournament control stays one move away.",
   });
   root.classList.add("overview-page");
+  root.dataset.testid = "overview-page";
 
   const commandDeck = element("section", {
     className: "command-deck",
-    attributes: { "aria-label": "Tournament command desk" },
+    attributes: {
+      "aria-label": "Tournament command desk",
+      "data-testid": "command-deck",
+    },
   });
   const signal = element("div", { className: "command-signal" });
   signal.append(
@@ -58,8 +62,14 @@ function overviewView() {
   commandCopy.append(commandActions);
   commandDeck.append(signal, commandCopy);
 
-  const launchGrid = element("div", { className: "launch-grid" });
-  const tournamentLaunch = element("article", { className: "launch-card" });
+  const launchGrid = element("div", {
+    className: "launch-grid",
+    attributes: { "data-testid": "launch-grid" },
+  });
+  const tournamentLaunch = element("article", {
+    className: "launch-card",
+    attributes: { "data-testid": "tournament-launch-card" },
+  });
   tournamentLaunch.append(
     element("span", { className: "launch-number", text: "01" }),
     element("h2", { text: "Tournament catalog" }),
@@ -73,7 +83,10 @@ function overviewView() {
     }),
   );
 
-  const playerLaunch = element("article", { className: "launch-card" });
+  const playerLaunch = element("article", {
+    className: "launch-card",
+    attributes: { "data-testid": "player-launch-card" },
+  });
   playerLaunch.append(
     element("span", { className: "launch-number", text: "02" }),
     element("h2", { text: "Player registry" }),
@@ -87,7 +100,10 @@ function overviewView() {
     }),
   );
 
-  const displayLaunch = element("article", { className: "launch-card" });
+  const displayLaunch = element("article", {
+    className: "launch-card",
+    attributes: { "data-testid": "display-launch-card" },
+  });
   displayLaunch.append(
     element("span", { className: "launch-number", text: "03" }),
     element("h2", { text: "Public boards" }),
@@ -189,7 +205,7 @@ function systemView() {
   const checkButton = element("button", {
     className: "button button-secondary",
     text: "Check again",
-    attributes: { type: "button" },
+    attributes: { type: "button", "data-testid": "health-check" },
   });
   const root = page({
     eyebrow: "Connection",
@@ -199,7 +215,10 @@ function systemView() {
     actions: [checkButton],
   });
 
-  const healthCard = element("section", { className: "card" });
+  const healthCard = element("section", {
+    className: "card",
+    attributes: { "data-testid": "health-card" },
+  });
   healthCard.append(
     element("h2", { text: "API health" }),
     element("p", {
@@ -207,15 +226,21 @@ function systemView() {
       text: "This check calls /api/health, which is independent of PostgreSQL.",
     }),
   );
-  const healthResult = element("div", { className: "result-slot" });
+  const healthResult = element("div", {
+    className: "result-slot",
+    attributes: { "data-testid": "health-result" },
+  });
   healthCard.append(healthResult);
 
   const errorButton = element("button", {
     className: "button button-secondary",
     text: "Test 404 handling",
-    attributes: { type: "button" },
+    attributes: { type: "button", "data-testid": "error-check" },
   });
-  const errorCard = element("section", { className: "card" });
+  const errorCard = element("section", {
+    className: "card",
+    attributes: { "data-testid": "error-card" },
+  });
   errorCard.append(
     element("h2", { text: "Backend error handling" }),
     element("p", {
@@ -224,7 +249,10 @@ function systemView() {
     }),
     errorButton,
   );
-  const errorResult = element("div", { className: "result-slot" });
+  const errorResult = element("div", {
+    className: "result-slot",
+    attributes: { "data-testid": "error-result" },
+  });
   errorCard.append(errorResult);
   root.append(healthCard, errorCard);
 
