@@ -127,7 +127,7 @@ class PairingPlanValidationTests(unittest.TestCase):
             ),
         )
         participants = (self.odd, self.odd, self.even)
-        for plan, field in zip(bad_plans, participants):
+        for plan, field in zip(bad_plans, participants, strict=True):
             with self.subTest(plan=plan):
                 with self.assertRaises(PairingValidationError):
                     validate_complete_plan(

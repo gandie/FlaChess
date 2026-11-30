@@ -202,6 +202,12 @@ network.
 
 ## Tests
 
+Check Python correctness and imports with Ruff:
+
+```powershell
+.\venv\Scripts\python.exe -m ruff check app tests
+```
+
 Check Python formatting with Black:
 
 ```powershell

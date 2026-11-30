@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from sqlalchemy import (
     BigInteger,
     Boolean,
@@ -19,6 +21,13 @@ from app.model_definitions.tournaments import (
     TournamentParticipant,
     TournamentSection,
 )
+
+if TYPE_CHECKING:
+    from app.model_definitions.rounds import Game, RoundParticipant
+    from app.model_definitions.standings import (
+        SectionStanding,
+        SectionStandingValue,
+    )
 
 
 class SectionTiebreak(Base):

@@ -19,6 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "black>=25.1",
+    "ruff>=0.14",
 ]
 e2e = [
     "playwright>=1.55",
@@ -31,3 +32,9 @@ include = ["app*"]
 
 [tool.setuptools.package-data]
 app = ["static/*"]
+
+[tool.ruff.lint]
+select = ["B", "E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]

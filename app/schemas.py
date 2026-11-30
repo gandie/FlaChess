@@ -10,7 +10,10 @@ from app.models import (
     TournamentLifecycle,
     TournamentPhaseFormat,
 )
-from app.player_schemas import PlayerCreate, PlayerUpdate
+from app.player_schemas import (
+    PlayerCreate as PlayerCreate,
+    PlayerUpdate as PlayerUpdate,
+)
 
 
 class TournamentDateMixin(BaseModel):

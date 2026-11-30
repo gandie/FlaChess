@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -160,6 +162,3 @@ async def confirm_pairing(
         replace(preview, plan=generated.plan),
         generated.round.id,
     )
-
-
-from dataclasses import replace

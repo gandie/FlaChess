@@ -1040,3 +1040,23 @@
     boundary validation and `git diff --check` passed.
   - Residual risk: branch-protection rules are GitHub repository settings and
     must be configured by an operator to require both documented check names.
+
+- [T70](../done/T70_add_ruff_quality_gate.md): Added Ruff to the development
+  quality dependencies with focused Bugbear, import, syntax, and Pyflakes
+  rules. Enforced `ruff check app tests` through the unit boundary suite,
+  which is also installed and executed by the Docker unit-test target, while
+  preserving Black as the formatting gate. Fixed the existing late import,
+  unused compatibility exports, unresolved type-only model references, and
+  strict zip validation finding.
+  - Files: `pyproject.toml`, `app/model_definitions/`,
+    `app/routes/pairing_generation.py`, `app/schemas.py`,
+    `tests/test_pairing_validation.py`, `tests/test_refactor_boundaries.py`,
+    `docs/GETTING_STARTED.md`, `docs/QUALITY.md`, and workflow records.
+  - Validation: Ruff passed all application and test files; Black passed all
+    104 Python files; full host unit discovery and the Docker unit-test target
+    each passed 196 tests; the migrated Compose Chromium E2E gate passed all 8
+    scenarios; refactor, Markdown, and done-task evaluation boundaries and
+    `git diff --check` passed.
+  - Residual risk: future Ruff releases allowed by the lower-bound dependency
+    may introduce new findings and require an intentional review or ruleset
+    adjustment.

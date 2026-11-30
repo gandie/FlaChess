@@ -67,6 +67,7 @@ selected ID and its stated dependencies in a task.
 ### Q-02 Add Ruff as a Correctness and Import Gate
 
 - **Priority:** P0
+- **Status:** Completed by T70
 - **Why:** Black formats code but does not detect unused imports, late imports,
   common defects, or unsafe patterns.
 - **Scope:** Add Ruff as a development dependency, choose a focused ruleset,
@@ -77,6 +78,9 @@ selected ID and its stated dependencies in a task.
 - **Dependencies:** None.
 - **Likely files:** `pyproject.toml`, `Dockerfile`, test boundary code.
 - **Verification:** Ruff check, Black check, full unit suite, full E2E suite.
+- **Outcome:** Ruff checks application and test code with focused Bugbear,
+  import, syntax, and Pyflakes rules from the unit boundary suite and the
+  development-installed Docker unit-test target.
 
 ### Q-03 Lock Python and Quality Dependencies
 

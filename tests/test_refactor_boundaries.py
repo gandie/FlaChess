@@ -13,6 +13,29 @@ from boundary_checks.refactor_boundaries import (
 
 
 class RefactorBoundaryTests(unittest.TestCase):
+    def test_python_sources_pass_ruff(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "ruff",
+                "check",
+                "app",
+                "tests",
+            ],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(
+            result.returncode,
+            0,
+            msg=result.stdout + result.stderr,
+        )
+
     def test_python_sources_are_black_formatted(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent
 
