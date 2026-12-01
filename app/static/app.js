@@ -30,11 +30,13 @@ const view = document.querySelector("#app-view");
 const connectionStatus = document.querySelector("#app-connection-status");
 
 function overviewView() {
+  const operator = getOperatorRole() === "OPERATOR";
   const root = page({
-    eyebrow: "Tournament control",
-    title: "The room is live.",
-    description:
-      "Set the board, run the round, record the result. Every tournament control stays one move away.",
+    eyebrow: operator ? "Tournament control" : "The tournament room",
+    title: operator ? "The room is live." : "Follow every move.",
+    description: operator
+      ? "Set the board, run the round, record the result. Every tournament control stays one move away."
+      : "Follow live pairings and standings, or add a player to the public registry.",
   });
   root.classList.add("overview-page");
   root.dataset.testid = "overview-page";
@@ -50,7 +52,7 @@ function overviewView() {
   signal.append(
     element("span", {
       className: "command-signal-label",
-      text: "Operator status",
+      text: operator ? "Operator status" : "Tournament status",
     }),
     element("strong", {
       className: "command-signal-value",
@@ -59,11 +61,17 @@ function overviewView() {
   );
   const commandCopy = element("div", { className: "command-copy" });
   commandCopy.append(
-    badge("Tournament desk", "clock"),
-    element("h2", { text: "Bring today’s tournament into focus." }),
+    badge(operator ? "Tournament desk" : "Public boards", "clock"),
+    element("h2", {
+      text: operator
+        ? "Bring today’s tournament into focus."
+        : "Find the board worth watching.",
+    }),
     element("p", {
       className: "command-description",
-      text: "Open an active event, or start with the tournament catalog and build the next one.",
+      text: operator
+        ? "Open an active event, or start with the tournament catalog and build the next one."
+        : "Open a tournament display for current pairings, results, and standings.",
     }),
   );
   const commandActions = element("div", { className: "command-actions" });
@@ -71,7 +79,7 @@ function overviewView() {
   commandDeck.append(signal, commandCopy);
 
   const launchGrid = element("div", {
-    className: "launch-grid",
+    className: `launch-grid${operator ? "" : " public-launch-grid"}`,
     attributes: { "data-testid": "launch-grid" },
   });
   const tournamentLaunch = element("article", {
@@ -80,13 +88,17 @@ function overviewView() {
   });
   tournamentLaunch.append(
     element("span", { className: "launch-number", text: "01" }),
-    element("h2", { text: "Tournament catalog" }),
+    element("h2", {
+      text: operator ? "Tournament catalog" : "Tournament displays",
+    }),
     element("p", {
-      text: "Create drafts, continue live events, and close finished tournaments.",
+      text: operator
+        ? "Create drafts, continue live events, and close finished tournaments."
+        : "Choose an event and follow its live boards or final standings.",
     }),
     element("a", {
       className: "text-link",
-      text: "Open tournaments →",
+      text: operator ? "Open tournaments →" : "Choose a display →",
       attributes: { href: "#/tournaments" },
     }),
   );
@@ -99,11 +111,13 @@ function overviewView() {
     element("span", { className: "launch-number", text: "02" }),
     element("h2", { text: "Player registry" }),
     element("p", {
-      text: "Keep names ready before registration opens and the room gets busy.",
+      text: operator
+        ? "Keep names ready before registration opens and the room gets busy."
+        : "Browse the registry or create a player profile for this event.",
     }),
     element("a", {
       className: "text-link",
-      text: "Manage players →",
+      text: operator ? "Manage players →" : "Open players →",
       attributes: { href: "#/players" },
     }),
   );
@@ -125,7 +139,10 @@ function overviewView() {
     }),
   );
 
-  launchGrid.append(tournamentLaunch, playerLaunch, displayLaunch);
+  launchGrid.append(tournamentLaunch, playerLaunch);
+  if (operator) {
+    launchGrid.append(displayLaunch);
+  }
   root.append(commandDeck, launchGrid);
 
   async function loadCommandDeck(signal) {
@@ -144,9 +161,12 @@ function overviewView() {
       }
       signalStatus(label);
       if (!current) {
-        commandCopy.querySelector("h2").textContent = "Your next event starts here.";
-        commandCopy.querySelector(".command-description").textContent =
-          "Create the first tournament, add players, and set the opening round.";
+        commandCopy.querySelector("h2").textContent = operator
+          ? "Your next event starts here."
+          : "No tournament boards are available yet.";
+        commandCopy.querySelector(".command-description").textContent = operator
+          ? "Create the first tournament, add players, and set the opening round."
+          : "Tournament pairings and standings will appear here once an event is published.";
       } else {
         const state = current.lifecycle === "active" ? "Live now" : "On the desk";
         commandCopy.querySelector("h2").textContent = `${current.name} · ${state}`;
@@ -159,13 +179,23 @@ function overviewView() {
       }
       const open = element("a", {
         className: "button",
-        text: current ? "Open tournament" : "Create tournament",
+        text: operator
+          ? current
+            ? "Open tournament"
+            : "Create tournament"
+          : "Browse tournament displays",
         attributes: {
-          href: current ? `#/tournaments/${current.id}` : "#/tournaments",
+          href: operator && current
+            ? `#/tournaments/${current.id}`
+            : operator
+              ? "#/tournaments"
+              : current
+                ? `#/display/tournaments/${current.id}`
+                : "#/tournaments",
         },
       });
       commandActions.replaceChildren(open);
-      if (current) {
+      if (operator && current) {
         commandActions.append(
           element("a", {
             className: "button button-light",
@@ -453,7 +483,9 @@ const router = createRouter({
     [
       "/tournaments/:id",
       ({ params }) =>
-        tournamentOverviewView({ tournamentId: params.id }),
+        getOperatorRole() === "OPERATOR"
+          ? tournamentOverviewView({ tournamentId: params.id })
+          : tournamentDisplayView({ tournamentId: params.id }),
     ],
     [
       "/display/tournaments/:id",
@@ -462,19 +494,27 @@ const router = createRouter({
     [
       "/tournaments/:tournamentId/sections/:sectionId",
       ({ params }) =>
-        sectionOperationView({
-          tournamentId: params.tournamentId,
-          sectionId: params.sectionId,
-        }),
+        getOperatorRole() === "OPERATOR"
+          ? sectionOperationView({
+              tournamentId: params.tournamentId,
+              sectionId: params.sectionId,
+            })
+          : tournamentDisplayView({
+              tournamentId: params.tournamentId,
+            }),
     ],
     [
       "/tournaments/:tournamentId/sections/:sectionId/rounds/:roundId",
       ({ params }) =>
-        sectionOperationView({
-          tournamentId: params.tournamentId,
-          sectionId: params.sectionId,
-          roundId: params.roundId,
-        }),
+        getOperatorRole() === "OPERATOR"
+          ? sectionOperationView({
+              tournamentId: params.tournamentId,
+              sectionId: params.sectionId,
+              roundId: params.roundId,
+            })
+          : tournamentDisplayView({
+              tournamentId: params.tournamentId,
+            }),
     ],
     ["/players", playerDirectoryView],
     ["/manual", manualView],
@@ -512,5 +552,26 @@ const router = createRouter({
   },
 });
 
-void loadOperatorSession().catch(() => {});
+function applyRoleToShell(role) {
+  const operator = role === "OPERATOR";
+  document.documentElement.dataset.accessRole = role;
+  for (const item of document.querySelectorAll("[data-operator-only]")) {
+    item.hidden = !operator;
+  }
+  document.querySelector("#app-footer-label").textContent = operator
+    ? "Local tournament operations"
+    : "Tournament boards and player registry";
+}
+
+let started = false;
+onOperatorRoleChange((role) => {
+  applyRoleToShell(role);
+  if (started) {
+    router.refresh();
+  }
+});
+
+await loadOperatorSession().catch(() => "PUBLIC");
+applyRoleToShell(getOperatorRole());
+started = true;
 router.start();

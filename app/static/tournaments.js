@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { getOperatorRole } from "./auth.js";
 import {
   badge,
   confirmAction,
@@ -317,11 +318,13 @@ function metadataForm(tournament = {}, { includeOpeningPhase = false } = {}) {
 }
 
 export function tournamentCatalogView(navigate) {
+  const operator = getOperatorRole() === "OPERATOR";
   const root = page({
-    eyebrow: "Tournament operations",
+    eyebrow: operator ? "Tournament operations" : "Public tournament boards",
     title: "Tournaments",
-    description:
-      "Review the tournament catalog and create a draft tournament.",
+    description: operator
+      ? "Review the tournament catalog and create a draft tournament."
+      : "Choose a tournament to follow pairings, results, and standings.",
   });
   root.classList.add("catalog-page");
   const layout = element("div", { className: "catalog-layout" });
@@ -330,30 +333,36 @@ export function tournamentCatalogView(navigate) {
   const catalogResult = element("div", { className: "result-slot" });
   catalogCard.append(catalogResult);
 
-  const createCard = element("section", { className: "card" });
-  createCard.append(
-    badge("Draft creation", "accent"),
-    element("h2", { text: "New tournament" }),
-    element("p", {
-      className: "muted",
-      text: "Create the draft metadata and optionally add the opening phase.",
-    }),
-  );
-  const { form, values, openingPhaseFormat } = metadataForm(
-    {},
-    { includeOpeningPhase: true },
-  );
-  form.dataset.testid = "tournament-create-form";
-  const submit = element("button", {
-    className: "button",
-    text: "Create draft",
-    attributes: { type: "submit" },
-  });
-  const createResult = element("div", { className: "result-slot" });
-  createResult.dataset.testid = "tournament-create-result";
-  form.append(submit, createResult);
-  createCard.append(form);
-  layout.append(catalogCard, createCard);
+  const createCard = operator ? element("section", { className: "card" }) : null;
+  let form = null;
+  let values = null;
+  let openingPhaseFormat = null;
+  let submit = null;
+  let createResult = null;
+  layout.append(catalogCard);
+  if (operator) {
+    createCard.append(
+      badge("Draft creation", "accent"),
+      element("h2", { text: "New tournament" }),
+      element("p", {
+        className: "muted",
+        text: "Create the draft metadata and optionally add the opening phase.",
+      }),
+    );
+    const metadata = metadataForm({}, { includeOpeningPhase: true });
+    ({ form, values, openingPhaseFormat } = metadata);
+    form.dataset.testid = "tournament-create-form";
+    submit = element("button", {
+      className: "button",
+      text: "Create draft",
+      attributes: { type: "submit" },
+    });
+    createResult = element("div", { className: "result-slot" });
+    createResult.dataset.testid = "tournament-create-result";
+    form.append(submit, createResult);
+    createCard.append(form);
+    layout.append(createCard);
+  }
   root.append(layout);
 
   async function loadCatalog(signal) {
@@ -379,7 +388,14 @@ export function tournamentCatalogView(navigate) {
               render: (name, tournament) => {
                 const link = element("a", {
                   text: name,
-                  attributes: { href: `#/tournaments/${tournament.id}` },
+                  attributes: {
+                    href: operator
+                      ? `#/tournaments/${tournament.id}`
+                      : `#/display/tournaments/${tournament.id}`,
+                    ...(operator
+                      ? {}
+                      : { target: "_blank", rel: "noopener noreferrer" }),
+                  },
                 });
                 link.className = "record-link";
                 return link;
@@ -434,60 +450,62 @@ export function tournamentCatalogView(navigate) {
     title: "Tournaments",
     element: root,
     activate({ signal }) {
-      form.addEventListener(
-        "submit",
-        (event) => {
-          event.preventDefault();
-          void pendingAction(submit, async () => {
-            createResult.replaceChildren(status("Creating draft\u2026"));
-            try {
-              const tournament = await api.post(
-                "/api/tournaments",
-                values(),
-                { signal },
-              );
-              const phaseFormat = openingPhaseFormat();
-              if (phaseFormat) {
-                try {
-                  await api.post(
-                    "/api/tournament-phases",
-                    {
-                      tournament_id: tournament.id,
-                      sequence: 1,
-                      format: phaseFormat,
-                    },
-                    { signal },
-                  );
-                } catch (error) {
-                  if (signal.aborted || error?.name === "AbortError") {
+      if (operator) {
+        form.addEventListener(
+          "submit",
+          (event) => {
+            event.preventDefault();
+            void pendingAction(submit, async () => {
+              createResult.replaceChildren(status("Creating draft\u2026"));
+              try {
+                const tournament = await api.post(
+                  "/api/tournaments",
+                  values(),
+                  { signal },
+                );
+                const phaseFormat = openingPhaseFormat();
+                if (phaseFormat) {
+                  try {
+                    await api.post(
+                      "/api/tournament-phases",
+                      {
+                        tournament_id: tournament.id,
+                        sequence: 1,
+                        format: phaseFormat,
+                      },
+                      { signal },
+                    );
+                  } catch (error) {
+                    if (signal.aborted || error?.name === "AbortError") {
+                      return;
+                    }
+                    const link = element("a", {
+                      text: "Open the created draft",
+                      attributes: { href: `#/tournaments/${tournament.id}` },
+                    });
+                    const message = status(
+                      `${errorSummary(error)} The tournament was created, but phase 1 was not added.`,
+                      "error",
+                    );
+                    message.append(element("br"), link);
+                    createResult.replaceChildren(message);
                     return;
                   }
-                  const link = element("a", {
-                    text: "Open the created draft",
-                    attributes: { href: `#/tournaments/${tournament.id}` },
-                  });
-                  const message = status(
-                    `${errorSummary(error)} The tournament was created, but phase 1 was not added.`,
-                    "error",
-                  );
-                  message.append(element("br"), link);
-                  createResult.replaceChildren(message);
+                }
+                navigate(`/tournaments/${tournament.id}`);
+              } catch (error) {
+                if (signal.aborted || error?.name === "AbortError") {
                   return;
                 }
+                createResult.replaceChildren(
+                  status(errorSummary(error), "error"),
+                );
               }
-              navigate(`/tournaments/${tournament.id}`);
-            } catch (error) {
-              if (signal.aborted || error?.name === "AbortError") {
-                return;
-              }
-              createResult.replaceChildren(
-                status(errorSummary(error), "error"),
-              );
-            }
-          });
-        },
-        { signal },
-      );
+            });
+          },
+          { signal },
+        );
+      }
       void loadCatalog(signal);
     },
   };

@@ -80,6 +80,56 @@ def test_system_operator_access_flow(app_page: Page, base_url: str) -> None:
     expect(app_page.get_by_test_id("operator-login-form")).to_be_visible()
 
 
+def test_public_frontend_only_exposes_registry_and_tournament_displays(
+    app_page: Page,
+    base_url: str,
+    e2e_records,
+) -> None:
+    tournament_name = f"E2E Public Display {uuid4().hex[:8]}"
+    tournament_id = e2e_records.track_tournament(
+        int(
+            e2e_records.request.post(
+                f"{base_url}/api/tournaments",
+                data={"name": tournament_name},
+            ).json()["id"]
+        )
+    )
+
+    logout = app_page.request.post(f"{base_url}/api/auth/logout")
+    assert logout.ok
+    app_page.goto(f"{base_url}/#/", wait_until="domcontentloaded")
+    app_page.reload(wait_until="domcontentloaded")
+
+    navigation = app_page.get_by_test_id("primary-navigation")
+    expect(app_page.get_by_test_id("page-title")).to_have_text("Follow every move.")
+    expect(navigation.get_by_role("link", name="Manual")).to_be_hidden()
+    expect(
+        app_page.get_by_test_id("launch-grid").locator(".launch-card")
+    ).to_have_count(2)
+
+    navigation.get_by_role("link", name="Players").click()
+    expect(app_page.get_by_test_id("player-create-form")).to_be_visible()
+    expect(app_page.get_by_role("button", name="Edit")).to_have_count(0)
+
+    navigation.get_by_role("link", name="Tournaments").click()
+    expect(app_page.get_by_test_id("tournament-create-form")).to_have_count(0)
+    tournament_row = app_page.get_by_role("row").filter(has_text=tournament_name)
+    expect(tournament_row).to_be_visible()
+    expect(tournament_row.get_by_role("link", name=tournament_name)).to_have_attribute(
+        "href",
+        f"#/display/tournaments/{tournament_id}",
+    )
+
+    app_page.goto(
+        f"{base_url}/#/tournaments/{tournament_id}",
+        wait_until="domcontentloaded",
+    )
+    expect(app_page).to_have_title("Player tournament display | Fla Chess")
+    expect(app_page.get_by_test_id("display-page")).to_be_visible()
+    expect(app_page.get_by_role("button", name="Activate tournament")).to_have_count(0)
+    expect(app_page.get_by_role("button", name="Create draft")).to_have_count(0)
+
+
 def test_public_role_cannot_bypass_api_or_admin_boundary(
     app_page: Page,
     base_url: str,

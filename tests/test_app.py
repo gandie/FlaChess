@@ -79,6 +79,7 @@ class AppTests(unittest.TestCase):
         self.assertIn('href="#/tournaments"', response.text)
         self.assertIn('href="#/players"', response.text)
         self.assertIn('href="#/system"', response.text)
+        self.assertIn("data-operator-only", response.text)
         self.assertIn('id="app-view"', response.text)
         self.assertIn(
             '<link rel="icon" type="image/png" href="/static/fla_chess_icon.png">',
@@ -114,6 +115,7 @@ class AppTests(unittest.TestCase):
             "operations.js": "/api/tournament-rounds",
             "standings.js": "/standings/recompute",
             "display.js": "Player display",
+            "auth.js": "loadOperatorSession",
         }
 
         for asset, marker in expected_assets.items():

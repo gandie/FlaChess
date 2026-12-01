@@ -78,5 +78,8 @@ export function createRouter({
     navigate(path) {
       window.location.hash = path;
     },
+    refresh() {
+      handleNavigation();
+    },
   };
 }

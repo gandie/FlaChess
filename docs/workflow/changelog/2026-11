@@ -1370,3 +1370,24 @@
     `.\venv\Scripts\python.exe -m pytest .\tests\e2e\` command then passed five
     consecutive full runs. Final gates passed 237 unit tests, 88.57% coverage,
     and all 14 Chromium scenarios.
+
+- **T89 – Making the Frontend Role Aware:** Public sessions now load as a
+  spectator-focused shell with player registration, tournament discovery, and
+  read-only displays, while operator-only navigation, player editing, tournament
+  creation, setup, pairing, result, and closeout controls remain available to
+  signed-in operators. Protected workspace URLs resolve to the public
+  tournament display for PUBLIC users, and session changes refresh the shell and
+  active route without exposing mutation controls.
+  - Files: `app/static/index.html`, `app/static/router.js`,
+    `app/static/app.js`, `app/static/players.js`,
+    `app/static/tournaments.js`, `app/static/display.js`,
+    `app/static/styles/overview.css`, `tests/test_app.py`,
+    `tests/e2e/test_application.py`,
+    `tests/e2e/test_frontend_modules.py`, `README.md`, and workflow records.
+  - Validation: `docker compose run --rm biome` passed all 12 browser modules;
+    the coverage-enabled full unit gate passed 237 tests; coverage passed at
+    88.57%; the full Chromium E2E gate passed all 15 scenarios against a
+    rebuilt, migrated Compose stack.
+  - Residual risk: none identified; API authorization remains the authoritative
+    enforcement boundary and the frontend changes only remove misleading public
+    controls.

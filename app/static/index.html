@@ -26,7 +26,11 @@
             <span>Tournaments</span>
           </a>
           <a href="#/players" data-route-link="/players"><span>Players</span></a>
-          <a href="#/manual" data-route-link="/manual"><span>Manual</span></a>
+          <a
+            href="#/manual"
+            data-route-link="/manual"
+            data-operator-only
+          ><span>Manual</span></a>
           <a href="#/system" data-route-link="/system"><span>System</span></a>
         </nav>
       </header>
@@ -46,7 +50,7 @@
       </main>
 
       <footer class="app-footer">
-        <span>Local tournament operations</span>
+        <span id="app-footer-label">Tournament boards and player registry</span>
         <span
           class="connection-status"
           id="app-connection-status"

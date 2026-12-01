@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Page
+from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.e2e
 
@@ -136,6 +136,7 @@ def test_api_request_normalizes_http_and_network_failures(app_page: Page) -> Non
 
 
 def test_router_matches_params_and_discards_stale_routes(app_page: Page) -> None:
+    expect(app_page).to_have_title("Overview | Fla Chess")
     result = app_page.evaluate(
         """async () => {
           const { createRouter } = await import("/static/router.js");

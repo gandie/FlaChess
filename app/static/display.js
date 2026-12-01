@@ -420,6 +420,7 @@ export function tournamentDisplayView({ tournamentId }) {
     actions: [autoRefresh, refresh],
   });
   root.classList.add("display-page");
+  root.dataset.testid = "display-page";
   const result = element("div", { className: "result-slot tournament-display" });
   const updated = element("p", { className: "display-updated muted" });
   root.append(updated, result);

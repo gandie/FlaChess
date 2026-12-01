@@ -90,7 +90,9 @@ available, and automatic refresh can be paused while viewers study the tables.
 
 - **Player avatars** stored as normalized 200×200 Base64 PNGs and shown
   throughout rosters, games, standings, and ceremonies.
-- **Operator-first navigation** that keeps the active round close.
+- **Role-aware navigation**: PUBLIC visitors see the player registry and
+  tournament displays, while OPERATOR gets setup, pairings, results, and
+  closeout controls.
 - **Transactional pairing generation** with preview, revalidation, and
   conflict recovery.
 - **Swiss, round-robin, and knockout support** through the same operation flow.

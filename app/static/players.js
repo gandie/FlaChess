@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { getOperatorRole } from "./auth.js";
 import {
   badge,
   confirmAction,
@@ -148,10 +149,13 @@ function playerForm({ player, onSave }) {
 }
 
 export function playerDirectoryView() {
+  const operator = getOperatorRole() === "OPERATOR";
   const root = page({
     eyebrow: "Player registry",
     title: "Players",
-    description: "Maintain reusable player records for tournament registration.",
+    description: operator
+      ? "Maintain reusable player records for tournament registration."
+      : "Browse the player registry and create a player profile.",
   });
   root.classList.add("catalog-page");
   root.dataset.testid = "players-page";
@@ -168,6 +172,9 @@ export function playerDirectoryView() {
   let activeSignal;
 
   function showEditor(player = null) {
+    if (!operator && player) {
+      return;
+    }
     editorCard.replaceChildren(
       badge(player ? "Edit player" : "Player creation", "accent"),
       element("h2", { text: player ? player.name : "New player" }),
@@ -204,32 +211,35 @@ export function playerDirectoryView() {
         );
         return;
       }
+      const columns = [
+        {
+          key: "name",
+          label: "Player",
+          render: (name, player) =>
+            playerIdentity({ name, avatar: player.avatar }),
+        },
+      ];
+      if (operator) {
+        columns.push({
+          key: "id",
+          label: "Action",
+          render: (_id, player) => {
+            const edit = element("button", {
+              className: "button button-secondary button-small",
+              text: "Edit",
+              attributes: { type: "button" },
+            });
+            edit.addEventListener("click", () => showEditor(player), {
+              signal,
+            });
+            return edit;
+          },
+        });
+      }
       directoryResult.replaceChildren(
         table({
           caption: "Player directory",
-          columns: [
-            {
-              key: "name",
-              label: "Player",
-              render: (name, player) =>
-                playerIdentity({ name, avatar: player.avatar }),
-            },
-            {
-              key: "id",
-              label: "Action",
-              render: (_id, player) => {
-                const edit = element("button", {
-                  className: "button button-secondary button-small",
-                  text: "Edit",
-                  attributes: { type: "button" },
-                });
-                edit.addEventListener("click", () => showEditor(player), {
-                  signal,
-                });
-                return edit;
-              },
-            },
-          ],
+          columns,
           rows: players,
         }),
       );
