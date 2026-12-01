@@ -37,6 +37,10 @@ class CaddyDeploymentTests(unittest.TestCase):
 
     def test_caddyfile_reverse_proxies_the_internal_app(self) -> None:
         caddyfile = (self.repo_root / "Caddyfile").read_text(encoding="utf-8")
+        self.assertIn(
+            "default_sni {$CADDY_SITE_ADDRESS:localhost}",
+            caddyfile,
+        )
         self.assertIn("{$CADDY_SITE_ADDRESS:localhost}", caddyfile)
         self.assertIn("reverse_proxy app:8000", caddyfile)
         self.assertNotIn("127.0.0.1:8000", caddyfile)

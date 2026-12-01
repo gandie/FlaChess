@@ -1,3 +1,7 @@
+{
+	default_sni {$CADDY_SITE_ADDRESS:localhost}
+}
+
 {$CADDY_SITE_ADDRESS:localhost} {
 	reverse_proxy app:8000
 }
