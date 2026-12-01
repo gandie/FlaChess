@@ -81,6 +81,8 @@ with one Compose deployment.
 - `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`
   passed all 242 tests.
 - `.\venv\Scripts\python.exe -m coverage report` passed at 88.57% coverage.
+- `docker build --target unit-tests -t fla-chess:unit-tests .` passed, followed
+  by the exact `docker run --rm fla-chess:unit-tests` CI command.
 - `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium` passed all
   15 scenarios through the HTTPS Caddy endpoint.
 - The CI-equivalent `e2e` Compose service passed all 15 scenarios through

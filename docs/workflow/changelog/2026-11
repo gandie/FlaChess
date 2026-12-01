@@ -1420,3 +1420,11 @@
     `tests/test_deployment.py`, and workflow records. Residual risk: none beyond
     the public DNS/firewall and local certificate trust requirements already
     documented for deployment.
+
+  - T90 unit-image correction: copied `docker-compose.ci.yml` into the
+    `unit-tests` Docker stage because the deployment contract test reads it
+    under `/app`. Validation now includes the exact GitHub command
+    `docker run --rm fla-chess:unit-tests`, which passed 242 tests at 88.57%
+    coverage; the host unit and 15-scenario Chromium E2E gates also passed.
+    Files changed: `Dockerfile` and the existing T90 workflow record. Residual
+    risk: none identified.
