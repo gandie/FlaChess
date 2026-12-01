@@ -17,8 +17,8 @@ services:
     build:
       context: .
       target: runtime
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     environment:
       DATABASE_URL: ${DATABASE_URL-}
       OPERATOR_PASSWORD: ${OPERATOR_PASSWORD-}
@@ -34,6 +34,33 @@ services:
           "python",
           "-c",
           "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget --no-check-certificate --spider -q https://$${CADDY_SITE_ADDRESS}/api/health",
         ]
       interval: 5s
       timeout: 3s
@@ -77,4 +104,6 @@ services:
       retries: 5
 
 volumes:
+  caddy-config:
+  caddy-data:
   postgres-data:

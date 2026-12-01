@@ -1391,3 +1391,32 @@
   - Residual risk: none identified; API authorization remains the authoritative
     enforcement boundary and the frontend changes only remove misleading public
     controls.
+
+- **T90 - Adding Caddy HTTPS:** Added a pinned Caddy reverse proxy to the
+  Compose stack with automatic local HTTPS for `localhost`, automatic ACME for a
+  configured public hostname, persistent certificate state, HTTP-to-HTTPS
+  redirects, and private internal-only FastAPI exposure. Updated HTTPS defaults,
+  deployment guidance, and browser fixtures for local certificate handling.
+  - Files: `Caddyfile`, `Dockerfile`, `docker-compose.yml`, `.env.example`,
+    `README.md`, `docs/GETTING_STARTED.md`, `docs/E2E_TESTING.md`,
+    `tests/test_deployment.py`, `tests/test_auth.py`,
+    `tests/e2e/conftest.py`, and workflow records.
+  - Validation: `docker compose config` and Caddyfile validation passed; live
+    HTTP redirected to HTTPS, live HTTPS liveness and migrated readiness passed,
+    the coverage-enabled full unit gate passed 241 tests, coverage passed at
+    88.57%, and all 15 Chromium E2E scenarios passed through HTTPS.
+  - Residual risk: operators must configure public DNS and firewall access for
+    ACME; Caddy's local certificate is untrusted until its local root is
+    explicitly installed by the operator.
+
+  - T90 CI correction: updated `docker-compose.ci.yml` and `.github/workflows/
+    tests.yml` so end-to-end tests no longer bypass Caddy through FastAPI's
+    internal port. CI now starts Caddy, uses the local `caddy.internal` HTTPS
+    hostname, waits for Caddy's healthcheck, and enables secure operator cookies.
+    The isolated CI-equivalent Compose stack and the normal host E2E command
+    both passed all 15 Chromium scenarios; the full unit gate passed 242 tests
+    and coverage remained 88.57%. Files changed: `docker-compose.yml`,
+    `docker-compose.ci.yml`, `.github/workflows/tests.yml`,
+    `tests/test_deployment.py`, and workflow records. Residual risk: none beyond
+    the public DNS/firewall and local certificate trust requirements already
+    documented for deployment.

@@ -17,6 +17,15 @@ services:
   readiness:
     image: fla-chess:e2e-tests
 
+  caddy:
+    environment:
+      CADDY_SITE_ADDRESS: caddy.internal
+    ports: !override []
+    networks:
+      default:
+        aliases:
+          - caddy.internal
+
   e2e:
     image: fla-chess:e2e-tests
     command:
@@ -27,10 +36,10 @@ services:
       - --browser
       - chromium
     environment:
-      E2E_BASE_URL: http://fla-chess:8000
+      E2E_BASE_URL: https://caddy.internal
       OPERATOR_PASSWORD: ${OPERATOR_PASSWORD-}
     depends_on:
-      app:
+      caddy:
         condition: service_healthy
 
   postgres:

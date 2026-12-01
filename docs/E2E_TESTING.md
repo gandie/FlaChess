@@ -105,8 +105,9 @@ then directly verify API failure normalization, route matching and stale-route
 cancellation, and shared DOM/rendering behavior. They supplement Biome rather
 than replacing static linting.
 
-The default target is `http://127.0.0.1:8000`. Set `E2E_BASE_URL` for a
-different local or CI instance:
+The default target is `https://localhost` through Caddy. The E2E fixtures accept
+Caddy's local development certificate while still exercising HTTPS. Set
+`E2E_BASE_URL` for a different local or CI instance:
 
 ```powershell
 $env:E2E_BASE_URL = "http://127.0.0.1:8001"

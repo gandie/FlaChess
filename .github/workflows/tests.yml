@@ -59,7 +59,7 @@ jobs:
       POSTGRES_PASSWORD: fla_chess
       OPERATOR_PASSWORD: development-only-change-me
       OPERATOR_SESSION_SECRET: development-only-session-secret-change-me
-      OPERATOR_SESSION_SECURE_COOKIE: "false"
+      OPERATOR_SESSION_SECURE_COOKIE: "true"
 
     steps:
       - name: Check out repository
@@ -85,12 +85,12 @@ jobs:
           -f docker-compose.ci.yml
           down --volumes --remove-orphans
 
-      - name: Start application and clean database
+      - name: Start application, Caddy, and clean database
         run: >-
           docker compose -p fla-chess-ci
           -f docker-compose.yml
           -f docker-compose.ci.yml
-          up -d --wait --no-build postgres app
+          up -d --wait --no-build postgres app caddy
 
       - name: Migrate database
         run: >-

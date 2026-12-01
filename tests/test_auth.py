@@ -48,7 +48,7 @@ class OperatorConfigTests(unittest.TestCase):
             self.assertIn(f"{setting}=", env_text)
             self.assertIn(setting, app_environment)
 
-        self.assertIn("OPERATOR_SESSION_SECURE_COOKIE=false", env_text)
+        self.assertIn("OPERATOR_SESSION_SECURE_COOKIE=true", env_text)
 
     def test_valid_operator_config_is_loaded(self) -> None:
         with patch.dict(os.environ, VALID_ENVIRONMENT, clear=True):

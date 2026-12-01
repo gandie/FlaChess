@@ -110,7 +110,12 @@ Copy-Item .env.example .env
 docker compose up --build
 ```
 
-Then open [http://127.0.0.1:8000](http://127.0.0.1:8000).
+Then open [https://localhost](https://localhost). Caddy serves the application
+through automatic local HTTPS and redirects HTTP to HTTPS. The generated local
+certificate is private to this Caddy instance, so the browser may require a
+one-time trust decision. For a public deployment, point `CADDY_SITE_ADDRESS`
+at a DNS name that resolves to the host; Caddy will obtain and renew a
+publicly trusted certificate automatically.
 
 For host-based development, database tools, migrations, API behavior, and
 operator workflows, follow the
@@ -131,7 +136,7 @@ operator workflows, follow the
 
 ## Built with
 
-**FastAPI** · **PostgreSQL** · **SQLAlchemy** · **Alembic** ·
+**Caddy** · **FastAPI** · **PostgreSQL** · **SQLAlchemy** · **Alembic** ·
 **browser-native JavaScript**
 
 > Fla Chess uses one shared operator credential. Its signed session protects

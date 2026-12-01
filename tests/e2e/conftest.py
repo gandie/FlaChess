@@ -46,7 +46,18 @@ class E2eRecords:
 
 @pytest.fixture(scope="session")
 def base_url() -> str:
-    return os.getenv("E2E_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+    return os.getenv("E2E_BASE_URL", "https://localhost").rstrip("/")
+
+
+@pytest.fixture(scope="session")
+def browser_context_args(
+    browser_context_args: dict[str, object],
+    base_url: str,
+) -> dict[str, object]:
+    return {
+        **browser_context_args,
+        "ignore_https_errors": base_url.startswith("https://"),
+    }
 
 
 def operator_password() -> str:
@@ -58,7 +69,10 @@ def operator_request(
     playwright: Playwright,
     base_url: str,
 ) -> Iterator[APIRequestContext]:
-    request = playwright.request.new_context(base_url=base_url)
+    request = playwright.request.new_context(
+        base_url=base_url,
+        ignore_https_errors=base_url.startswith("https://"),
+    )
     login = request.post(
         "/api/auth/login",
         data={"password": operator_password()},

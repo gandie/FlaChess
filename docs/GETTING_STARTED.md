@@ -16,11 +16,15 @@ docker compose up --build
 
 Open:
 
-- [Application](http://127.0.0.1:8000)
-- [Process liveness](http://127.0.0.1:8000/api/health)
-- [Database readiness](http://127.0.0.1:8000/api/ready)
-- [Interactive API documentation](http://127.0.0.1:8000/docs)
-- [SQLAdmin](http://127.0.0.1:8000/admin)
+- [Application](https://localhost)
+- [Process liveness](https://localhost/api/health)
+- [Database readiness](https://localhost/api/ready)
+- [Interactive API documentation](https://localhost/docs)
+- [SQLAdmin](https://localhost/admin)
+
+Caddy alone publishes `80` and `443` to FastAPI over the internal network while persisting certificate data.
+The default `CADDY_SITE_ADDRESS=localhost` uses a local certificate that browsers require users to trust.
+For public HTTPS, set `CADDY_SITE_ADDRESS` to the DNS hostname without a URL scheme after DNS and ports `80`/`443` are ready.
 
 PostgreSQL is published on port `5432`. Compose reads `DATABASE_URL` and the
 PostgreSQL initialization settings from `.env`, which is ignored by Git. The
@@ -31,8 +35,10 @@ database-backed application:
 - `OPERATOR_PASSWORD` is the one shared operator login password.
 - `OPERATOR_SESSION_SECRET` signs the operator session cookie and must contain
   at least 32 characters.
-- `OPERATOR_SESSION_SECURE_COOKIE` is `true` behind public HTTPS or `false` for
-  local HTTP development.
+- `CADDY_SITE_ADDRESS` is the local or public hostname Caddy serves. It defaults
+  to `localhost`.
+- `OPERATOR_SESSION_SECURE_COOKIE` is `true` for the Compose HTTPS stack. Set it
+  to `false` only for explicit host-run HTTP development.
 
 Startup fails when a database-backed application has missing or malformed
 operator settings. Replace every development-only value before any shared or
@@ -48,16 +54,16 @@ Before exposing Fla Chess beyond a physically protected development machine:
 2. Generate `OPERATOR_SESSION_SECRET` independently with at least 32
    high-entropy characters. Use a secret manager; do not derive it from the
    operator password.
-3. Terminate HTTPS at the trusted reverse proxy or ingress, restrict direct
-   access to the application port, and set
+3. Let the Caddy service terminate HTTPS, or use another trusted reverse proxy or
+   ingress, restrict direct access to the application port, and set
    `OPERATOR_SESSION_SECURE_COOKIE=true`. Keep `Secure` disabled only for
    explicit local HTTP development.
-4. Preserve the `Host` and `X-Forwarded-Proto` behavior expected by that trusted
+4. Preserve the `Host` and `X-Forwarded-Proto` behavior expected by the trusted
    proxy, and verify a real public request receives a cookie containing
    `Secure`, `HttpOnly`, and `SameSite=Lax`.
-5. Limit access to the deployment environment and PostgreSQL. The application
-   still expects the deployment platform to provide TLS, network isolation, and
-   edge request controls.
+5. Limit access to the deployment environment and PostgreSQL. Caddy provides
+   TLS termination in the default stack, but firewall policy, DNS, backups,
+   monitoring, and additional edge controls remain deployment responsibilities.
 
 To rotate the operator password, replace `OPERATOR_PASSWORD` and restart the
 application. Existing sessions remain valid because the cookie contains a role
@@ -428,7 +434,8 @@ completion gates. Keep the task active if either suite cannot run or pass.
 Targeted tests and build checks supplement these gates but do not replace
 them.
 
-Tests use `http://127.0.0.1:8000` by default. Set `E2E_BASE_URL` to target a
+Tests use `https://localhost` by default and accept Caddy's local certificate.
+Set `E2E_BASE_URL` to target a different running Fla Chess instance:
 different running Fla Chess instance:
 
 ```powershell
