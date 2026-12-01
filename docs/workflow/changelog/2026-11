@@ -1428,3 +1428,19 @@
     coverage; the host unit and 15-scenario Chromium E2E gates also passed.
     Files changed: `Dockerfile` and the existing T90 workflow record. Residual
     risk: none identified.
+
+- **T91 - Documenting the AgentOps Bootstrap Case Study:** Added a maintained
+  case study under `docs/` and linked it from the README. The document records
+  the repository seed, domain-first development sequence, control/execution/
+  evaluation planes, drift controls and failures, quality evidence, comparison
+  with the original AgentOps Bootstrap paper, earlier use in LLLars and origins
+  in quiet-canon, evaluation-ceremony correction, and portable Pony Farm
+  recommendations.
+  - Files: `docs/AGENTOPS_BOOTSTRAP_CASE_STUDY.md`, `README.md`, and workflow
+    records.
+  - Validation: Markdown boundaries passed; the coverage-enabled unit gate
+    passed all 242 tests; coverage passed at 88.57%; Alembic head, drift, and
+    readiness checks passed; and all 15 Chromium E2E scenarios passed through
+    the migrated Caddy HTTPS stack.
+  - Residual risk: this proves the method through another application-scale
+    instance but does not prove portability of a Fla Chess-specific bundle.
