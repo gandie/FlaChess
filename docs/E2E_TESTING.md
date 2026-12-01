@@ -1,6 +1,6 @@
 # End-to-end testing
 
-The browser suite verifies Fla Chess through its public operator UI with
+The browser suite verifies Fla Chess through its operator and public-display UI with
 Python Playwright and Chromium. Unit tests remain the right place for pairing,
 ranking, schema, and isolated route details; end-to-end tests cover the user
 journeys that connect the browser, API, and database.
@@ -26,10 +26,11 @@ The suite checks:
 
 Creation tests use unique names and track every player and tournament for
 fixture teardown. Cleanup deletes tournaments before players through the
-public API and asserts that deletion succeeds. Player and tournament deletion
-are API-level checks because those two destructive controls are not currently
-exposed in the operator frontend. The suite still requires a real database and
-should run against a development instance, not a production deployment.
+operator-authenticated API and asserts that deletion succeeds. Player and
+tournament deletion are API-level checks because those two destructive controls
+are not currently exposed in the operator frontend. The suite still requires a
+real database and should run against a development instance, not a production
+deployment.
 
 ## Setup
 
@@ -110,6 +111,14 @@ different local or CI instance:
 ```powershell
 $env:E2E_BASE_URL = "http://127.0.0.1:8001"
 ```
+
+Local E2E fixtures load the repository-root `.env` with existing shell
+variables taking precedence. This keeps `OPERATOR_PASSWORD` aligned with a
+Compose application that is reading the same file. Browser tests authenticate
+through a real browser `fetch`, while helper creation and teardown use a
+separate authenticated Playwright API context. Authentication-boundary tests
+can therefore enter and leave `PUBLIC` without invalidating setup or cleanup
+credentials. Both sessions are verified as `OPERATOR` before a scenario begins.
 
 ## Task completion gate
 

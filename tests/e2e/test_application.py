@@ -9,6 +9,10 @@ from playwright.sync_api import Page, expect
 pytestmark = pytest.mark.e2e
 
 
+def operator_password() -> str:
+    return os.getenv("OPERATOR_PASSWORD", "development-only-change-me")
+
+
 def test_operator_shell_navigation_and_health(
     app_page: Page,
     base_url: str,
@@ -60,9 +64,7 @@ def test_system_operator_access_flow(app_page: Page, base_url: str) -> None:
     card = app_page.get_by_test_id("operator-access-card")
     expect(card).to_contain_text("Public access")
     login_form = app_page.get_by_test_id("operator-login-form")
-    login_form.get_by_label("Operator password").fill(
-        os.getenv("OPERATOR_PASSWORD", "development-only-change-me"),
-    )
+    login_form.get_by_label("Operator password").fill(operator_password())
     with app_page.expect_response(
         lambda response: response.url.endswith("/api/auth/login"),
     ):
@@ -84,7 +86,7 @@ def test_public_role_cannot_bypass_api_or_admin_boundary(
 ) -> None:
     player_name = f"E2E Public Player {uuid4().hex[:8]}"
     player_id: int | None = None
-    password = os.getenv("OPERATOR_PASSWORD", "development-only-change-me")
+    password = operator_password()
     logout = app_page.request.post(f"{base_url}/api/auth/logout")
     assert logout.ok
 
@@ -202,8 +204,11 @@ def test_player_and_tournament_creation_workflow(
             tournament_form.get_by_role("button", name="Create draft").click()
 
         tournament_response = tournament_response_info.value
+        assert tournament_response.ok, (
+            f"Tournament creation failed: {tournament_response.status} "
+            f"{tournament_response.text()}"
+        )
         tournament_id = int(tournament_response.json()["id"])
-        assert tournament_response.ok
         expect(app_page.get_by_test_id("page-title")).to_have_text(tournament_name)
         expect(app_page.get_by_test_id("tournament-overview-page")).to_contain_text(
             "Draft",

@@ -1304,3 +1304,69 @@
     the GitHub unit image because that image did not copy `.env.example` or
     `docker-compose.yml`. The Docker unit stage now copies both repository
     inputs, and the exact containerized unit/coverage commands pass.
+
+- [T86](../done/T86_consolidate_documentation.md): 2026-12-01 — Removed the
+  completed `docs/QUALITY.md` and `docs/ROLES.md` planning catalogs and
+  consolidated their durable security and quality outcomes into maintained
+  guides. Reworked the README documentation hub, design, pairing, CRUD, data,
+  tie-break, getting-started, and E2E documentation to match verified runtime
+  behavior and retain implementation history only in the workflow folder.
+  - Files: `README.md`, active `docs/*.md`, deleted `docs/QUALITY.md` and
+    `docs/ROLES.md`, and workflow records.
+  - Validation: Markdown boundaries passed; the coverage-enabled unit gate
+    passed 234 tests; coverage reported 88.59% against the 87.00% floor; all
+    14 Chromium E2E scenarios passed against a migrated, reachable Compose
+    stack after aligning the host test process with its existing `.env`
+    operator password.
+  - Residual risk: none identified for maintained documentation; external
+    service guidance may require future review when operator infrastructure or
+    upstream regulations change.
+
+- [T87](../done/T87_fix_repeated_e2e_auth_timing.md): 2026-12-01 — Fixed a
+  repeatable E2E operation-workflow race and local operator-session mismatch.
+  Registration actions now serialize, preserved tournament refreshes make the
+  workspace inert until rendering completes, and the host Playwright fixtures
+  load the root `.env` before asserting a verified `OPERATOR` session. The
+  operation journey now waits for and validates every protected mutation
+  instead of allowing a later locator timeout to conceal the failed request.
+  - Files: `app/static/players.js`, `app/static/tournaments.js`,
+    `tests/e2e/conftest.py`, `tests/e2e/test_operation_workflows.py`,
+    `docs/E2E_TESTING.md`, and workflow records.
+  - Validation: the original timeout was reproduced; the corrected targeted
+    scenario passed three consecutive runs; Biome passed 12 modules; 234 full
+    unit tests passed; branch-aware coverage passed at 88.59%; and all 14 full
+    Chromium E2E scenarios passed.
+  - Residual risk: none identified; future E2E setup actions should continue
+    to synchronize on successful mutation responses and resulting UI state.
+
+- [T88](../done/T88_stabilize_e2e_session_lifecycle.md): 2026-12-01 —
+  Stabilized full E2E session ownership after repeated runs exposed that T87's
+  DOM synchronization fix was not the complete cause. Browser scenarios now
+  authenticate through the browser network stack, while setup and teardown use
+  a separate verified operator API context. PUBLIC authorization scenarios can
+  no longer invalidate the credentials used to clean E2E records. Protected
+  tournament and section mutations assert status and response body before
+  parsing IDs, so an unauthorized response is reported as a 401 rather than a
+  secondary `KeyError`.
+  - Files: `tests/e2e/conftest.py`, `tests/e2e/test_application.py`,
+    `tests/e2e/test_operation_workflows.py`, `docs/E2E_TESTING.md`, and
+    workflow records.
+  - Validation: two full suites passed sequentially and two more full suites
+    passed concurrently before the final mandatory gates; 234 unit tests passed;
+    coverage passed at 88.59%; the final full Chromium gate passed all 14
+    scenarios.
+  - Residual risk: overlapping test runs still share the same development
+    database by design, so unique record names and deterministic cleanup remain
+    required suite invariants; session state is now isolated between browser
+    authorization tests and helper API cleanup.
+
+  - T88 correction and final validation: the original T88 session-isolation
+    diagnosis was incomplete. Reproduction with the operator's exact command
+    showed that failing requests carried a valid operator cookie, but
+    ItsDangerous rejected it as `Signature age -1 < 0 seconds`. `app/auth.py`
+    now accepts at most five seconds of positive signed-timestamp skew while
+    preserving rejection of expired tokens and larger future timestamps.
+    Focused unit tests cover all three cases. The exact
+    `.\venv\Scripts\python.exe -m pytest .\tests\e2e\` command then passed five
+    consecutive full runs. Final gates passed 237 unit tests, 88.57% coverage,
+    and all 14 Chromium scenarios.

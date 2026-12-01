@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import os
 import secrets
+import time
 from dataclasses import dataclass
 from typing import Any
 
-from itsdangerous import BadData, URLSafeTimedSerializer
+from itsdangerous import BadData, SignatureExpired, URLSafeTimedSerializer
 from sqladmin.authentication import AuthenticationBackend
 from starlette.datastructures import Headers
 from starlette.requests import Request
@@ -24,6 +25,7 @@ PUBLIC_MUTATION_ROUTES = frozenset(
 _MUTATION_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _SESSION_SALT = "fla-chess-operator-session"
 _MINIMUM_SECRET_LENGTH = 32
+_MAXIMUM_CLOCK_SKEW_SECONDS = 5
 
 
 class OperatorConfigurationError(RuntimeError):
@@ -69,6 +71,18 @@ def is_operator_session(config: OperatorConfig, token: str) -> bool:
     serializer = URLSafeTimedSerializer(config.session_secret, salt=_SESSION_SALT)
     try:
         role = serializer.loads(token, max_age=OPERATOR_SESSION_MAX_AGE)
+    except SignatureExpired as error:
+        future_skew = (
+            error.date_signed.timestamp() - time.time()
+            if error.date_signed is not None
+            else 0
+        )
+        if future_skew <= 0 or future_skew > _MAXIMUM_CLOCK_SKEW_SECONDS:
+            return False
+        try:
+            role = serializer.loads(token)
+        except BadData:
+            return False
     except BadData:
         return False
     return isinstance(role, str) and role == "OPERATOR"

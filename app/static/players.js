@@ -346,6 +346,17 @@ export function tournamentRegistrationCard(tournament, signal, onChange = null) 
   const result = element("div", { className: "result-slot" });
   card.append(actionArea, result);
 
+  async function pendingRegistration(operation) {
+    actionArea.inert = true;
+    actionArea.setAttribute("aria-busy", "true");
+    try {
+      return await operation();
+    } finally {
+      actionArea.inert = false;
+      actionArea.removeAttribute("aria-busy");
+    }
+  }
+
   async function loadRegistration() {
     result.replaceChildren(status("Loading registrations\u2026"));
     try {
@@ -418,60 +429,64 @@ export function tournamentRegistrationCard(tournament, signal, onChange = null) 
   }
 
   async function registerPlayer(playerId) {
-    try {
-      await api.post(
-        `/api/tournaments/${tournament.id}/participants`,
-        { player_id: playerId },
-        { signal },
-      );
-      await loadRegistration();
-      await onChange?.({ focusPlayerId: playerId });
-    } catch (error) {
-      if (!signal.aborted && error?.name !== "AbortError") {
-        result.replaceChildren(status(errorSummary(error), "error"));
-      }
-    }
-  }
-
-  async function registerAllPlayers(playerIds) {
-    try {
-      for (const playerId of playerIds) {
+    await pendingRegistration(async () => {
+      try {
         await api.post(
           `/api/tournaments/${tournament.id}/participants`,
           { player_id: playerId },
           { signal },
         );
+        await onChange?.({ focusPlayerId: playerId });
+      } catch (error) {
+        if (!signal.aborted && error?.name !== "AbortError") {
+          result.replaceChildren(status(errorSummary(error), "error"));
+        }
       }
-      await onChange?.();
-    } catch (error) {
-      if (!signal.aborted && error?.name !== "AbortError") {
-        await loadRegistration();
-        result.replaceChildren(
-          status(
-            `${errorSummary(error)} Some earlier players may already be registered.`,
-            "error",
-          ),
-        );
+    });
+  }
+
+  async function registerAllPlayers(playerIds) {
+    await pendingRegistration(async () => {
+      try {
+        for (const playerId of playerIds) {
+          await api.post(
+            `/api/tournaments/${tournament.id}/participants`,
+            { player_id: playerId },
+            { signal },
+          );
+        }
+        await onChange?.();
+      } catch (error) {
+        if (!signal.aborted && error?.name !== "AbortError") {
+          await loadRegistration();
+          result.replaceChildren(
+            status(
+              `${errorSummary(error)} Some earlier players may already be registered.`,
+              "error",
+            ),
+          );
+        }
       }
-    }
+    });
   }
 
   async function unregisterPlayer(registrationId, playerName, playerId) {
     if (!confirmAction(`Unregister ${playerName} from ${tournament.name}?`)) {
       return;
     }
-    try {
-      await api.delete(
-        `/api/tournaments/${tournament.id}/participants/${registrationId}`,
-        { signal },
-      );
-      await loadRegistration();
-      await onChange?.({ focusPlayerId: playerId });
-    } catch (error) {
-      if (!signal.aborted && error?.name !== "AbortError") {
-        result.replaceChildren(status(errorSummary(error), "error"));
+    await pendingRegistration(async () => {
+      try {
+        await api.delete(
+          `/api/tournaments/${tournament.id}/participants/${registrationId}`,
+          { signal },
+        );
+        await onChange?.({ focusPlayerId: playerId });
+      } catch (error) {
+        if (!signal.aborted && error?.name !== "AbortError") {
+          result.replaceChildren(status(errorSummary(error), "error"));
+        }
       }
-    }
+    });
   }
 
   void loadRegistration();

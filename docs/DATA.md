@@ -6,10 +6,8 @@ below are implemented with SQLAlchemy models and Alembic migrations.
 ## Implementation Status: Complete
 
 All 12 entities documented here have an SQLAlchemy model, an Alembic-created
-SQL table, and a registered SQLAdmin view. Pairing preview and confirmation are
-implemented application behavior over this model; tournament advancement and
-additional tie-break formulas remain application work rather than missing data
-entities.
+SQL table, and a registered operator-protected SQLAdmin view. Pairing preview
+and confirmation are implemented application behavior over this model.
 
 ## Implemented Tables
 
@@ -92,9 +90,17 @@ Represents one tournament participant's membership in a phase section.
 | `rating_source` | `VARCHAR(64)` | Optional source identifier for the rating snapshot |
 | `source_section_id` | `BIGINT` | Optional section from which this membership advanced |
 | `source_rank` | `INTEGER` | Optional rank in the source section used for assignment |
+| `seed_position` | `INTEGER` | Optional section-unique authoritative pairing seed |
+| `is_withdrawn` | `BOOLEAN` | Whether the member is excluded from later pairing rounds |
 
 A unique constraint on `(participant_id, section_id)` prevents duplicate
 membership of one tournament participant in the same section.
+Seed positions are unique and positive within a section. Draft activation
+validates the pairable field's seed positions before play begins.
+
+Withdrawal is explicit membership state. It excludes a participant from later
+pairing without deleting historical games, round outcomes, or scores. Re-entry
+is a separate operator action.
 
 Membership in later sections preserves advancement history instead of replacing
 the participant's earlier membership. Section reassignment is implemented by
@@ -124,8 +130,8 @@ Fields:
 | `sequence` | `INTEGER` | Ordered position inside the tournament |
 | `format` | `VARCHAR` | Fixed enum: `knockout`, `round_robin`, `swiss` |
 
-A unique constraint on `(tournament_id, sequence)` should prevent duplicate
-phase ordering.
+A positive-sequence check and a unique constraint on `(tournament_id,
+sequence)` enforce phase ordering.
 
 ### `tournament_section`
 
@@ -165,8 +171,9 @@ Fields:
 | `section_id` | `BIGINT` | Foreign key to `tournament_section.id`; not null |
 | `number` | `INTEGER` | Positive round number |
 
-A unique constraint on `(section_id, number)` should prevent duplicate rounds
-within a section.
+A positive-number check and a unique constraint on `(section_id, number)`
+enforce uninterrupted domain identity for stored rounds. Generation also
+validates that the next round has no gaps.
 
 ### `game`
 
@@ -190,22 +197,21 @@ Both player scores in a game must sum to `1`. A draw is `0.5` plus `0.5`.
 Both scores remain nullable until the result is recorded. Neither a second
 game state field nor a game state machine is planned.
 
-SQL constraints should ensure:
+SQL constraints ensure:
 
 - both scores are present together or both are null;
 - when present, each score is one of `0`, `0.5`, or `1`;
 - when present, the two scores sum to `1`.
 - white and black participants are different IDs.
 
-The same-section condition cannot be guaranteed by a direct foreign-key
-constraint alone because the round and both section memberships must be joined.
-It should be enforced transactionally in pairing/application logic and may later
-be reinforced with PostgreSQL triggers if that invariant becomes critical.
+The same-section condition is enforced transactionally by pairing and route
+logic because a direct foreign-key constraint cannot join the round and both
+section memberships.
 
 Forfeit and changed-result reasons belong in `comment`; a new result/status
 enum is not added by default.
 
-Game integrity constraints should ensure:
+Game integrity validation ensures:
 
 - a game has two different section participants;
 - both participants belong to the round's section;
@@ -214,13 +220,13 @@ Game integrity constraints should ensure:
 Duplicate-pair rules are format-dependent pairing concerns and are not enforced
 at the base Game table level.
 
-Both game participants must belong to the round's section. This is enforced by
-their `section_participant.id` references; additional application validation
-should reject pairs from different sections.
+Both game participants must belong to the round's section. Their foreign keys
+identify memberships, while route and pairing validation enforces the shared
+section.
 
 Pairings are represented by `game` rows. Each round may contain generated,
-changed, or manually adjusted game rows. Pairing-plan entities are not planned
-for the first implementation.
+changed, or manually adjusted game rows. Pairing plans remain transient;
+there is no persisted pairing-plan entity.
 
 #### Pairing generation writes
 
@@ -408,7 +414,7 @@ before implementation.
 
 The Tournament lifecycle follows this pattern.
 
-## Completed Data-Structure Roadmap
+## Schema Boundary
 
 The implemented hierarchy is:
 
@@ -416,5 +422,6 @@ The implemented hierarchy is:
 
 The implementation slices for tournament records, structure and membership,
 rounds and participation outcomes, tie-break configuration, and standings
-snapshots are complete. The remaining roadmap concerns application behavior,
-including pairing automation, advancement, and additional ranking rules.
+snapshots are complete. Additional tournament policy, ranking formulas, or
+advancement behavior requires an explicit task and tested domain decision
+rather than an implicit schema change.

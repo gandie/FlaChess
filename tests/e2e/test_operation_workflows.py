@@ -31,7 +31,10 @@ def create_draft_tournament(
         ),
     ) as response_info:
         form.get_by_role("button", name="Create draft").click()
-    assert response_info.value.ok
+    assert response_info.value.ok, (
+        f"Tournament creation failed: {response_info.value.status} "
+        f"{response_info.value.text()}"
+    )
     return e2e_records.track_tournament(int(response_info.value.json()["id"]))
 
 
@@ -41,10 +44,25 @@ def configure_section(
     planned_rounds: int,
 ) -> None:
     for player_name in player_names:
-        app_page.get_by_role(
-            "button",
-            name=f"Add {player_name} to the tournament",
-        ).click()
+        with app_page.expect_response(
+            lambda response: (
+                response.request.method == "POST" and "/participants" in response.url
+            ),
+        ) as response_info:
+            app_page.get_by_role(
+                "button",
+                name=f"Add {player_name} to the tournament",
+            ).click()
+        assert response_info.value.ok, (
+            f"Participant registration failed: {response_info.value.status} "
+            f"{response_info.value.text()}"
+        )
+        expect(
+            app_page.get_by_role(
+                "button",
+                name=f"Remove {player_name} from the tournament",
+            ),
+        ).to_be_visible()
     phase = app_page.locator(".phase-card")
     phase.locator("summary").filter(has_text="Add another section").click()
     creator = phase.locator("details").filter(
@@ -52,17 +70,40 @@ def configure_section(
     )
     creator.get_by_label("Section name").fill("Main section")
     creator.get_by_label("Planned rounds").fill(str(planned_rounds))
-    creator.get_by_role("button", name="Add section").click()
+    with app_page.expect_response(
+        lambda response: (
+            response.request.method == "POST"
+            and response.url.endswith("/api/tournament-sections")
+        ),
+    ) as response_info:
+        creator.get_by_role("button", name="Add section").click()
+    assert response_info.value.ok, (
+        f"Section creation failed: {response_info.value.status} "
+        f"{response_info.value.text()}"
+    )
     section = phase.locator(".section-card").filter(
         has=app_page.get_by_role("heading", name="1. Main section"),
     )
     section.locator("summary").filter(
         has_text="Section roster and assignments",
     ).click()
-    section.get_by_role(
-        "button",
-        name=f"Add all {len(player_names)} available players to Main section",
-    ).click()
+    with app_page.expect_response(
+        lambda response: (
+            response.request.method == "POST"
+            and response.url.endswith("/api/section-participants")
+        ),
+    ) as response_info:
+        section.get_by_role(
+            "button",
+            name=f"Add all {len(player_names)} available players to Main section",
+        ).click()
+    assert response_info.value.ok, (
+        f"Section assignment failed: {response_info.value.status} "
+        f"{response_info.value.text()}"
+    )
+    expect(section).to_contain_text(
+        "Every registered player is already assigned to this section.",
+    )
 
 
 def test_automated_round_completes_tournament_circle_and_public_display(

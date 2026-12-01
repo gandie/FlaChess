@@ -38,13 +38,13 @@ final scores. For rating tie-breaks, it reads the opponent rating snapshot.
 
 ## Configuration and Integrity
 
-`section_tiebreak` must be orderable and optionally lockable through
-`tournament_section.tie_break_locked_at`. Once locked, the section's active
-tie-break list should not change.
+`section_tiebreak` is ordered and locked through
+`tournament_section.tie_break_locked_at`. Once locked at section activation,
+the active tie-break list cannot be changed.
 
-`round_participant` makes virtual-opponent and unplayed-round handling explicit.
-The ranking engine must use its awarded score and FIDE/section-specific rules
-instead of treating missing games as ordinary losses.
+`round_participant` makes non-paired outcomes explicit. Awarded round scores
+contribute to points. Virtual-opponent policy remains unimplemented rather than
+silently treating a missing game as an ordinary loss.
 
 ## FIDE Context
 
@@ -61,16 +61,16 @@ ratings during a tournament.
 Opponent-based Swiss tie-breaks also need consistent virtual-opponent and
 unplayed-round handling for byes and forfeits.
 
-## Initial Defaults
+## Format Guidance
 
 - **Swiss:** Buchholz Cut-1, Buchholz Total, Number of Wins, Direct Encounter.
 - **Round robin:** Direct Encounter, Sonneborn-Berger, Koya, Number of Wins.
 - **Knockout:** no Swiss ranking tie-break; match outcomes decide advancement.
 
-These are recommendations, not final rules. The operator must configure and
-announce the exact list before the first round.
+These are guidance, not application defaults. The operator configures and
+announces the exact list before activation. Activation then freezes it.
 
-## Initial Implementation
+## Current Implementation
 
 The standings service calculates:
 
@@ -83,8 +83,7 @@ The standings service calculates:
 Awarded non-paired round scores contribute to total points. Virtual-opponent
 policies, Koya thresholds, Fore Buchholz, rating-derived values, and
 performance-rating formulas are not inferred. A configured unsupported code
-therefore fails recomputation explicitly until its tournament rule is
-specified.
+fails recomputation explicitly.
 
 ## Sources
 

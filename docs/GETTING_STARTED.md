@@ -128,7 +128,10 @@ The shared operator credential is managed through:
 Successful login creates a signed, HTTP-only, SameSite Lax cookie. The session
 cookie stores only the operator role marker, expires after 14 days, and has the
 Secure attribute when `OPERATOR_SESSION_SECURE_COOKIE=true`. Rotating the
-session secret invalidates existing sessions.
+session secret invalidates existing sessions. Verification permits up to five
+seconds of positive clock skew so a just-issued cookie is not invalidated by a
+small clock correction; expired tokens and larger future timestamps remain
+invalid.
 
 Open the System page to see the current `PUBLIC` or `OPERATOR` role. PUBLIC
 visitors can enter the shared password there; OPERATOR users can sign out or
@@ -137,6 +140,19 @@ open SQLAdmin. Operator passwords are never stored in browser local storage.
 Every `POST`, `PUT`, `PATCH`, or `DELETE` under `/api` now requires an operator
 session except `POST /api/auth/login` and `POST /api/players`. Public reads and
 player creation remain available. SQLAdmin uses the same operator session.
+
+| Capability | PUBLIC | OPERATOR |
+| --- | --- | --- |
+| Read application data and open the SPA, API docs, health, and readiness | Yes | Yes |
+| Create a reusable player | Yes | Yes |
+| Update or delete a player | No | Yes |
+| Mutate any other domain data | No | Yes |
+| Open and mutate SQLAdmin | No | Yes |
+
+This is a server-enforced contract. New API mutations are operator-only unless
+the public-mutation allowlist is deliberately changed and covered by route
+matrix tests. Frontend controls reflect the role but are not the security
+boundary.
 
 ## First tournament
 
@@ -230,9 +246,11 @@ controls without bypassing the standard operation view.
 
 ## SQLAdmin
 
-SQLAdmin is mounted at `/admin` and provides list, detail, create, edit, search,
-and delete forms for Player, Tournament, and Tournament Participant records.
-Lifecycle edits are excluded so transitions remain route-controlled.
+SQLAdmin is mounted at `/admin` and registers all 12 persisted domain models.
+Views provide list, detail, search, and supported form operations for players,
+tournament structure, memberships, rounds, participation, games, tie-breaks,
+and standing snapshots. Lifecycle fields are excluded where transitions must
+remain route-controlled.
 
 SQLAdmin uses the same signed operator cookie as the API. Anonymous page and
 direct mutation requests redirect to `/admin/login`. The SQLAdmin login form

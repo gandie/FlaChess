@@ -132,7 +132,8 @@ operator workflows, follow the
 **FastAPI** · **PostgreSQL** · **SQLAlchemy** · **Alembic** ·
 **browser-native JavaScript**
 
-> Fla Chess currently assumes one operator on a physically protected system.
-> The SQLAdmin and application routes are not protected by authentication.
-> Review deployment boundaries before exposing the service beyond a trusted
-> local environment.
+> Fla Chess uses one shared operator credential. Its signed session protects
+> API mutations and SQLAdmin; read-only API access and player creation remain
+> public. Review the
+> [deployment security guidance](docs/GETTING_STARTED.md#public-deployment-security)
+> before exposing the service beyond a trusted local environment.

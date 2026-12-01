@@ -502,6 +502,7 @@ export function tournamentOverviewView({ tournamentId }) {
   root.classList.add("tournament-page");
   root.dataset.testid = "tournament-overview-page";
   const result = element("div", { className: "result-slot" });
+  let pendingRefreshes = 0;
   root.append(result);
 
   function renderTournament(tournament, workspace, signal) {
@@ -667,6 +668,11 @@ export function tournamentOverviewView({ tournamentId }) {
     const saved = options.preserveView
       ? captureWorkspaceState(result, options)
       : null;
+    if (options.preserveView) {
+      pendingRefreshes += 1;
+      result.inert = true;
+      result.setAttribute("aria-busy", "true");
+    }
     if (!saved) {
       result.replaceChildren(status("Loading tournament\u2026"));
     }
@@ -684,6 +690,14 @@ export function tournamentOverviewView({ tournamentId }) {
         return;
       }
       result.replaceChildren(status(errorSummary(error), "error"));
+    } finally {
+      if (options.preserveView) {
+        pendingRefreshes -= 1;
+        if (pendingRefreshes === 0 && !signal.aborted) {
+          result.inert = false;
+          result.removeAttribute("aria-busy");
+        }
+      }
     }
   }
 

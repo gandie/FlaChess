@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -11,10 +12,13 @@ from fastapi.testclient import TestClient
 
 from app.auth import (
     OPERATOR_COOKIE_NAME,
+    OPERATOR_SESSION_MAX_AGE,
     PUBLIC_MUTATION_ROUTES,
     OperatorConfig,
     OperatorConfigurationError,
     OperatorSessionMiddleware,
+    create_operator_session,
+    is_operator_session,
     load_operator_config,
 )
 from app.main import app as main_app
@@ -162,6 +166,33 @@ class OperatorSessionRouteTests(unittest.TestCase):
         response = self.client.get("/api/auth/session")
 
         self.assertEqual(response.json(), {"role": "PUBLIC"})
+
+    def test_operator_session_allows_bounded_future_clock_skew(self) -> None:
+        config = self.client.app.state.operator_config
+        now = int(time.time())
+        with patch("itsdangerous.timed.time.time", return_value=now + 2):
+            token = create_operator_session(config)
+        with patch("itsdangerous.timed.time.time", return_value=now):
+            self.assertTrue(is_operator_session(config, token))
+
+    def test_operator_session_rejects_excessive_future_clock_skew(self) -> None:
+        config = self.client.app.state.operator_config
+        now = int(time.time())
+        with patch("itsdangerous.timed.time.time", return_value=now + 6):
+            token = create_operator_session(config)
+        with patch("itsdangerous.timed.time.time", return_value=now):
+            self.assertFalse(is_operator_session(config, token))
+
+    def test_operator_session_still_rejects_expired_token(self) -> None:
+        config = self.client.app.state.operator_config
+        now = int(time.time())
+        with patch(
+            "itsdangerous.timed.time.time",
+            return_value=now - OPERATOR_SESSION_MAX_AGE - 1,
+        ):
+            token = create_operator_session(config)
+        with patch("itsdangerous.timed.time.time", return_value=now):
+            self.assertFalse(is_operator_session(config, token))
 
     def test_secure_cookie_setting_adds_secure_attribute(self) -> None:
         self.client.app.state.operator_config = OperatorConfig(
