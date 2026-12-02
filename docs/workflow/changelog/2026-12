@@ -1,5 +1,32 @@
 ## 2026-12-02
 
+- **T94 - Obscure Rate-Limit Feedback:** Changed the blocked player-creation
+  response body to the non-specific `Your KungFu is weak.` message while
+  retaining HTTP 429 and `Retry-After`.
+  - Files: `app/rate_limiting.py`, `tests/test_rate_limiting.py`,
+    `docs/workflow/done/T94_add_player_creation_rate_limiting.md`, and this
+    changelog.
+  - Validation: focused assertion, full unit/coverage gate, and full Chromium
+    E2E gate completed after the refinement.
+  - Residual risk: HTTP 429 and retry timing necessarily reveal that a request
+    is blocked; the response body no longer states the triggering category.
+
+- **[T94 - Add Player Creation Rate Limiting](../done/T94_add_player_creation_rate_limiting.md):**
+  Added configurable in-memory rate limiting for anonymous player creation,
+  defaulting to 5 requests per 60 seconds per client address. Excess requests
+  return 429 with `Retry-After`; authenticated operator creation is exempt.
+  - Files: `app/rate_limiting.py`, `app/main.py`,
+    `tests/test_rate_limiting.py`, `.env.example`, `docker-compose.yml`,
+    `docs/GETTING_STARTED.md`,
+    `docs/workflow/done/T94_add_player_creation_rate_limiting.md`, and this
+    changelog.
+  - Validation: focused rate-limit tests passed 9 tests; the full unit gate
+    passed 251 tests with 88.76% coverage; all 15 Chromium E2E scenarios passed
+    against the rebuilt, migrated Compose stack; markdown and task-evaluation
+    boundaries passed.
+  - Residual risk: rate-limit state is process-local and resets on restart;
+    deployment-wide coordination requires a shared edge or service.
+
 - **T92 - Improve README Onboarding:** Updated the visual walkthrough with
   current tournament creation, setup, and pairing preview screenshots.
   Documented first-run migrations, operator sign-in, public access, credential

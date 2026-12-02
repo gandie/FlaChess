@@ -32,6 +32,10 @@ from app.auth import (
     load_operator_config,
 )
 from app.config import load_environment
+from app.rate_limiting import (
+    PlayerCreationRateLimitMiddleware,
+    load_player_creation_rate_limit,
+)
 from app.runtime_errors import RuntimeErrorMiddleware
 from app.web import STATIC_DIR, router as web_router
 
@@ -70,6 +74,7 @@ def mount_admin(
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     load_environment()
+    app.state.player_creation_rate_limit = load_player_creation_rate_limit()
     database_url = os.getenv("DATABASE_URL")
     engine: AsyncEngine | None = None
     app.state.session_factory = None
@@ -106,6 +111,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 
 app = FastAPI(title="Fla Chess", lifespan=lifespan)
+app.add_middleware(PlayerCreationRateLimitMiddleware)
 app.add_middleware(RuntimeErrorMiddleware)
 app.add_middleware(OperatorSessionMiddleware)
 app.include_router(api_router, prefix="/api")

@@ -39,6 +39,7 @@ credentials. Configure these settings before starting a database-backed applicat
   to `localhost`.
 - `OPERATOR_SESSION_SECURE_COOKIE` is `true` for the Compose HTTPS stack. Set it
   to `false` only for explicit host-run HTTP development.
+- `PLAYER_CREATION_RATE_LIMIT` and `PLAYER_CREATION_RATE_WINDOW_SECONDS` default to `5` requests per client in `60` seconds. State is process-local and resets on restart; use an edge limiter for deployment-wide enforcement.
 
 Startup fails when a database-backed application has missing or malformed
 operator settings. Replace every development-only value before any shared or
