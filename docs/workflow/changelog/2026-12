@@ -1,0 +1,31 @@
+## 2026-12-02
+
+- **T92 - Improve README Onboarding:** Updated the visual walkthrough with
+  current tournament creation, setup, and pairing preview screenshots.
+  Documented first-run migrations, operator sign-in, public access, credential
+  rotation, and deployment security; aligned the getting-started guide.
+  - Files: `README.md`, `docs/GETTING_STARTED.md`,
+    `app/static/sc_tournament_create.png`, `app/static/sc_tournament_setup.png`,
+    `app/static/sc_pairing_preview.png`,
+    `docs/workflow/done/T92_improve_readme_onboarding.md`, and this changelog.
+  - Validation: Markdown boundaries passed; the full unit gate passed 242 tests
+    with 88.57% coverage; all 15 Chromium E2E scenarios passed against the
+    migrated Compose stack; migration head and readiness checks passed.
+  - Residual risk: overview and ceremony screenshots are retained from an
+    earlier interface version; production security and certificate trust remain
+    deployment responsibilities.
+
+- **[T93 - Add Troubleshooting Guide](../done/T93_add_troubleshooting_guide.md):**
+  Added non-destructive diagnostics for startup, HTTPS, readiness, database
+  credentials, and operator sign-in; linked the guide from both entry points
+  and refreshed the overview and ceremony screenshots.
+  - Files: `docs/TROUBLESHOOTING.md`, `README.md`, `docs/GETTING_STARTED.md`,
+    `app/static/sc_main_screen.png`, `app/static/sc_tournament_ending.png`,
+    `docs/workflow/done/T93_add_troubleshooting_guide.md`, and this changelog.
+  - Validation: Markdown boundaries passed; the full unit gate passed 242 tests
+    with 88.57% coverage; all 15 Chromium E2E scenarios passed; port,
+    migration-head, and readiness diagnostics succeeded on the live stack.
+    Screenshots used disposable records and a filtered overview response.
+  - Residual risk: individual failure conditions were not induced in the shared
+    environment; production recovery and certificate trust remain operator
+    responsibilities.

@@ -57,7 +57,7 @@ phase 1 with a selected format, so a common tournament setup starts one step
 ahead.
 
 <p align="center">
-  <img src="app/static/sc_tournament_list.png" alt="Tournament catalog and draft creation form" width="100%">
+  <img src="app/static/sc_tournament_create.png" alt="Tournament creation form with an optional opening phase" width="400">
 </p>
 
 ### 02 — Shape the tournament
@@ -68,12 +68,20 @@ blocked until the tournament is ready. Available players can be registered to
 the tournament or assigned to a section in one action while individual Add and
 Remove controls remain available.
 
+<p align="center">
+  <img src="app/static/sc_tournament_setup.png" alt="Swiss phase setup with a section roster and four assigned players" width="85%">
+</p>
+
 ### 03 — Play the round
 
 The operation view puts the active round and incomplete results first.
 Pairing previews stay separate from commitment, so an operator can inspect
 named pairings, colors, byes, warnings, and format policy before writing a new
 round.
+
+<p align="center">
+  <img src="app/static/sc_pairing_preview.png" alt="Section operation showing a Swiss pairing preview before confirmation" width="100%">
+</p>
 
 ### 04 — Close with a ceremony
 
@@ -103,19 +111,52 @@ available, and automatic refresh can be paused while viewers study the tables.
 
 ## Start the board
 
-The shortest local path is Docker Compose:
+The shortest local path uses Docker with Compose. The default stack publishes
+ports 80 and 443 for HTTPS and port 5432 for PostgreSQL.
+
+From the repository root, copy the example configuration **only if you do not
+already have a `.env`**, then start the stack:
 
 ```powershell
 Copy-Item .env.example .env
 docker compose up --build
 ```
 
-Then open [https://localhost](https://localhost). Caddy serves the application
-through automatic local HTTPS and redirects HTTP to HTTPS. The generated local
-certificate is private to this Caddy instance, so the browser may require a
-one-time trust decision. For a public deployment, point `CADDY_SITE_ADDRESS`
-at a DNS name that resolves to the host; Caddy will obtain and renew a
-publicly trusted certificate automatically.
+In another terminal, apply the database migrations:
+
+```powershell
+docker compose exec app alembic upgrade head
+```
+
+Open [https://localhost](https://localhost). Caddy redirects HTTP to HTTPS
+and uses a locally managed certificate; your browser may require a one-time
+trust decision. To check that the database and migrations are ready, open
+[the readiness endpoint](https://localhost/api/ready).
+
+### Sign in and run your first event
+
+1. Open **System** and sign in with the `OPERATOR_PASSWORD` configured in
+   `.env`. The example password is `development-only-change-me`; it is public
+   and suitable only for local development.
+2. Create player records and a draft tournament. Register at least two players,
+   add a phase and section, and assign the players to that section.
+3. Activate the tournament and section, preview and confirm pairings, and record
+   results. Finish the section and tournament to preserve the final standings.
+4. Open **Player display** for a read-only board that can be shared in the room.
+
+Visitors start as **PUBLIC**: they can read data and create player records
+without signing in. Tournament setup, results, other API mutations, and SQLAdmin
+require the shared **OPERATOR** session. There are no individual operator
+accounts.
+
+> **Before a shared or public deployment:** replace the example database
+> credentials and operator password, and set an independent, high-entropy
+> `OPERATOR_SESSION_SECRET` of at least 32 characters. Keep
+> `OPERATOR_SESSION_SECURE_COOKIE=true` behind HTTPS. Configure
+> `CADDY_SITE_ADDRESS` for your public DNS name and review the
+> [deployment security guidance](docs/GETTING_STARTED.md#public-deployment-security).
+> Changing the password alone does not revoke existing sessions; rotate the
+> session secret too when revocation is needed.
 
 For host-based development, database tools, migrations, API behavior, and
 operator workflows, follow the
@@ -126,6 +167,7 @@ operator workflows, follow the
 | I want to… | Start here |
 | --- | --- |
 | Install and run Fla Chess | [Getting started](docs/GETTING_STARTED.md) |
+| Diagnose startup, database, or sign-in problems | [Troubleshooting](docs/TROUBLESHOOTING.md) |
 | Understand the project shape | [Design](docs/DESIGN.md) |
 | Work with tournaments and persisted data | [Data model](docs/DATA.md) |
 | Trace pairing automation | [Automation](docs/AUTOMATION.md) |
@@ -139,9 +181,3 @@ operator workflows, follow the
 
 **Caddy** · **FastAPI** · **PostgreSQL** · **SQLAlchemy** · **Alembic** ·
 **browser-native JavaScript**
-
-> Fla Chess uses one shared operator credential. Its signed session protects
-> API mutations and SQLAdmin; read-only API access and player creation remain
-> public. Review the
-> [deployment security guidance](docs/GETTING_STARTED.md#public-deployment-security)
-> before exposing the service beyond a trusted local environment.

@@ -1,18 +1,19 @@
 # Getting started
 
-This guide covers local setup, running the application, database development,
-and the main operator and API surfaces. For a visual project overview, return
-to the [README](../README.md).
+This guide covers local setup, database development, and operator/API surfaces.
+See the [README](../README.md) or [Troubleshooting](TROUBLESHOOTING.md).
 
 ## Run with Docker
 
-Copy the example environment file, then start FastAPI and PostgreSQL from the
-repository root:
+If `.env` does not exist, copy the example and start from the repository root:
 
 ```powershell
 Copy-Item .env.example .env
 docker compose up --build
 ```
+
+In another terminal, run `docker compose exec app alembic upgrade head`
+before using database-backed features.
 
 Open:
 
@@ -29,8 +30,7 @@ For public HTTPS, set `CADDY_SITE_ADDRESS` to the DNS hostname without a URL sch
 PostgreSQL is published on port `5432`. Compose reads `DATABASE_URL` and the
 PostgreSQL initialization settings from `.env`, which is ignored by Git. The
 checked-in `.env.example` uses development-only database and operator
-credentials. Configure all three operator settings before starting a
-database-backed application:
+credentials. Configure these settings before starting a database-backed application:
 
 - `OPERATOR_PASSWORD` is the one shared operator login password.
 - `OPERATOR_SESSION_SECRET` signs the operator session cookie and must contain
@@ -436,7 +436,6 @@ them.
 
 Tests use `https://localhost` by default and accept Caddy's local certificate.
 Set `E2E_BASE_URL` to target a different running Fla Chess instance:
-different running Fla Chess instance:
 
 ```powershell
 $env:E2E_BASE_URL = "http://127.0.0.1:8001"
