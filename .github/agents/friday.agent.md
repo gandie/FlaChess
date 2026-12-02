@@ -58,13 +58,13 @@ When facts conflict, trust in this order:
 ## Completion Contract
 Before final response:
 - Confirm requested scope is complete.
-- Call and confirm the repository quality gates:
-  - `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`
-  - `.\venv\Scripts\python.exe -m coverage report`
-  - `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium`
-- The coverage-enabled unit command is the full unit gate and executes the
-  boundary checks for Ruff, mypy, Black, and dependency health. If the unit or
-  E2E gate cannot run, keep the task active and report it as incomplete.
+- Call and confirm the repository quality gates through the shared CI runner:
+  - `.\venv\Scripts\python.exe .\tools\run_ci.py frontend`
+  - `.\venv\Scripts\python.exe .\tools\run_ci.py unit`
+  - `.\venv\Scripts\python.exe .\tools\run_ci.py e2e`
+- Direct test and quality commands are allowed for focused development cycles,
+  but do not replace these completion gates. If a stage cannot run, keep the
+  task active and report it as incomplete.
 - Report files changed.
 - Report validation performed and outcome.
 - Report residual risk or explicit none.

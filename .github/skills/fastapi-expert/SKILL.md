@@ -26,10 +26,12 @@ Build FastAPI endpoints with official patterns and clean contracts, not ad-hoc s
 ## Completion Gate
 - Focused request/response tests are additive to the repository completion
   contract, not replacements for it.
-- Before completion, call the coverage-enabled full unit gate and report:
-  `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\` and
-  `.\venv\Scripts\python.exe -m coverage report`, followed by
-  `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium`.
+- Before completion, call the shared CI stages:
+  `.\venv\Scripts\python.exe .\tools\run_ci.py frontend`,
+  `.\venv\Scripts\python.exe .\tools\run_ci.py unit`, and
+  `.\venv\Scripts\python.exe .\tools\run_ci.py e2e`.
+- Direct focused checks are useful during development but do not replace those
+  completion gates.
 - If the E2E environment is unavailable, keep the task active and report the
   missing gate explicitly.
 

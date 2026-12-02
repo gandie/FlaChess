@@ -162,6 +162,20 @@ For host-based development, database tools, migrations, API behavior, and
 operator workflows, follow the
 **[getting-started guide](docs/GETTING_STARTED.md)**.
 
+## Run the CI workflow locally
+
+From a development environment with Docker available, run the same frontend,
+unit, migration, readiness, and Chromium E2E stages used by GitHub Actions:
+
+```powershell
+.\venv\Scripts\python.exe .\tools\run_ci.py
+```
+
+The runner builds the pinned test images, resets the CI database, applies and
+checks migrations, verifies readiness, runs E2E through Caddy HTTPS, and always
+tears down the isolated Compose project. To run one parallel CI stage, append
+`frontend`, `unit`, or `e2e`.
+
 ## Choose your next document
 
 | I want to… | Start here |

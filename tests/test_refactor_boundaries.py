@@ -123,9 +123,9 @@ class RefactorBoundaryTests(unittest.TestCase):
             *sorted((repo_root / ".github" / "skills").glob("*/SKILL.md")),
         ]
         required_commands = [
-            r".\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests",
-            r".\venv\Scripts\python.exe -m coverage report",
-            r".\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium",
+            r".\venv\Scripts\python.exe .\tools\run_ci.py frontend",
+            r".\venv\Scripts\python.exe .\tools\run_ci.py unit",
+            r".\venv\Scripts\python.exe .\tools\run_ci.py e2e",
         ]
 
         for instruction_path in instruction_paths:
@@ -133,6 +133,14 @@ class RefactorBoundaryTests(unittest.TestCase):
             for command in required_commands:
                 with self.subTest(path=instruction_path.name, command=command):
                     self.assertIn(command, content)
+
+            for direct_gate in (
+                r".\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests",
+                r".\venv\Scripts\python.exe -m coverage report",
+                r".\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium",
+            ):
+                with self.subTest(path=instruction_path.name, direct_gate=direct_gate):
+                    self.assertNotIn(direct_gate, content)
 
     def test_python_sources_are_black_formatted(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent

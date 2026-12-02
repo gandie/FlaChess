@@ -44,12 +44,12 @@ Write short, clear, Pythonic code. Keep it simple. Build only what is needed now
 
 ## Completion Gate
 - Python-specific checks are additive to the repository completion contract.
-- Call the coverage-enabled full unit gate and report before the full E2E suite:
-  `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`,
-  `.\venv\Scripts\python.exe -m coverage report`, then
-  `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium`.
-- The unit gate also executes the configured Ruff, mypy, Black, and dependency
-  boundary checks. Do not substitute a targeted Python check.
+- Call the shared CI stages:
+  `.\venv\Scripts\python.exe .\tools\run_ci.py frontend`,
+  `.\venv\Scripts\python.exe .\tools\run_ci.py unit`, and
+  `.\venv\Scripts\python.exe .\tools\run_ci.py e2e`.
+- Direct Python checks support focused development but do not substitute for
+  the shared stages.
 - If the migrated E2E environment is unavailable, keep the task active and
   report completion as blocked rather than substituting targeted tests.
 

@@ -57,7 +57,7 @@ database. Their generated names avoid collisions with operator records.
 
 ## Run and debug
 
-Run the E2E suite from another terminal:
+For fast iteration against an already-running local stack, run pytest directly:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
@@ -80,6 +80,10 @@ browser timeline:
 The exact `test-results` subdirectory is printed by pytest. Traces can contain
 application data, so review them before sharing.
 
+For the CI-equivalent completion gate, use
+`.\venv\Scripts\python.exe .\tools\run_ci.py e2e`. It provisions and migrates
+the isolated stack, runs Chromium through Caddy HTTPS, and tears it down.
+
 ## Frontend JavaScript quality
 
 Run the pinned Biome lint and syntax gate through Compose:
@@ -90,8 +94,9 @@ docker compose run --rm biome
 
 The service uses Biome's standalone image, so Node.js, npm, and a package
 manifest are not required. It checks every `app/static/*.js` file and treats
-warnings as failures. The same command runs in the `Frontend JavaScript
-quality` GitHub Actions job.
+warnings as failures. Agents should use
+`.\venv\Scripts\python.exe .\tools\run_ci.py frontend` as the completion gate;
+the direct Compose command remains useful for rapid frontend checks.
 
 Run the focused frontend browser tests independently when changing API error
 handling, routing, or shared rendering helpers:

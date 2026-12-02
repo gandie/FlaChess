@@ -59,12 +59,13 @@ After each completed task, update repository state before closing the run:
 - Do not complete a task until the coverage-enabled full unit gate and the full
   E2E suite pass. Skill-specific or targeted validation is additive, not a
   replacement.
-- Call the repository quality gates rather than assuming they ran. The
-  coverage command is the full unit gate and invokes the unit boundary checks
-  for Ruff, mypy, Black, dependencies, and configured coverage:
-  - `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`
-  - `.\venv\Scripts\python.exe -m coverage report`
-  - `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium`
+- Call the repository quality gates through the shared CI runner rather than
+  assuming they ran or reconstructing the CI command sequence:
+  - `.\venv\Scripts\python.exe .\tools\run_ci.py frontend`
+  - `.\venv\Scripts\python.exe .\tools\run_ci.py unit`
+  - `.\venv\Scripts\python.exe .\tools\run_ci.py e2e`
+- Direct pytest, coverage, Ruff, Black, and mypy commands are permitted for
+  focused development cycles, but do not replace these completion gates.
 
 Use bookkeeping skill for any task-handling operation.
 
@@ -75,8 +76,7 @@ Stop-check before handoff:
 2. Changelog entry exists and reflects actual validation.
 3. Task state has been finalized per repository-local rules.
 4. Defaults/examples are consistent with current runtime behavior.
-5. Coverage-enabled full unit and full E2E suites passed as the mandatory
-   completion gates.
+5. The frontend, unit, and E2E stages passed through the shared CI runner.
 
 If any item is not complete, task is not complete.
 

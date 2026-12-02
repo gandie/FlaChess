@@ -62,8 +62,10 @@ class CaddyDeploymentTests(unittest.TestCase):
         self.assertIn("ports: !override []", ci_compose)
         self.assertIn("E2E_BASE_URL: https://caddy.internal", ci_compose)
         self.assertIn("caddy:\n        condition: service_healthy", ci_compose)
-        self.assertIn('OPERATOR_SESSION_SECURE_COOKIE: "true"', workflow)
-        self.assertIn("up -d --wait --no-build postgres app caddy", workflow)
+        self.assertIn("python tools/run_ci.py e2e", workflow)
+        runner = (self.repo_root / "tools" / "run_ci.py").read_text(encoding="utf-8")
+        self.assertIn('"OPERATOR_SESSION_SECURE_COOKIE": "true"', runner)
+        self.assertIn('"--no-build"', runner)
 
 
 if __name__ == "__main__":

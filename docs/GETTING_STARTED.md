@@ -95,11 +95,11 @@ environment:
 .\venv\Scripts\python.exe -m pip check
 ```
 
-To update a dependency set, intentionally change its exact pins in
-`pyproject.toml`, install it, run `pip check`, and then run the full unit and E2E
-gates before reviewing the change. Docker installs runtime, development, and
-E2E dependencies in layers created before application sources are copied, so
-source-only rebuilds reuse the pinned dependency layers.
+To update dependencies, change their exact pins in `pyproject.toml`, run
+`pip check`, and pass the full unit and E2E gates. Docker dependency layers are
+reused for source-only changes.
+Run the complete CI-equivalent workflow with `.\venv\Scripts\python.exe .\tools\run_ci.py`;
+append `frontend`, `unit`, or `e2e` for one isolated CI stage.
 
 FastAPI and Alembic automatically load the project-root `.env`. Values already
 set in the shell or container take precedence. For host-run commands, use
@@ -394,8 +394,8 @@ Check Python formatting with Black:
 .\venv\Scripts\python.exe -m black --check app tests
 ```
 
-Run the unit suite with branch coverage and enforce the configured application
-floor:
+For a fast host-side development cycle, run the unit suite directly with branch
+coverage and the configured floor:
 
 ```powershell
 .\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\
@@ -406,8 +406,9 @@ The initial 2026-11-30 baseline is 87.97% across 2,722 application statements
 and 570 branches. The checked floor is 87.00%; the report includes per-file
 branch coverage so pairing, standings, and route regressions remain visible.
 
-The coverage command is the full Python unit gate. It also runs the unit
-boundary checks for Ruff, mypy, Black, dependency pins, and compatibility.
+These direct commands are useful while iterating. The completion gate is
+`.\venv\Scripts\python.exe .\tools\run_ci.py unit`, which uses the same unit
+image and orchestration as CI.
 
 ### End-to-end browser tests
 
@@ -424,16 +425,15 @@ Start the application and database before running browser tests:
 docker compose up --build
 ```
 
-Run the end-to-end suite from another terminal with pytest:
+For a fast E2E iteration against an already-running local stack, use pytest:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
 ```
 
-Both the full unit suite and the full Chromium E2E suite are required task
-completion gates. Keep the task active if either suite cannot run or pass.
-Targeted tests and build checks supplement these gates but do not replace
-them.
+Task completion uses the shared `frontend`, `unit`, and `e2e` runner stages.
+Keep the task active if any stage cannot run or pass. Direct and targeted
+commands support fast development but do not replace CI-equivalent evidence.
 
 Tests use `https://localhost` by default and accept Caddy's local certificate.
 Set `E2E_BASE_URL` to target a different running Fla Chess instance:

@@ -48,18 +48,25 @@ class DatabaseToolTests(unittest.TestCase):
         self.assertIn('"ON_ERROR_STOP=1"', helper)
 
     def test_ci_checks_clean_database_migration_head_and_drift(self) -> None:
-        workflow = TEST_WORKFLOW.read_text(encoding="utf-8")
+        runner = (TOOLS / "run_ci.py").read_text(encoding="utf-8")
 
-        volume_reset = workflow.index("down --volumes --remove-orphans")
-        upgrade = workflow.index("exec -T app alembic upgrade head")
-        head_check = workflow.index(
-            "exec -T app alembic current --check-heads",
+        volume_reset = runner.index('"down", "--volumes", "--remove-orphans"')
+        upgrade = runner.index('"alembic", "upgrade", "head"')
+        head_check = runner.index(
+            '"alembic",\n                "current",\n                "--check-heads"',
         )
-        drift_check = workflow.index("exec -T app alembic check")
+        drift_check = runner.index('"alembic", "check"')
 
         self.assertLess(volume_reset, upgrade)
         self.assertLess(upgrade, head_check)
         self.assertLess(head_check, drift_check)
+
+    def test_workflow_delegates_ci_jobs_to_shared_runner(self) -> None:
+        workflow = TEST_WORKFLOW.read_text(encoding="utf-8")
+
+        self.assertIn("python tools/run_ci.py frontend", workflow)
+        self.assertIn("python tools/run_ci.py unit", workflow)
+        self.assertIn("python tools/run_ci.py e2e", workflow)
 
 
 if __name__ == "__main__":

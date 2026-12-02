@@ -11,20 +11,18 @@ This folder is the canonical bookkeeping surface for implementation work.
 ## Operating Rules
 1. Update task file first, including an explicit `Why Needed` section.
 2. Run implementation and validations.
-3. Run the coverage-enabled full unit gate and confirm the report passes:
-   `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`,
-   then `.\venv\Scripts\python.exe -m coverage report`.
-4. Run the full Chromium E2E suite against a migrated, reachable development or
-   CI-equivalent instance:
-   `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium`.
+3. Run the CI-equivalent frontend, unit, and E2E stages:
+   `.\venv\Scripts\python.exe .\tools\run_ci.py frontend`,
+   `.\venv\Scripts\python.exe .\tools\run_ci.py unit`, and
+   `.\venv\Scripts\python.exe .\tools\run_ci.py e2e`.
+4. Record the shared-runner results as completion evidence.
 5. Append changelog entry with both gate results.
 6. Move completed task file from `tasks/` to `done/`.
 
-The coverage-enabled unit and E2E suites are separate, mandatory completion
-gates. The unit command executes boundary checks for Ruff, mypy, Black, and
-dependency health. Agents must call these commands and not infer completion
-from configuration. Targeted tests, Docker builds, and focused browser
-scenarios do not replace either gate.
+These shared-runner stages are mandatory completion gates. They use the same
+orchestration as CI, including migration and readiness checks. Direct pytest,
+coverage, Ruff, Black, or mypy commands support fast local development but do
+not replace the stages.
 
 Folder location is the only status protocol:
 - `tasks/` means active.
@@ -61,9 +59,9 @@ No protocol extension is allowed:
 - <path/to/file>
 
 ## Verification
-- .\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\
-- .\venv\Scripts\python.exe -m coverage report
-- .\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
+- .\venv\Scripts\python.exe .\tools\run_ci.py frontend
+- .\venv\Scripts\python.exe .\tools\run_ci.py unit
+- .\venv\Scripts\python.exe .\tools\run_ci.py e2e
 
 ## Rollback
 <Rollback plan>

@@ -1,5 +1,25 @@
 ## 2026-12-02
 
+- **[T96 - Unify Local and CI Test Commands](../done/T96_unify_ci_commands.md):**
+  Added a one-command Docker-backed CI runner for Biome, static typing, unit
+  coverage, clean database migrations, migration-head and drift checks,
+  readiness, and Chromium E2E. GitHub Actions now invokes the same runner with
+  parallel stage selectors instead of duplicating command orchestration. Active
+  agent instructions and skills also use the staged runner for completion
+  gates, while direct commands remain available only for fast focused cycles.
+  - Files: `tools/run_ci.py`, `.github/workflows/tests.yml`,
+    `tests/test_ci_runner.py`, `tests/test_database_tools.py`,
+    `tests/test_deployment.py`, `tests/test_refactor_boundaries.py`,
+    `AGENTS.md`, `.github/agents/`, `.github/skills/`, `README.md`,
+    `docs/GETTING_STARTED.md`, `docs/E2E_TESTING.md`,
+    `docs/workflow/done/T96_unify_ci_commands.md`, and this changelog.
+  - Validation: the full runner passed Biome, 284 unit tests at 93.58%
+    coverage, migration/readiness checks, and all 15 Chromium E2E scenarios with
+    guaranteed Compose cleanup. The mandatory host unit, coverage, E2E, and
+    markdown boundary gates also passed.
+  - Residual risk: the unified runner requires Docker and currently favors exact
+    reproducibility over GitHub Actions' former Docker Buildx cache export.
+
 - **[T95 - Improve Test Coverage Hotspots](../done/T95_improve_coverage_hotspots.md):**
   Added focused behavioral coverage for standings persistence and recomputation
   recovery, constraint rollback, round-participant and tie-break route

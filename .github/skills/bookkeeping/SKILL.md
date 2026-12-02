@@ -22,13 +22,11 @@ Enforce low-ceremony, folder-driven bookkeeping so each task has a clear artifac
 - No separate backlog index file is used.
 - Each task file must contain a `Why Needed` section explaining why the change is required.
 - A task is not complete until changelog entry and validation evidence are recorded.
-- A task is not complete until the coverage-enabled full unit gate and report
-  pass:
-  `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`
-  followed by `.\venv\Scripts\python.exe -m coverage report`.
-- A task is not complete until the full E2E suite passes via
-  `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium` against
-  a migrated, reachable development or CI-equivalent instance.
+- A task is not complete until the frontend, unit, and E2E stages pass through
+  the shared CI runner:
+  `.\venv\Scripts\python.exe .\tools\run_ci.py frontend`,
+  `.\venv\Scripts\python.exe .\tools\run_ci.py unit`, and
+  `.\venv\Scripts\python.exe .\tools\run_ci.py e2e`.
 - Folder location is the only status protocol (`tasks/` = active, `done/` = complete).
 - No protocol extension is allowed (no custom lifecycle metadata fields such as `Status` or `Priority` in task files).
 - Completion is based on verified task evidence, not a universal human scorecard.
@@ -63,9 +61,9 @@ Every new task file must follow this template exactly (no additional lifecycle m
 - <path/to/file>
 
 ## Verification
-- .\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\
-- .\venv\Scripts\python.exe -m coverage report
-- .\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
+- .\venv\Scripts\python.exe .\tools\run_ci.py frontend
+- .\venv\Scripts\python.exe .\tools\run_ci.py unit
+- .\venv\Scripts\python.exe .\tools\run_ci.py e2e
 
 ## Rollback
 <Rollback plan>
@@ -88,12 +86,9 @@ Task files use sequential T-prefixed numbers without leading zeros (T1, T2, T17,
 - Keep scope minimal; do not widen task intent.
 
 3. On completion:
-- Run the coverage-enabled full unit gate and report:
-  `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`
-  followed by `.\venv\Scripts\python.exe -m coverage report`.
-- Run the full E2E suite and confirm pass against a migrated, reachable local
-  or CI-equivalent instance:
-  `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium`.
+- Run `.\venv\Scripts\python.exe .\tools\run_ci.py frontend`.
+- Run `.\venv\Scripts\python.exe .\tools\run_ci.py unit`.
+- Run `.\venv\Scripts\python.exe .\tools\run_ci.py e2e`.
 - Add an entry to current monthly file in docs/workflow/changelog/.
 - Ensure `Why Needed` remains accurate for the shipped change.
 - Update task metadata and completion notes.
@@ -108,12 +103,12 @@ Task files use sequential T-prefixed numbers without leading zeros (T1, T2, T17,
 
 ## Validation Contract
 - Mandatory completion gate:
-  - .\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\
-  - .\venv\Scripts\python.exe -m coverage report
-  - .\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
-- Execute the gate commands; do not infer that quality checks ran because they
-  appear in repository configuration. The coverage-enabled unit command
-  invokes unit boundaries for Ruff, mypy, Black, and dependency health.
+  - .\venv\Scripts\python.exe .\tools\run_ci.py frontend
+  - .\venv\Scripts\python.exe .\tools\run_ci.py unit
+  - .\venv\Scripts\python.exe .\tools\run_ci.py e2e
+- Execute gates through the shared runner; do not reconstruct CI commands or
+  infer that quality checks ran from configuration. Direct focused commands
+  are useful during development but are not completion evidence.
 - Execute documented validation commands verbatim; do not add PowerShell call
   operators or other command transformations.
 - Unit and E2E gates are independent and both are required. Targeted tests,
@@ -123,9 +118,7 @@ Task files use sequential T-prefixed numbers without leading zeros (T1, T2, T17,
 - Run targeted or full tests for implementation changes per task verification section.
 
 ## Anti-Patterns
-- Moving a task to docs/workflow/done/ before the coverage-enabled full unit
-  gate and report pass.
-- Moving a task to docs/workflow/done/ before the full E2E suite passes.
+- Moving a task to docs/workflow/done/ before all shared-runner stages pass.
 - Closing a task without moving it to docs/workflow/done/.
 - Recording completion without test evidence.
 - Completing a task file without an explicit `Why Needed` section.

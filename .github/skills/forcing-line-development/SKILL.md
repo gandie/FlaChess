@@ -39,11 +39,11 @@ Apply chess-style forcing-line reasoning to software work: generate candidate mo
 - Avoid opportunistic expansions.
 
 6. Verify and close:
-- Run defined validations, including the coverage-enabled full unit command,
-  coverage report, and E2E suite before any task is considered complete:
-  `.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\`,
-  `.\venv\Scripts\python.exe -m coverage report`, and
-  `.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium`.
+- Run defined validations and the shared CI stages before considering a task
+  complete:
+  `.\venv\Scripts\python.exe .\tools\run_ci.py frontend`,
+  `.\venv\Scripts\python.exe .\tools\run_ci.py unit`, and
+  `.\venv\Scripts\python.exe .\tools\run_ci.py e2e`.
 - Record residual risk and deferred branches explicitly.
 
 ## Hard Rules
