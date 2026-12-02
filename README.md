@@ -171,10 +171,19 @@ unit, migration, readiness, and Chromium E2E stages used by GitHub Actions:
 .\venv\Scripts\python.exe .\tools\run_ci.py
 ```
 
-The runner builds the pinned test images, resets the CI database, applies and
-checks migrations, verifies readiness, runs E2E through Caddy HTTPS, and always
-tears down the isolated Compose project. To run one parallel CI stage, append
-`frontend`, `unit`, or `e2e`.
+The runner uses fail-fast order and always cleans up its isolated E2E stack:
+
+| Stage | What it checks |
+| --- | --- |
+| `frontend` | Pinned Biome lint and syntax over `app/static` |
+| `unit` | Mypy, unit boundaries, branch coverage, Ruff, Black, dependencies |
+| `e2e` | Clean PostgreSQL, migrations, drift, readiness, Caddy HTTPS, Chromium |
+
+The command without a stage runs all three. The workflow definition delegates
+the same stages to [`tools/run_ci.py`](tools/run_ci.py); GitHub Actions calls
+the runner from [`.github/workflows/tests.yml`](.github/workflows/tests.yml).
+See [Getting started](docs/GETTING_STARTED.md#tests) for focused development
+commands that deliberately do not replace these completion gates.
 
 ## Choose your next document
 

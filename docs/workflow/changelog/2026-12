@@ -7,13 +7,16 @@
   parallel stage selectors instead of duplicating command orchestration. Active
   agent instructions and skills also use the staged runner for completion
   gates, while direct commands remain available only for fast focused cycles.
-  - Files: `tools/run_ci.py`, `.github/workflows/tests.yml`,
+  Current user guides explain each stage, distinguish development shortcuts
+  from completion evidence, and link to the runner and workflow sources.
+  - Files: `tools/run_ci.py`, `Dockerfile`, `.dockerignore`,
+    `.github/workflows/tests.yml`,
     `tests/test_ci_runner.py`, `tests/test_database_tools.py`,
     `tests/test_deployment.py`, `tests/test_refactor_boundaries.py`,
     `AGENTS.md`, `.github/agents/`, `.github/skills/`, `README.md`,
     `docs/GETTING_STARTED.md`, `docs/E2E_TESTING.md`,
     `docs/workflow/done/T96_unify_ci_commands.md`, and this changelog.
-  - Validation: the full runner passed Biome, 284 unit tests at 93.58%
+  - Validation: the full runner passed Biome, 285 unit tests at 93.58%
     coverage, migration/readiness checks, and all 15 Chromium E2E scenarios with
     guaranteed Compose cleanup. The mandatory host unit, coverage, E2E, and
     markdown boundary gates also passed.

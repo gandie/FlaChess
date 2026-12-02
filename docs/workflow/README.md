@@ -24,6 +24,11 @@ orchestration as CI, including migration and readiness checks. Direct pytest,
 coverage, Ruff, Black, or mypy commands support fast local development but do
 not replace the stages.
 
+`frontend` runs pinned Biome; `unit` runs strict typing, boundaries, and branch
+coverage; `e2e` provisions clean PostgreSQL, migrations, drift/readiness checks,
+Caddy HTTPS, and Chromium. See [the runner](../../tools/run_ci.py) for commands
+and [the workflow](../../.github/workflows/tests.yml) for parallel job wiring.
+
 Folder location is the only status protocol:
 - `tasks/` means active.
 - `done/` means complete.

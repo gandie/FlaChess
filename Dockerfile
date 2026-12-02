@@ -43,8 +43,9 @@ COPY docker-compose.yml ./
 COPY docker-compose.ci.yml ./
 COPY Caddyfile ./
 COPY AGENTS.md ./
+COPY README.md ./
 COPY .github ./.github
-COPY docs/workflow ./docs/workflow
+COPY docs ./docs
 COPY tests ./tests
 COPY tools ./tools
 

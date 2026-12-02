@@ -376,64 +376,56 @@ network.
 
 ## Tests
 
-Check application types with the strict mypy baseline:
+Run the complete CI-equivalent workflow:
 
 ```powershell
-.\venv\Scripts\python.exe -m mypy app
+.\venv\Scripts\python.exe .\tools\run_ci.py
 ```
 
-Check Python correctness and imports with Ruff:
+This command uses the same stage implementation as GitHub Actions and runs the
+stages in fail-fast order. Use one stage during development when only that
+surface changed:
 
-```powershell
-.\venv\Scripts\python.exe -m ruff check app tests
-```
+| Command suffix | Stage behavior |
+| --- | --- |
+| `frontend` | Runs pinned Biome over `app/static`, treating warnings as failures |
+| `unit` | Builds the unit image, runs mypy, then all unit boundaries and coverage |
+| `e2e` | Builds the browser image; resets PostgreSQL; runs migrations, head and drift checks, readiness, and all Chromium scenarios through Caddy HTTPS; always tears down |
 
-Check Python formatting with Black:
+The implementation lives in [`tools/run_ci.py`](../tools/run_ci.py). GitHub
+Actions selects the same three stages in
+[`.github/workflows/tests.yml`](../.github/workflows/tests.yml).
 
-```powershell
-.\venv\Scripts\python.exe -m black --check app tests
-```
-
-For a fast host-side development cycle, run the unit suite directly with branch
-coverage and the configured floor:
-
-```powershell
-.\venv\Scripts\python.exe -m coverage run -m unittest discover .\tests\
-.\venv\Scripts\python.exe -m coverage report
-```
+For fast unit iteration, direct mypy, Ruff, Black, unittest, and coverage
+commands are allowed, but they skip the CI image and are not completion
+evidence. `unit` is the required gate.
 
 The initial 2026-11-30 baseline is 87.97% across 2,722 application statements
 and 570 branches. The checked floor is 87.00%; the report includes per-file
 branch coverage so pairing, standings, and route regressions remain visible.
 
-These direct commands are useful while iterating. The completion gate is
-`.\venv\Scripts\python.exe .\tools\run_ci.py unit`, which uses the same unit
-image and orchestration as CI.
+These direct commands are development shortcuts, not completion evidence.
+Use `.\venv\Scripts\python.exe .\tools\run_ci.py unit` for the CI-equivalent
+unit gate.
 
 ### End-to-end browser tests
 
-Install the optional Python Playwright and pytest dependencies:
-
-```powershell
-.\venv\Scripts\python.exe -m pip install -e ".[e2e]"
-.\venv\Scripts\python.exe -m playwright install chromium
-```
-
-Start the application and database before running browser tests:
+For fast direct E2E work, install `.[e2e]` and Playwright Chromium, then start
+the local stack:
 
 ```powershell
 docker compose up --build
 ```
 
-For a fast E2E iteration against an already-running local stack, use pytest:
+Run pytest against that already-running stack:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
 ```
 
-Task completion uses the shared `frontend`, `unit`, and `e2e` runner stages.
-Keep the task active if any stage cannot run or pass. Direct and targeted
-commands support fast development but do not replace CI-equivalent evidence.
+Use `.\venv\Scripts\python.exe .\tools\run_ci.py e2e` for completion evidence:
+it provisions the migrated, clean CI-equivalent stack instead of relying on an
+existing local application. Targeted commands never replace the shared stages.
 
 Tests use `https://localhost` by default and accept Caddy's local certificate.
 Set `E2E_BASE_URL` to target a different running Fla Chess instance:

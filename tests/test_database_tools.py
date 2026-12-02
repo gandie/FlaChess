@@ -68,6 +68,26 @@ class DatabaseToolTests(unittest.TestCase):
         self.assertIn("python tools/run_ci.py unit", workflow)
         self.assertIn("python tools/run_ci.py e2e", workflow)
 
+    def test_user_docs_explain_and_link_unified_test_stages(self) -> None:
+        docs = [
+            ROOT / "README.md",
+            ROOT / "docs" / "GETTING_STARTED.md",
+            ROOT / "docs" / "E2E_TESTING.md",
+            ROOT / "docs" / "workflow" / "README.md",
+        ]
+
+        for path in docs:
+            with self.subTest(path=path):
+                content = path.read_text(encoding="utf-8")
+                self.assertIn("tools/run_ci.py", content)
+
+        getting_started = docs[1].read_text(encoding="utf-8")
+        self.assertIn("`frontend`", getting_started)
+        self.assertIn("`unit`", getting_started)
+        self.assertIn("`e2e`", getting_started)
+        self.assertIn("../tools/run_ci.py", getting_started)
+        self.assertIn("../.github/workflows/tests.yml", getting_started)
+
 
 if __name__ == "__main__":
     unittest.main()

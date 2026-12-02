@@ -128,18 +128,17 @@ credentials. Both sessions are verified as `OPERATOR` before a scenario begins.
 
 ## Task completion gate
 
-The complete Chromium suite is a mandatory gate for every completed task,
-alongside the full unit suite. Run it against a migrated, reachable
-development or CI-equivalent stack:
+Run the CI-equivalent E2E stage rather than reconstructing its environment:
 
 ```powershell
-.\venv\Scripts\python.exe -m pytest tests\e2e --browser chromium
+.\venv\Scripts\python.exe .\tools\run_ci.py e2e
 ```
 
-A task remains active if this suite cannot run or does not pass. Focused
-scenarios, unit tests, Docker builds, and static checks are additive evidence,
-not substitutes for the full E2E gate. Record the command and result in the task
-artifact and changelog entry.
+It is one of the three mandatory shared-runner completion stages. The runner
+resets PostgreSQL, applies migrations, checks the head and drift, verifies
+readiness, exercises Caddy HTTPS, runs all Chromium scenarios, and always tears
+the isolated stack down. Direct pytest commands above are for focused
+development only.
 
 ## Selector and waiting policy
 
@@ -192,17 +191,11 @@ choose **Run workflow** for a manual run. Frontend JavaScript quality, unit
 tests, and end-to-end tests are separate jobs and none uses `needs`, so each
 failure is isolated from the other jobs.
 
-The unit and E2E jobs use Docker Buildx and the GitHub Actions cache backend.
-Docker layer caching preserves the base and Python dependency installation when
-`pyproject.toml` and the earlier Dockerfile layers are unchanged. The E2E
-image has a separate cache scope for its installed optional dependencies and
-Playwright Chromium layer. That puts browser downloads inside a cached image
-layer rather than downloading Chromium on every workflow run.
-
-The E2E job builds the `e2e-tests` image once, starts the same image as the
-application with PostgreSQL from `docker-compose.yml`, applies Alembic
-migrations, and runs pytest through `docker-compose.ci.yml`. It does not
-install packages into a separately provisioned application container.
+Each job invokes [`tools/run_ci.py`](../tools/run_ci.py) with `frontend`,
+`unit`, or `e2e`, exactly as a local run can. The workflow file is the small
+parallel job wrapper; the runner is the command source of truth.
+`docker-compose.yml` supplies the normal services and
+`docker-compose.ci.yml` supplies the internal HTTPS and test-specific overrides.
 
 Configure `main` branch protection to require all three workflow checks:
 
@@ -210,6 +203,5 @@ Configure `main` branch protection to require all three workflow checks:
 - `Unit tests`
 - `End-to-end tests`
 
-The workflow supplies and fails these checks; GitHub branch protection is the
-setting that prevents merging while a required check is failing. Keep the
-separate cache scopes and jobs unless a demonstrated need requires a redesign.
+The [workflow source](../.github/workflows/tests.yml) supplies these checks;
+branch protection prevents merging while one fails.

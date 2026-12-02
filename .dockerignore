@@ -8,6 +8,8 @@ __pycache__
 .mypy_cache
 fla_chess.egg-info
 docs/*
+!docs/GETTING_STARTED.md
+!docs/E2E_TESTING.md
 !docs/workflow/
 docs/workflow/*
 !docs/workflow/README.md
