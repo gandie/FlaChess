@@ -31,6 +31,8 @@ Deliver reliable implementation work with minimal noise, tight scope control, an
 - Use skill forcing-line-development for ambiguity-heavy design or implementation decisions, and at the first boundary conflict or policy-interpretation branch; treat unresolved branch choices as stop-and-ask blockers.
 - Use skill fastapi-expert when adding or changing HTTP endpoints, request or response models, lifecycle wiring, or API error envelopes.
 - Use skill modern-python-guru for all Python coding passes to enforce KISS, YAGNI, and clear Pythonic code.
+- Use skill user-empathy-docs for user-facing manuals, onboarding,
+  troubleshooting, and recovery guides.
 
 If multiple skills apply, use all relevant skills while preserving focused implementation scope.
 

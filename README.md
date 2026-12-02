@@ -196,6 +196,7 @@ commands that deliberately do not replace these completion gates.
 | Trace pairing automation | [Automation](docs/AUTOMATION.md) |
 | Understand ranking rules | [Tie-breaks](docs/TIE_BREAKS.md) |
 | Run browser-level application tests | [End-to-end testing](docs/E2E_TESTING.md) |
+| Recover from entry or pairing mistakes | [Operator recovery](docs/OPERATOR_RECOVERY.md) |
 | Reuse server-side CRUD patterns | [CRUD helpers](docs/CRUD_HELPERS.md) |
 | Study how AgentOps Bootstrap shaped this project | [Case study](docs/AGENTOPS_BOOTSTRAP_CASE_STUDY.md) |
 | Follow repository task history | [Workflow](docs/workflow/README.md) |

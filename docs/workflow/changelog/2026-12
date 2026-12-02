@@ -1,5 +1,41 @@
 ## 2026-12-02
 
+- **[T98 - Add User Empathy Documentation Skill](../done/T98_add_user_empathy_documentation_skill.md):**
+  Added a reusable skill for user-facing manuals, onboarding,
+  troubleshooting, and recovery documentation. It distinguishes user-facing
+  controls from builder tools, models the unfamiliar user's visible journey,
+  derives domain vocabulary and glossaries from the audience, uses normal UI →
+  advanced UI → technical escalation as a confidence ladder, and requires
+  story, screenshots, calm tone, and visible verification.
+  - Files: `.github/skills/user-empathy-docs/SKILL.md`,
+    `.github/agents/friday.agent.md`,
+    `docs/workflow/done/T98_add_operator_empathy_documentation_skill.md`,
+    and this changelog.
+  - Validation: frontend, unit, and E2E CI stages passed with the skill routed
+    into Friday's active workflow.
+  - Residual risk: the skill's first real application—the operator recovery
+    guide—remains intentionally deferred for human review of the protocol.
+
+- **[T97 - Add Operator Recovery Manual](../done/T97_add_operator_recovery_manual.md):**
+  Added a practical operator guide for correcting results and pairings,
+  repairing byes and memberships, deleting unwanted records safely, and
+  recomputing read-only standings snapshots. Documented lifecycle locks,
+  cascade consequences, dependent-round stop conditions, and backup/verification
+  steps; linked the guide from primary docs and added nine screenshots captured
+  from a disposable running tournament.
+  - Files: `docs/OPERATOR_RECOVERY.md`, `README.md`,
+    `docs/GETTING_STARTED.md`, `app/static/sc_operator_recovery_*.png`,
+    `tests/test_markdown_boundaries.py`, `.dockerignore`,
+    `docs/workflow/done/T97_add_operator_recovery_manual.md`, and this changelog.
+  - Validation: `frontend` passed Biome; `unit` passed 286 tests at 93.58%
+    branch coverage; `e2e` passed all 15 Chromium scenarios after migration,
+    head, drift, and readiness checks. The local development stack remains
+    migrated and healthy, with disposable recovery fixtures verified removed
+    through `tools/psql.ps1`.
+  - Residual risk: Admin deletion is intentionally powerful and has no
+    audit/history system; operators must take a dump and verify dependent
+    records before destructive changes.
+
 - **[T96 - Unify Local and CI Test Commands](../done/T96_unify_ci_commands.md):**
   Added a one-command Docker-backed CI runner for Biome, static typing, unit
   coverage, clean database migrations, migration-head and drift checks,

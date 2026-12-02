@@ -264,6 +264,11 @@ direct mutation requests redirect to `/admin/login`. The SQLAdmin login form
 accepts the configured operator password; its username field is not an account
 identity. Logging out from SQLAdmin clears the same session used by the API.
 
+For supported corrections and deletion precautions, use the
+[operator recovery guide](OPERATOR_RECOVERY.md). It covers result correction,
+pairing repair, unwanted-record deletion, standings recomputation, and stop
+conditions for dependent rounds.
+
 ## Database development
 
 Run SQL against the PostgreSQL service with the PowerShell helper. The service

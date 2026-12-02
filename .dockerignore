@@ -10,6 +10,7 @@ fla_chess.egg-info
 docs/*
 !docs/GETTING_STARTED.md
 !docs/E2E_TESTING.md
+!docs/OPERATOR_RECOVERY.md
 !docs/workflow/
 docs/workflow/*
 !docs/workflow/README.md
