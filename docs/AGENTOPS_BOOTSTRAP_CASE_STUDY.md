@@ -289,28 +289,24 @@ The Git history includes failed CI runs followed by fixes for hardening,
 Caddy routing, and a missing E2E fixture. The final path is green, but the
 failures show that local unit confidence cannot substitute for deployment.
 
-### Coverage is uneven
+### Aggregate coverage concealed weak hotspots
 
-At the audited revision:
-
-- 242 unit tests passed;
-- branch-aware coverage was 88.57% against an 87.00% floor;
-- 15 Chromium E2E scenarios passed;
-- Biome passed all 12 JavaScript modules;
-- migration head, drift, and readiness checks passed;
-- the latest `main` CI run passed all jobs.
-
-The aggregate was strong, but standings persistence and several recovery,
-admin, and route modules remained materially below the overall coverage.
+At the initially audited revision, 242 unit tests passed at 88.57% branch-aware
+coverage, yet standings persistence was 18.31%, some routes were below 57%, and
+two admin views remained below 77%.
+Focused tests then covered persistence, recomputation recovery, rollback, route
+validation, and admin invariants. The full gate reached 279 unit tests at
+93.58% and 15 passing Chromium E2E scenarios. Targeted coverage moved as follows:
+- standings persistence: 18.31% → 98.59%; routes: 52.83% → 100% and 56.67% → 98.33%;
+- admin views: 68.49% → 98.63% and 76.47% → 98.53%.
+The aggregate is stronger, but database setup, avatars, membership routes, and
+pairing recovery helpers remain useful future audit candidates.
 
 ### Process ceremony accumulated
 
-Most completed task files retained an unfilled human evaluation block. The
-absence of scores was ambiguous, and repeating an unused form produced stale
-ceremony.
-
-Silence had effectively meant acceptance. The protocol should make that
-explicit rather than require universal ritual completion.
+Most completed task files retained an unfilled human evaluation block. Repeating
+the unused form produced stale ceremony, so the workflow later removed the
+requirement and treated successful verified completion as acceptance.
 
 ## 8. Ceremony Versus Evaluation
 
@@ -329,11 +325,10 @@ The repeated human scorecards were not equivalent agent evals. They were a
 relational feedback mechanism that generated placeholders more often than
 useful signal.
 
-Keep the evaluation plane, task evidence, and executable checks. Remove or make
-optional universal human scoring; require feedback when trust materially
-changes or a correction is reusable. Otherwise, successful completion is
-acceptance, and major struggle receives an event-driven retro rather than a
-copy-pasted form.
+The workflow keeps task evidence and executable checks without universal human
+scoring. Feedback is required when trust materially changes or a correction is
+reusable. Otherwise, successful completion is acceptance, and major struggle
+receives an event-driven retro rather than a copy-pasted form.
 
 ## 9. Struggle-to-Guidance Learning Loop
 

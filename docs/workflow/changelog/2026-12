@@ -1,5 +1,31 @@
 ## 2026-12-02
 
+- **[T95 - Improve Test Coverage Hotspots](../done/T95_improve_coverage_hotspots.md):**
+  Added focused behavioral coverage for standings persistence and recomputation
+  recovery, constraint rollback, round-participant and tie-break route
+  validation, and cross-section or lifecycle checks in admin views. Updated the
+  case-study audit to distinguish aggregate strength from module-level risk.
+  Removed the unused universal operator-scorecard requirement and its dedicated
+  boundary test while preserving historical task records.
+  - Files: `tests/test_standing_persistence.py`,
+    `tests/test_round_participant_coverage.py`,
+    `tests/test_section_admin_coverage.py`,
+    `tests/test_section_tiebreak_routes.py`,
+    `tests/test_tournament_round_routes.py`,
+    `.github/skills/bookkeeping/SKILL.md`, `docs/workflow/README.md`,
+    `tests/boundary_checks/`,
+    `tests/test_done_task_evaluation_boundaries.py`,
+    `docs/AGENTOPS_BOOTSTRAP_CASE_STUDY.md`,
+    `docs/workflow/done/T95_improve_coverage_hotspots.md`, and this changelog.
+  - Validation: full unit coverage gate passed 279 tests at 93.58%; all 15
+    Chromium E2E scenarios passed. Standings persistence improved from 18.31%
+    to 98.59%, round-participant routes from 52.83% to 100.00%, tie-break
+    routes from 56.67% to 98.33%, and the two targeted admin views to 98.63%
+    and 98.53%.
+  - Residual risk: database setup, player avatars, membership routes, and some
+    pairing recovery helpers remain below the aggregate. Human feedback is now
+    event-driven rather than universally scored.
+
 - **T94 - Obscure Rate-Limit Feedback:** Changed the blocked player-creation
   response body to the non-specific `Your KungFu is weak.` message while
   retaining HTTP 429 and `Retry-After`.

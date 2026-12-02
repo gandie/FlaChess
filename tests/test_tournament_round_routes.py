@@ -7,6 +7,7 @@ from typing import AsyncIterator
 
 from authentication import authenticate_operator
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import IntegrityError
 from starlette.requests import Request
 
 from app.admin import GameAdmin, RoundParticipantAdmin
@@ -20,11 +21,14 @@ class RoundSession:
         self,
         section_ids: list[int | None],
         record: RoundParticipant | Game | None = None,
+        commit_error: IntegrityError | None = None,
     ) -> None:
         self.section_ids = iter(section_ids)
         self.record = record
         self.added: RoundParticipant | Game | None = None
         self.committed = False
+        self.rolled_back = False
+        self.commit_error = commit_error
 
     async def scalar(self, statement: object) -> int | None:
         return next(self.section_ids)
@@ -41,10 +45,12 @@ class RoundSession:
         self.added = record
 
     async def commit(self) -> None:
+        if self.commit_error is not None:
+            raise self.commit_error
         self.committed = True
 
     async def rollback(self) -> None:
-        return None
+        self.rolled_back = True
 
     async def __aenter__(self) -> "RoundSession":
         return self

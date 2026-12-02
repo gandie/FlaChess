@@ -31,7 +31,9 @@ Enforce low-ceremony, folder-driven bookkeeping so each task has a clear artifac
   a migrated, reachable development or CI-equivalent instance.
 - Folder location is the only status protocol (`tasks/` = active, `done/` = complete).
 - No protocol extension is allowed (no custom lifecycle metadata fields such as `Status` or `Priority` in task files).
-- Each done task file must include an operator-filled `agent_evaluation` YAML frontmatter block after it is moved into `docs/workflow/done/`.
+- Completion is based on verified task evidence, not a universal human scorecard.
+  Human feedback remains event-driven: record it when trust materially changes
+  or a correction contains reusable guidance.
 
 ## Mandatory Task Template
 
@@ -96,44 +98,6 @@ Task files use sequential T-prefixed numbers without leading zeros (T1, T2, T17,
 - Ensure `Why Needed` remains accurate for the shipped change.
 - Update task metadata and completion notes.
 - Move the task file from docs/workflow/tasks/ to docs/workflow/done/.
-- Add or confirm `agent_evaluation` frontmatter at the top of the done task file.
-- Ensure split-score fields exist in two categories:
-  - outcome: `correctness`, `scope_discipline`, `validation_trust`
-  - collaboration: `ambiguity_handling`, `operator_load`, `trust_delta`
-
-Use this exact template for the `agent_evaluation` frontmatter block in done task files. Do not dare to fill any score values or notes in the template; those are for the human operator to fill after task completion.
-
-```yaml
----
-agent_evaluation:
-  version: 1
-  evaluator: human_operator
-  evaluated_at: YYYY-MM-DD
-  verdict: accepted
-  would_delegate_similar_again: true
-
-  score_scale:
-    min: 1
-    max: 5
-    meaning:
-      1: poor
-      3: acceptable
-      5: excellent
-
-  outcome:
-    correctness:
-    scope_discipline:
-    validation_trust:
-
-  collaboration:
-    ambiguity_handling:
-    operator_load:
-    trust_delta:
-
-  notes: >
-    HUMAN NOTES
----
-```
 
 ## Changelog Enforcement
 - Changelog is append-only.
@@ -156,8 +120,6 @@ agent_evaluation:
   build checks, and linting do not replace either gate.
 - Run markdown boundary validation when docs are touched:
   - .\venv\Scripts\python.exe -m unittest discover -s tests -p "test_markdown_boundaries.py"
-- Run done-task evaluation boundary validation when done-task files are touched:
-  - .\venv\Scripts\python.exe -m unittest discover -s tests -p "test_done_task_evaluation_boundaries.py"
 - Run targeted or full tests for implementation changes per task verification section.
 
 ## Anti-Patterns
@@ -167,8 +129,8 @@ agent_evaluation:
 - Closing a task without moving it to docs/workflow/done/.
 - Recording completion without test evidence.
 - Completing a task file without an explicit `Why Needed` section.
-- Leaving a task in done folder without `agent_evaluation` frontmatter in the file.
-- Creating invalid YAML frontmatter in task files.
+- Requiring universal human scorecards that are disconnected from reusable
+  feedback or meaningful validation evidence.
 - Using `Status`, `Priority`, or any custom lifecycle metadata in task files.
 - Reintroducing backlog or in-progress index ceremony.
 - Bundling multiple unrelated tasks into one task file.
