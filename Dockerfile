@@ -40,6 +40,7 @@ COPY pytest.ini ./
 COPY Dockerfile ./
 COPY .env.example ./
 COPY docker-compose.yml ./
+COPY docker-compose.prod.yml ./
 COPY docker-compose.ci.yml ./
 COPY Caddyfile ./
 COPY AGENTS.md ./

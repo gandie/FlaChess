@@ -45,7 +45,6 @@ services:
 
   caddy:
     image: caddy:2.11.9-alpine
-    restart: unless-stopped
     environment:
       CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:-localhost}
     ports:

@@ -133,6 +133,22 @@ and uses a locally managed certificate; your browser may require a one-time
 trust decision. To check that the database and migrations are ready, open
 [the readiness endpoint](https://localhost/api/ready).
 
+### Start production with automatic recovery
+
+The base Compose file is development-oriented and does not restart containers
+after a host reboot. On a production Docker host, enable Docker at boot and
+layer the production lifecycle override onto the base file:
+
+```bash
+sudo systemctl enable --now docker
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app alembic upgrade head
+```
+
+The production override keeps `app`, `caddy`, and `postgres` running with
+`restart: unless-stopped`, so Docker restores running containers after a reboot.
+Use the same file list for later production commands.
+
 ### Sign in and run your first event
 
 1. Open **System** and sign in with the `OPERATOR_PASSWORD` configured in

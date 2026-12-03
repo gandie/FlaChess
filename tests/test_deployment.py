@@ -12,6 +12,24 @@ class CaddyDeploymentTests(unittest.TestCase):
         self.compose = yaml.safe_load(
             (self.repo_root / "docker-compose.yml").read_text(encoding="utf-8")
         )
+        self.production_compose = yaml.safe_load(
+            (self.repo_root / "docker-compose.prod.yml").read_text(encoding="utf-8")
+        )
+
+    def test_restart_policy_is_scoped_to_production_compose(self) -> None:
+        long_running_services = {"app", "caddy", "postgres"}
+
+        for service_name in long_running_services:
+            self.assertNotIn("restart", self.compose["services"][service_name])
+            self.assertEqual(
+                self.production_compose["services"][service_name]["restart"],
+                "unless-stopped",
+            )
+
+        self.assertEqual(
+            set(self.production_compose["services"]),
+            long_running_services,
+        )
 
     def test_caddy_is_the_only_published_web_service(self) -> None:
         services = self.compose["services"]

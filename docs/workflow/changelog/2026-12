@@ -1,3 +1,21 @@
+## 2026-12-03
+
+- **[T99 - Add Production Compose Lifecycle](../done/T99_add_production_compose_lifecycle.md):**
+  Added a production Compose override that sets `restart: unless-stopped` for
+  the application, Caddy, and PostgreSQL while leaving the development base
+  stack non-restarting. Documented the explicit stacked startup and migration
+  commands, removed the development restart policy from Caddy, and added
+  deployment tests plus unit-test image packaging for the override.
+  - Files: `docker-compose.prod.yml`, `docker-compose.yml`, `Dockerfile`,
+    `README.md`, `tests/test_deployment.py`,
+    `docs/workflow/done/T99_add_production_compose_lifecycle.md`, and this
+    changelog.
+  - Validation: merged production Compose configuration and focused deployment
+    and markdown checks passed; frontend passed Biome, unit passed 287 tests at
+    93.58% branch coverage, and E2E passed all 15 Chromium scenarios.
+  - Residual risk: production DNS, firewall, backups, monitoring, secret
+    management, and Docker daemon boot enablement remain host responsibilities.
+
 ## 2026-12-02
 
 - **[T98 - Add User Empathy Documentation Skill](../done/T98_add_user_empathy_documentation_skill.md):**

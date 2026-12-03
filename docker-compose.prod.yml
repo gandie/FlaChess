@@ -1,0 +1,9 @@
+services:
+  app:
+    restart: unless-stopped
+
+  caddy:
+    restart: unless-stopped
+
+  postgres:
+    restart: unless-stopped
