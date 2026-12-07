@@ -5,9 +5,10 @@
 
   **Run the tournament. Keep your eyes on the board.**
 
-  A self-hosted tournament desk for blitz chess: registrations, pairings,
-  live standings, and the final ceremony in one focused operator workspace.
-  Built for live events—and improved by what real tournament operation reveals.
+  A self-hosted event-room system for over-the-board chess: player
+  registration, pairings, live results, public displays, promotion, and the
+  final ceremony in one focused operator workspace. Built for live
+  events—and improved by what real tournament operation reveals.
 
   [See the walkthrough](#from-first-move-to-final-table) ·
   [Get started](docs/GETTING_STARTED.md) ·
@@ -18,9 +19,13 @@
 
 ## The tournament room, without the spreadsheet
 
-Fla Chess gives a single operator the complete path from an empty draft to a
-finished tournament. It is deliberately local, direct, and calm enough to use
-while the clock is running.
+Fla Chess gives a single organizer or arbiter the complete event-room path from
+an empty draft to a finished tournament. It is deliberately local, direct, and
+calm enough to use while the clock is running.
+
+It is strongest for clubs, schools, local opens, and other in-person events
+where the operator wants to own the deployment and keep registration, promotion,
+pairings, results, and the spectator display in one place.
 
 <p align="center">
   <img src="app/static/sc_main_screen.png" alt="Fla Chess tournament control room" width="100%">
@@ -141,6 +146,37 @@ part of the system, not an occasional retrospective. See the
 Fla Chess is therefore both a focused tournament room and a mature learning
 system: it protects the live operator path while preserving enough evidence to
 make every later event better.
+
+## What Fla Chess is—and is not
+
+Fla Chess is a good fit when you want:
+
+- a self-hosted tournament workspace instead of a multi-tenant SaaS account;
+- one operator to run a small or medium in-person event without juggling
+  spreadsheets, display software, and promotion files;
+- Swiss, round-robin, knockout, and manual pairings in the same lifecycle;
+- players to register and upload avatars from their own phones;
+- a public room display with live pairings, results, standings, history, and
+  a final ceremony;
+- promotion material generated from the draft tournament itself;
+- explicit correction, recovery, and event-day guidance.
+
+Fla Chess is not intended to replace specialist federation or arbiter
+software when the event requires:
+
+- FIDE endorsement or certified FIDE pairing engines;
+- official rating-list imports, rating submissions, norms, or federation TRF
+  workflows;
+- large team tournaments, Olympiad board-order rules, or league management;
+- online/hybrid gameplay, player payments, ticketing, email/SMS campaigns, or
+  automated tournament marketplaces;
+- cloud multi-organization tenancy, per-user operator accounts, or managed
+  hosting;
+- full offline multi-device synchronization with conflict resolution.
+
+This boundary is deliberate. Fla Chess focuses on a coherent local event
+experience rather than reproducing every feature of federation pairing systems
+or commercial tournament platforms.
 
 ## Start the board
 

@@ -160,6 +160,154 @@ Schema changes require reviewed Alembic migrations. `alembic upgrade head`,
 Database dumps and disposable restore checks are documented in
 [Getting started](GETTING_STARTED.md#postgresql-dumps).
 
+## Fla Chess Local Desktop Direction
+
+Fla Chess Local is a possible packaging layer around the existing product, not
+a replacement application. Its first target is an installable
+operator-only desktop app: the operator runs the tournament from one laptop
+without installing Docker, PostgreSQL, or Caddy. The existing Docker,
+PostgreSQL, and Caddy deployment remains the server/LAN edition.
+
+### Product boundary
+
+The first accepted boundary is intentionally narrow:
+
+- reuse the current browser frontend;
+- run the current FastAPI backend locally;
+- store runtime data in an application-owned directory;
+- open the operator workspace in a Tauri webview;
+- start and stop the backend with the desktop process;
+- provide local backups, logs, readiness, and recovery from the app;
+- expose no LAN listener by default.
+
+The initial desktop app does not need player-phone registration, public display
+networking, offline multi-device synchronization, per-user accounts, automatic
+updates, or a Rust backend rewrite. A first release can therefore prove
+packaging and operator-local use before adding connectivity policy.
+
+### Recommended architecture
+
+Use Tauri as a thin desktop shell and keep FastAPI as a bundled sidecar:
+
+```text
+Tauri application
+├─ system webview
+│  └─ existing Fla Chess browser frontend
+└─ FastAPI sidecar
+   ├─ existing domain, route, and persistence code
+   └─ local database
+      ├─ PostgreSQL during packaging prototype
+      └─ SQLite after compatibility is proven
+```
+
+Tauri owns operating-system integration: installer, application data paths,
+process lifecycle, native file dialogs, window state, logs, and backups. The
+sidecar remains the authority for authentication, validation, tournament
+domain behavior, and persistence. The frontend continues to use the existing
+HTTP contracts.
+
+Do not rewrite the backend in Rust at this stage. That would duplicate the
+most mature and tested part of Fla Chess before the desktop packaging problem
+has been measured.
+
+### Database forcing line
+
+The PostgreSQL server remains authoritative for the normal deployment. A
+desktop prototype may initially bundle or launch a local PostgreSQL process so
+that packaging can be validated without changing persistence semantics.
+
+SQLite is the preferred self-contained database only after a compatibility
+gate is passed:
+
+- the async SQLite driver is pinned and supported by the startup path;
+- all migrations run from an empty SQLite database;
+- generated `BIGINT` identity behavior is verified;
+- constraints, enum storage, dates, decimals, and cascade behavior match
+  PostgreSQL expectations;
+- transaction, rollback, and concurrent-session tests pass;
+- data can be backed up and restored without copying an open database
+  unsafely;
+- the shared domain and route suites pass against SQLite, not only a model
+  compatibility subset.
+
+These checks should precede any public promise of “self-contained” storage.
+SQLite is a later simplification, not a reason to fork domain code.
+
+### Runtime and security decisions
+
+Fla Chess Local should bind its sidecar to loopback by default. The webview and
+backend authenticate as a packaged local deployment, but the existing operator
+authorization and route validation remain active. Avoid bypassing server
+checks merely because both processes are local.
+
+The app must own:
+
+- per-user data, configuration, logs, and backups;
+- a random local session secret created on first run;
+- a loopback-only port selected without collision;
+- startup/readiness feedback and explicit failed-start diagnostics;
+- safe shutdown of the sidecar;
+- update-compatible migrations before the UI becomes ready.
+
+LAN access is a separate policy gate. Enabling it would expose the local
+server to phones and player-display devices, so it must address reachable
+addresses, firewall configuration, authentication, certificate trust, request
+origin, and accidental network exposure. Do not use `localhost` URLs in the
+desktop registration or promotion path when the server is intended to be
+reachable from another device.
+
+### Ordered path to Fla Chess Local
+
+1. **Prove the sidecar boundary.**
+   Package one operating system's build with Tauri starting a bundled FastAPI
+   process, waiting for `/api/ready`, opening the existing frontend, and
+   stopping the process cleanly. Keep PostgreSQL external for this proof.
+2. **Own runtime state.**
+   Move `.env` assumptions into an application data directory and provide
+   first-run generation for local secrets, log locations, and database
+   configuration.
+3. **Add app lifecycle controls.**
+   Surface startup, migration, failed readiness, backup, restore, and port
+   conflict states in a minimal native shell. Never show a blank webview as a
+   success state.
+4. **Package PostgreSQL or replace it experimentally.**
+   First prove that the desktop installer can run the existing PostgreSQL
+   configuration reproducibly. In parallel, create a disposable SQLite test
+   profile; do not switch the desktop default yet.
+5. **Run the SQLite compatibility gate.**
+   Exercise migrations and the shared backend unit/E2E contracts against
+   SQLite. Resolve differences in the database layer, not with desktop-only
+   forks of domain logic.
+6. **Select the self-contained default.**
+   Move new desktop installations to SQLite only if the compatibility and
+   backup gates pass. Retain PostgreSQL as the server/LAN deployment default.
+7. **Add distribution polish.**
+   Produce signed or clearly identified installers for supported operating
+   systems, document upgrade/rollback, and test startup from a clean user
+   profile rather than only a developer machine.
+8. **Evaluate LAN as a separate feature.**
+   Only after the loopback operator app is stable, design an explicit
+   “Enable local network access” flow for player phones and the public display.
+   Gate it on network diagnostics and a visible security confirmation.
+
+Each step can stop independently. Step 1 is the first actionable prototype;
+steps 2-6 establish a self-contained operator-only app; step 8 is a distinct
+networked-product decision.
+
+### Acceptance checks for the first prototype
+
+The first Tauri prototype is successful when:
+
+- one installer creates and starts a local Fla Chess application;
+- the webview renders the existing operator UI;
+- the backend performs the current readiness and migration path;
+- the operator completes one draft, pairing preview, result save, and
+  standings recomputation;
+- closing and reopening the app preserves data;
+- a failed sidecar start produces actionable UI and logs;
+- no Python process remains after normal app shutdown;
+- the existing server deployment remains unchanged.
+
 ## Intentional Policy Boundaries
 
 Fla Chess does not silently choose the following behavior:

@@ -1,5 +1,25 @@
 ## 2026-12-07
 
+- **[T108 - Design Fla Chess Local](../done/T108_design_local_desktop_app.md):**
+  Added an actionable architecture chapter for a possible Tauri-wrapped
+  operator-only desktop edition. Defined the first product boundary as the
+  existing web frontend plus a bundled FastAPI sidecar, loopback-only startup,
+  app-owned runtime state, and no LAN exposure by default. Kept PostgreSQL as
+  the server deployment and recorded the compatibility, migration, backup,
+  and behavior gates SQLite must pass before becoming the self-contained
+  desktop default. Ordered the work from sidecar prototype through runtime
+  lifecycle, packaging, database selection, distribution, and a separately
+  gated LAN feature.
+  - Files: `docs/DESIGN.md`,
+    `docs/workflow/done/T108_design_local_desktop_app.md`, and this changelog.
+  - Validation: markdown boundaries passed with 2 tests; frontend passed
+    Biome; unit passed strict typing and all 296 tests at 93.54% branch
+    coverage; E2E passed migration, drift, readiness, and all 15 Chromium
+    scenarios.
+  - Residual risk: no Tauri, Python sidecar packaging, SQLite compatibility,
+    installer, update, backup, or LAN proof has been implemented; this task
+    records design and forcing-line decisions only.
+
 - **[T107 - Generate Tournament Promotion Flyers](../done/T107_generate_tournament_flyers.md):**
   Added a branded 1080x1350 PNG flyer generator directly to draft tournament
   overviews. Operators can add a one-off venue/contact line, preview the flyer,
