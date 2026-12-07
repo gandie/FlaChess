@@ -234,6 +234,8 @@ def test_draft_setup_and_structure_controls_complete_a_full_cycle(
     section_card.locator("summary").filter(
         has_text="Edit section details",
     ).click()
+    confirmations: list[str] = []
+    app_page.on("dialog", lambda dialog: confirmations.append(dialog.message))
     with app_page.expect_response(
         lambda response: (
             response.request.method == "DELETE"
@@ -241,18 +243,30 @@ def test_draft_setup_and_structure_controls_complete_a_full_cycle(
         ),
     ):
         section_card.get_by_role("button", name="Delete section").click()
-    expect(app_page.get_by_test_id("tournament-overview-page")).to_contain_text(
-        "No sections",
+    assert confirmations[-1] == (
+        "Delete Open Masters? Phase 1 will remain empty and can be reused "
+        "or deleted separately."
     )
+    expect(app_page.get_by_test_id("tournament-overview-page")).to_contain_text(
+        "No sections in this phase",
+    )
+    expect(phase_card).to_contain_text(
+        "The phase was kept when its sections were removed.",
+    )
+    expect(
+        phase_card.get_by_role("button", name="Delete empty phase"),
+    ).to_be_visible()
 
-    phase_card.locator("summary").filter(has_text="Edit phase").click()
     with app_page.expect_response(
         lambda response: (
             response.request.method == "DELETE"
             and "/api/tournament-phases/" in response.url
         ),
     ):
-        phase_card.get_by_role("button", name="Delete phase").click()
+        phase_card.get_by_role("button", name="Delete empty phase").click()
+    assert confirmations[-1] == (
+        "Delete empty phase 1? This does not affect any other phase."
+    )
     expect(app_page.get_by_test_id("tournament-overview-page")).to_contain_text(
         "No phases",
     )

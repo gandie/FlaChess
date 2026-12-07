@@ -1,5 +1,26 @@
 ## 2026-12-07
 
+- **[T103 - Explain Empty Phase Cleanup](../done/T103_explain_empty_phase_cleanup.md):**
+  Made section and phase deletion consequences explicit without changing the
+  existing cascade behavior. Deleting a phase's last section now warns that the
+  phase remains empty and reusable; the refreshed empty phase explains why it
+  remains and offers a direct **Delete empty phase** action; populated-phase
+  deletion still warns about all contained sections. Kept active and finished
+  structure read-only and deliberately deferred a combined section-and-phase
+  deletion action.
+  - Files: `app/static/structure.js`,
+    `tests/e2e/test_tournament_setup.py`,
+    `tests/test_empty_phase_cleanup.py`, `docs/FEEDBACK.md`,
+    `docs/workflow/done/T103_explain_empty_phase_cleanup.md`, and this
+    changelog.
+  - Validation: focused setup browser and frontend contract tests passed;
+    markdown boundaries passed; frontend passed Biome; unit passed strict typing
+    and all 290 tests at 93.50% branch coverage; E2E passed migration, drift,
+    readiness, and all 15 Chromium scenarios.
+  - Residual risk: direct API deletion remains operator-authorized outside the
+    draft-only frontend controls; combined section-and-empty-phase deletion is
+    intentionally unavailable pending separate review.
+
 - **[T102 - Cache Player Avatars](../done/T102_cache_player_avatars.md):**
   Replaced repeated Base64 avatar data in player, registration, workspace,
   operation, standings-support, and display JSON contracts with

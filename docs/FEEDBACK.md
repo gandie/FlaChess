@@ -209,6 +209,24 @@ Actions:
 5. Keep the default behavior unchanged until the deletion semantics are
    reviewed.
 
+#### Empty-phase cleanup behavior (2026-12-07)
+
+The existing cascade behavior is now explicit in the tournament setup:
+
+- deleting the last section warns that its phase will remain empty and can be
+  reused or deleted separately;
+- an empty phase shows a dedicated state explaining that it was retained, with
+  the add-section control still available;
+- **Delete empty phase** is presented directly in that state instead of being
+  buried in phase editing;
+- deleting a populated phase keeps a separate warning that all of its sections
+  are deleted.
+
+The default remains two deliberate operations. There is intentionally no
+combined **Delete section and now-empty phase** action because that would
+change the reviewed cascade consequence. Active and finished tournament
+structure remains read-only in this cleanup flow.
+
 Planning checks:
 
 - Can an empty phase have a legitimate future use?

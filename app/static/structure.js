@@ -234,18 +234,20 @@ function phaseEditor(context, phase) {
       await context.refresh();
     },
   });
-  form.append(
-    deleteButton({
-      text: "Delete phase",
-      message: `Delete phase ${phase.sequence} and all of its sections?`,
-      onDelete: async () => {
-        await api.delete(`/api/tournament-phases/${phase.id}`, {
-          signal: context.signal,
-        });
-        await context.refresh();
-      },
-    }),
-  );
+  if (phase.sections.length) {
+    form.append(
+      deleteButton({
+        text: "Delete phase",
+        message: `Delete phase ${phase.sequence} and all ${phase.sections.length} of its sections?`,
+        onDelete: async () => {
+          await api.delete(`/api/tournament-phases/${phase.id}`, {
+            signal: context.signal,
+          });
+          await context.refresh();
+        },
+      }),
+    );
+  }
   return form;
 }
 
@@ -333,7 +335,15 @@ function sectionEditor(context, section) {
   form.append(
     deleteButton({
       text: "Delete section",
-      message: `Delete ${section.name} and its section configuration?`,
+      message: (() => {
+        const phase = context.workspace.phases.find((item) =>
+          item.sections.some((candidate) => candidate.id === section.id),
+        );
+        const phaseWillRemainEmpty = phase?.sections.length === 1;
+        return phaseWillRemainEmpty
+          ? `Delete ${section.name}? Phase ${phase.sequence} will remain empty and can be reused or deleted separately.`
+          : `Delete ${section.name} and its section configuration?`;
+      })(),
       onDelete: async () => {
         await api.delete(`/api/tournament-sections/${section.id}`, {
           signal: context.signal,
@@ -877,11 +887,29 @@ function phaseCard(context, phase) {
     card.append(setupDisclosure("Edit phase", phaseEditor(context, phase)));
   }
   const sections = element("div", { className: "section-list" });
-  sections.append(
-    ...(phase.sections.length
-      ? phase.sections.map((section) => sectionCard(context, section))
-      : [emptyState("No sections", "Add a section to this phase.")]),
-  );
+  if (phase.sections.length) {
+    sections.append(...phase.sections.map((section) => sectionCard(context, section)));
+  } else {
+    const empty = emptyState(
+      "No sections in this phase",
+      "The phase was kept when its sections were removed. Add a section to reuse it, or delete the empty phase separately.",
+    );
+    if (context.editable) {
+      empty.append(
+        deleteButton({
+          text: "Delete empty phase",
+          message: `Delete empty phase ${phase.sequence}? This does not affect any other phase.`,
+          onDelete: async () => {
+            await api.delete(`/api/tournament-phases/${phase.id}`, {
+              signal: context.signal,
+            });
+            await context.refresh();
+          },
+        }),
+      );
+    }
+    sections.append(empty);
+  }
   card.append(sections);
   if (context.editable) {
     const creator = element("div", { className: "structure-panel" });
