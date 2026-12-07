@@ -253,6 +253,18 @@ This could become an in-app checklist, a printable checklist, or a short
 operator guide. The format should not be selected until the operator workflow
 is reviewed.
 
+#### Event-day preflight (2026-12-07)
+
+The in-app manual now includes an **Event-day operator preflight** chapter
+beside the tie-break explanations. The checklist covers attendance and late
+arrivals, withdrawals and forfeits, odd-player byes, phase and section setup,
+empty phases, laptop connectivity, player preparation, and the player-facing
+display.
+
+The tournament creation card links directly to the preflight chapter. This is
+a reminder rather than an activation gate, so it does not store acknowledgements
+or block an operator who has already completed the checks elsewhere.
+
 ### Priority 5: Clarify avatar onboarding
 
 Goal: explain where avatars come from and preserve a smooth fallback.

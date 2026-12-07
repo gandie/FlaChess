@@ -52,8 +52,25 @@ def test_operator_shell_navigation_and_health(
     expect(
         app_page.get_by_role("heading", name="Tie-break calculations")
     ).to_be_visible()
+    app_page.get_by_role("link", name="Event-day preflight", exact=True).click()
+    expect(app_page.locator("#event-day-preflight")).to_be_focused()
     app_page.get_by_role("link", name="Number of wins", exact=True).click()
     expect(app_page.locator("#number_of_wins")).to_be_focused()
+
+    navigation.get_by_role("link", name="Tournaments").click()
+    form = app_page.get_by_test_id("tournament-create-form")
+    expect(form).to_be_visible()
+    app_page.get_by_role(
+        "link",
+        name="Read the event-day preflight →",
+    ).click()
+    expect(app_page).to_have_url(
+        f"{base_url}/#/manual/event-day-preflight",
+    )
+    expect(
+        app_page.get_by_role("heading", name="Event-day operator preflight"),
+    ).to_be_visible()
+    expect(app_page.locator("#event-day-preflight")).to_be_focused()
 
 
 def test_system_operator_access_flow(app_page: Page, base_url: str) -> None:

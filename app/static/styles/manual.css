@@ -100,6 +100,44 @@
   gap: 1.2rem;
 }
 
+.manual-preflight-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manual-preflight-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0.25rem 0.25rem 0 var(--color-shadow-ink-card);
+}
+
+.manual-preflight-number {
+  color: var(--clock);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.manual-preflight-item h3 {
+  margin-bottom: 0.45rem;
+  font-size: 1.1rem;
+}
+
+.manual-preflight-item p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
 .manual-chapter-heading {
   max-width: 52rem;
   padding: 0.5rem 0 0.75rem;
@@ -224,7 +262,8 @@
   }
 
   .manual-score-note,
-  .manual-rule {
+  .manual-rule,
+  .manual-preflight-list {
     grid-template-columns: 1fr;
   }
 

@@ -518,6 +518,7 @@ const router = createRouter({
     ],
     ["/players", playerDirectoryView],
     ["/manual", manualView],
+    ["/manual/event-day-preflight", manualView],
     ["/system", systemView],
   ]),
   notFound: notFoundView,

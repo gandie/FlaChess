@@ -1,5 +1,24 @@
 ## 2026-12-07
 
+- **[T104 - Add Event-Day Operator Preflight](../done/T104_add_event_day_preflight.md):**
+  Added a concise event-day preflight chapter beside the in-app tie-break
+  explanations. The checklist covers attendance, exceptions and byes,
+  tournament structure, empty phases, connectivity, player preparation, and the
+  player display. Added the chapter to manual contents and a direct
+  `/#/manual/event-day-preflight` route, then linked it from the tournament
+  creation card. The checklist is advisory and does not block tournament setup.
+  - Files: `app/static/manual.js`, `app/static/tournaments.js`,
+    `app/static/app.js`, `app/static/styles/manual.css`,
+    `tests/test_event_day_preflight.py`, `tests/e2e/test_application.py`,
+    `docs/FEEDBACK.md`, `docs/workflow/done/T104_add_event_day_preflight.md`,
+    and this changelog.
+  - Validation: focused manual navigation and frontend contract tests passed;
+    markdown boundaries passed; frontend passed Biome; unit passed strict
+    typing and all 291 tests at 93.50% branch coverage; E2E passed migration,
+    drift, readiness, and all 15 Chromium scenarios.
+  - Residual risk: the checklist does not verify completion or replace
+    event-specific operator policy for late arrivals, forfeits, or byes.
+
 - **[T103 - Explain Empty Phase Cleanup](../done/T103_explain_empty_phase_cleanup.md):**
   Made section and phase deletion consequences explicit without changing the
   existing cascade behavior. Deleting a phase's last section now warns that the

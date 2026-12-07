@@ -141,6 +141,41 @@ const tieBreaks = [
   },
 ];
 
+const eventDayChecks = [
+  {
+    title: "Confirm attendance",
+    copy: "Check expected arrivals and agree how late arrivals will be handled before pairings begin.",
+  },
+  {
+    title: "Agree on exceptions",
+    copy: "Confirm how withdrawals, forfeits, absences, and byes will be recorded so every result is consistent.",
+  },
+  {
+    title: "Review odd-player handling",
+    copy: "Know the bye policy for the selected pairing format before generating the first round.",
+  },
+  {
+    title: "Check the tournament structure",
+    copy: "Confirm that every intended phase and section exists, then remove unused empty phases.",
+  },
+  {
+    title: "Test the operator connection",
+    copy: "Open Fla Chess on the event laptop and confirm that the internet connection remains usable where results will be entered.",
+  },
+  {
+    title: "Prepare the players",
+    copy: "Create or confirm player names and add useful avatars before registration becomes busy. Initials remain available when no avatar is ready.",
+  },
+  {
+    title: "Open the player display",
+    copy: "Open the tournament display on the intended screen and verify that players can see the correct event.",
+  },
+  {
+    title: "Run one visible check",
+    copy: "After setup, review the first pairing and save one test result only in a disposable test event, not in the live event.",
+  },
+];
+
 function tieBreakArticle(tieBreak, index) {
   const article = element("article", {
     className: "manual-rule",
@@ -188,7 +223,7 @@ export function manualView() {
     eyebrow: "Operator field guide",
     title: "Manual",
     description:
-      "Explain the standings table from the raw scores. This page mirrors every tie-break currently supported by Fla Chess.",
+      "Prepare the event, record results consistently, and explain the standings table.",
   });
   root.classList.add("manual-page");
 
@@ -206,18 +241,25 @@ export function manualView() {
   orientation.firstElementChild.append(
     element("p", {
       className: "manual-kicker",
-      text: "Chapter 01 · Tie-breaks",
+      text: "Operator field guide",
     }),
     element("h2", {
-      text: "Read the board in the configured order.",
+      text: "Prepare the room, then read the board.",
       attributes: { id: "manual-reading-order" },
     }),
     element("p", {
-      text: "Players are compared by points first. Only players still tied move to the next configured rule. Higher tie-break values rank ahead; if every value is equal, the tie remains.",
+      text: "Start with the event-day checklist. When results are recorded, use the tie-break chapter to explain how the standings are ordered. Higher tie-break values rank ahead, after points.",
     }),
   );
   orientation.lastElementChild.append(
-    element("strong", { text: "In this chapter" }),
+    element("strong", { text: "Manual chapters" }),
+    element("a", {
+      text: "Event-day preflight",
+      attributes: {
+        href: "#/manual",
+        "data-manual-target": "event-day-preflight",
+      },
+    }),
     element("a", {
       text: "Tie-break order",
       attributes: {
@@ -264,7 +306,45 @@ export function manualView() {
   );
   chapter.append(...tieBreaks.map(tieBreakArticle));
 
-  root.append(orientation, scoreNote, chapter);
+  const preflight = element("section", {
+    className: "manual-chapter manual-preflight",
+    attributes: {
+      id: "event-day-preflight",
+      tabindex: "-1",
+      "aria-labelledby": "preflight-chapter-title",
+    },
+  });
+  preflight.append(element("div", { className: "manual-chapter-heading" }));
+  preflight.firstElementChild.append(
+    element("p", { className: "manual-kicker", text: "Chapter 01 · Event day" }),
+    element("h2", {
+      text: "Event-day operator preflight",
+      attributes: { id: "preflight-chapter-title" },
+    }),
+    element("p", {
+      text: "Use this list before the first round. It is a reminder, not a gate: complete the checks that apply to your event.",
+    }),
+  );
+  const checklist = element("ol", { className: "manual-preflight-list" });
+  for (const [index, check] of eventDayChecks.entries()) {
+    const item = element("li", { className: "manual-preflight-item" });
+    item.append(
+      element("span", {
+        className: "manual-preflight-number",
+        text: String(index + 1).padStart(2, "0"),
+        attributes: { "aria-hidden": "true" },
+      }),
+      element("div"),
+    );
+    item.lastElementChild.append(
+      element("h3", { text: check.title }),
+      element("p", { text: check.copy }),
+    );
+    checklist.append(item);
+  }
+  preflight.append(checklist);
+
+  root.append(orientation, preflight, scoreNote, chapter);
   return {
     title: "Manual",
     element: root,
@@ -283,6 +363,11 @@ export function manualView() {
         },
         { signal },
       );
+      if (window.location.hash === "#/manual/event-day-preflight") {
+        const target = document.getElementById("event-day-preflight");
+        target?.scrollIntoView({ block: "start" });
+        target?.focus({ preventScroll: true });
+      }
     },
   };
 }

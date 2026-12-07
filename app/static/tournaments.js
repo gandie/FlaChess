@@ -348,6 +348,15 @@ export function tournamentCatalogView(navigate) {
         className: "muted",
         text: "Create the draft metadata and optionally add the opening phase.",
       }),
+      element("p", {
+        className: "helper-copy",
+        text: "Before the first round, review the event-day operator checklist.",
+      }),
+      element("a", {
+        className: "text-link",
+        text: "Read the event-day preflight →",
+        attributes: { href: "#/manual/event-day-preflight" },
+      }),
     );
     const metadata = metadataForm({}, { includeOpeningPhase: true });
     ({ form, values, openingPhaseFormat } = metadata);
