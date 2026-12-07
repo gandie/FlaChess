@@ -1,3 +1,6 @@
+from io import BytesIO
+
+import qrcode
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -18,6 +21,26 @@ from app.player_registration_schemas import (
 )
 
 router = APIRouter()
+
+
+@router.get(
+    "/player-registration-qr",
+    response_class=Response,
+    tags=["Players"],
+)
+async def get_player_registration_qr(request: Request) -> Response:
+    registration_url = f"{str(request.base_url).rstrip('/')}/#/players"
+    image = qrcode.make(registration_url)
+    output = BytesIO()
+    image.save(output)
+    return Response(
+        content=output.getvalue(),
+        media_type="image/png",
+        headers={
+            "cache-control": "no-store",
+            "x-registration-url": registration_url,
+        },
+    )
 
 
 @router.get(

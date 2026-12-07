@@ -279,6 +279,25 @@ Actions:
 5. Do not automatically scan local photos or infer player identity; that would
    create privacy, permission, and matching risks.
 
+#### Phone registration and avatar onboarding (2026-12-07)
+
+The Players screen now includes an operator-visible phone-registration card
+with a QR code generated inside Fla Chess. The code points to the current
+Fla Chess origin and the public Players route, and the same address is shown as
+a readable link and available as a downloadable PNG. The response is not
+cached because the destination depends on the host used for the request.
+
+The card states that the phone must be able to reach the shown address and
+warns operators when the address uses `localhost`. Tournament creation also
+links to player phone registration so the sharing path is visible during
+setup.
+
+Avatar upload copy now states plainly that Fla Chess does not discover photos
+on the laptop. It explains that initials remain visible until an avatar is
+uploaded, while the existing preview and save state confirm the selected
+image. Player creation remains public; editing and deletion remain
+operator-only.
+
 ## Suggested implementation sequence
 
 1. Reproduce a score save on a deliberately throttled connection and record a

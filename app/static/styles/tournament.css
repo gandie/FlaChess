@@ -22,6 +22,37 @@
   border-top: 0.3rem solid var(--clock);
 }
 
+.player-registration-share {
+  grid-column: 1 / -1;
+}
+
+.player-registration-share-content {
+  display: grid;
+  grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.player-registration-qr {
+  width: min(100%, 20rem);
+  height: auto;
+  aspect-ratio: 1;
+  background: var(--color-white);
+  image-rendering: pixelated;
+}
+
+.player-registration-share-copy {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.player-registration-url {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .tournament-desk {
   position: sticky;
   z-index: 4;
@@ -709,6 +740,14 @@ a.tournament-desk-link:focus-visible,
   .catalog-layout,
   .tournament-workspace {
     grid-template-columns: 1fr;
+  }
+
+  .player-registration-share-content {
+    grid-template-columns: 1fr;
+  }
+
+  .player-registration-qr {
+    justify-self: center;
   }
 
   .operation-summary {

@@ -1,5 +1,28 @@
 ## 2026-12-07
 
+- **[T105 - Add Phone Player Registration](../done/T105_add_phone_player_registration.md):**
+  Added in-process QR generation for the public player-registration page.
+  Operators now see a phone-registration card on the Players screen with the QR,
+  the exact readable destination, a download link, and a warning that phones
+  must reach the event hostname. Linked the same registration flow from
+  tournament creation and clarified that avatars are uploaded by the player
+  rather than discovered on the laptop, with initials preserved as the
+  fallback.
+  - Files: `pyproject.toml`, `app/routes/player_registration.py`,
+    `app/static/players.js`, `app/static/tournaments.js`,
+    `app/static/styles/tournament.css`, `tests/test_player_registration.py`,
+    `tests/test_player_phone_registration.py`,
+    `tests/e2e/test_crud_workflows.py`, `docs/FEEDBACK.md`,
+    `docs/workflow/done/T105_add_phone_player_registration.md`, and this
+    changelog.
+  - Validation: focused QR/API and browser checks passed; markdown boundaries
+    passed; frontend passed Biome; unit passed strict typing and all 293 tests
+    at 93.52% branch coverage; E2E passed migration, drift, readiness, and all
+    15 Chromium scenarios.
+  - Residual risk: a QR can only encode the address currently used by the
+    operator; `localhost`, unreachable LAN names, DNS, HTTPS, and phone-network
+    access remain deployment/operator responsibilities.
+
 - **[T104 - Add Event-Day Operator Preflight](../done/T104_add_event_day_preflight.md):**
   Added a concise event-day preflight chapter beside the in-app tie-break
   explanations. The checklist covers attendance, exceptions and byes,

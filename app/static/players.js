@@ -109,7 +109,19 @@ function playerForm({ player, onSave }) {
   const result = element("div", { className: "result-slot" });
   result.dataset.testid = player ? "player-edit-result" : "player-create-result";
   const avatarArea = element("div", { className: "avatar-editor" });
-  avatarArea.append(avatar.wrapper, preview, remove);
+  avatarArea.append(
+    element("p", {
+      className: "helper-copy",
+      text: "Fla Chess does not find photos on this laptop. Upload an image to this player profile.",
+    }),
+    avatar.wrapper,
+    element("p", {
+      className: "muted",
+      text: "Initials will be shown until an avatar is uploaded.",
+    }),
+    preview,
+    remove,
+  );
   form.append(name.wrapper, avatarArea, submit, result);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -168,6 +180,58 @@ export function playerDirectoryView() {
 
   const editorCard = element("section", { className: "card" });
   layout.append(directoryCard, editorCard);
+  if (operator) {
+    const shareCard = element("section", {
+      className: "card player-registration-share",
+      attributes: { "data-testid": "player-registration-share" },
+    });
+    const registrationUrl = `${window.location.origin}/#/players`;
+    const qr = element("img", {
+      className: "player-registration-qr",
+      attributes: {
+        src: "/api/player-registration-qr",
+        alt: "QR code for the public player registration page",
+        width: "320",
+        height: "320",
+      },
+    });
+    shareCard.append(
+      badge("Phone registration", "accent"),
+      element("h2", { text: "Let players join from their own devices" }),
+      element("p", {
+        className: "muted",
+        text: "Players can create their profile and choose an avatar from their phone without an operator account.",
+      }),
+      element("div", { className: "player-registration-share-content" }),
+    );
+    shareCard.lastElementChild.append(
+      qr,
+      element("div", { className: "player-registration-share-copy" }),
+    );
+    shareCard.querySelector(".player-registration-share-copy").append(
+      element("p", {
+        text: "Scan this code, or share this address:",
+      }),
+      element("a", {
+        className: "record-link player-registration-url",
+        text: registrationUrl,
+        attributes: { href: registrationUrl },
+      }),
+      element("p", {
+        className: "muted",
+        text: "The phone must be able to reach this Fla Chess address. If it shows localhost, open Fla Chess with the event's phone-reachable hostname instead.",
+      }),
+      element("a", {
+        className: "button button-secondary button-small",
+        text: "Download QR image",
+        attributes: {
+          href: "/api/player-registration-qr",
+          download: "fla-chess-player-registration.png",
+        },
+      }),
+    );
+    layout.append(shareCard);
+  }
   root.append(layout);
   let activeSignal;
 

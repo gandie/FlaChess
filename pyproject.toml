@@ -58,6 +58,7 @@ dependencies = [
     "python-dotenv==1.2.4",
     "python-multipart==0.0.34",
     "PyYAML==6.0.4",
+    "qrcode==8.2",
     "requests==2.34.2",
     "rich==15.0.0",
     "rich-toolkit==0.20.6",
@@ -92,6 +93,7 @@ dev = [
     "platformdirs==4.14.9",
     "pytokens==0.4.1",
     "ruff==0.17.6",
+    "types-qrcode==8.2.0.20261205",
 ]
 e2e = [
     "iniconfig==2.3.1",

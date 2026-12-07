@@ -357,6 +357,11 @@ export function tournamentCatalogView(navigate) {
         text: "Read the event-day preflight →",
         attributes: { href: "#/manual/event-day-preflight" },
       }),
+      element("a", {
+        className: "text-link",
+        text: "Open player phone registration →",
+        attributes: { href: "#/players" },
+      }),
     );
     const metadata = metadataForm({}, { includeOpeningPhase: true });
     ({ form, values, openingPhaseFormat } = metadata);

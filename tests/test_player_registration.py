@@ -169,6 +169,21 @@ class PlayerRegistrationRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.json()["detail"], "Player avatar version not found")
 
+    def test_player_registration_qr_uses_current_origin(self) -> None:
+        response = self.client.get(
+            "/api/player-registration-qr",
+            headers={"host": "chess.example.test"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "image/png")
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertEqual(
+            response.headers["x-registration-url"],
+            "http://chess.example.test/#/players",
+        )
+        self.assertTrue(response.content.startswith(b"\x89PNG\r\n\x1a\n"))
+
     def test_tournament_participants_include_player_names(self) -> None:
         tournament = Tournament(id=7, name="Winter Open")
         tournament.lifecycle = TournamentLifecycle.DRAFT

@@ -68,7 +68,23 @@ def test_player_create_edit_avatar_and_delete(
         "link",
         name="Players",
     ).click()
+    share = app_page.get_by_test_id("player-registration-share")
+    expect(share).to_be_visible()
+    expect(share.locator("img")).to_have_attribute(
+        "src",
+        "/api/player-registration-qr",
+    )
+    expect(share.get_by_role("link", name=f"{base_url}/#/players")).to_have_attribute(
+        "href",
+        f"{base_url}/#/players",
+    )
     create_form = app_page.get_by_test_id("player-create-form")
+    expect(create_form).to_contain_text(
+        "Fla Chess does not find photos on this laptop.",
+    )
+    expect(create_form).to_contain_text(
+        "Initials will be shown until an avatar is uploaded.",
+    )
     create_form.get_by_label("Player name").fill(original_name)
     create_form.get_by_label("Avatar").set_input_files(
         {
