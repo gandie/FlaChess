@@ -7,6 +7,7 @@
 
   A self-hosted tournament desk for blitz chess: registrations, pairings,
   live standings, and the final ceremony in one focused operator workspace.
+  Built for live events—and improved by what real tournament operation reveals.
 
   [See the walkthrough](#from-first-move-to-final-table) ·
   [Get started](docs/GETTING_STARTED.md) ·
@@ -94,20 +95,52 @@ available, and automatic refresh can be paused while viewers study the tables.
   <img src="app/static/sc_tournament_ending.png" alt="Fla Chess finished tournament ceremony" width="100%">
 </p>
 
+## A tournament platform that learns from tournaments
+
+Fla Chess is not only tested in isolation. Feedback from live tournament
+operation is captured, separated into confirmed observations and hypotheses,
+and turned into prioritized, independently completed tasks. Each cycle records
+what was measured, what changed, what was deliberately deferred, and the
+validation evidence before being archived.
+
+That feedback loop has already delivered faster result entry, cacheable avatar
+delivery, clearer empty-phase cleanup, an event-day operator preflight, and
+phone-based player registration with an in-process QR code. It is a permanent
+part of the system, not an occasional retrospective. See the
+[feedback archive](docs/workflow/archive/README.md) for the evidence trail.
+
 ## Designed for a live room
 
-- **Player avatars** stored as normalized 200×200 Base64 PNGs and shown
-  throughout rosters, games, standings, and ceremonies.
+- **Complete tournament operations** from draft setup through pairings,
+  results, standings, closeout, and final ceremony.
+- **Swiss, round-robin, knockout, and manual pairings** through one consistent
+  operation flow, with preview and confirmation before generated rounds.
+- **Fast, measured result entry** that updates the changed game and standings
+  without reloading unrelated section data.
+- **Phone-friendly registration**: players can create profiles and choose
+  avatars from their own devices, with operator-visible QR sharing.
+- **Player avatars with clear fallbacks**: normalized uploads, cacheable image
+  URLs, initials before upload, and consistent display throughout the event.
 - **Role-aware navigation**: PUBLIC visitors see the player registry and
   tournament displays, while OPERATOR gets setup, pairings, results, and
   closeout controls.
-- **Transactional pairing generation** with preview, revalidation, and
-  conflict recovery.
-- **Swiss, round-robin, and knockout support** through the same operation flow.
-- **Authoritative standings and tie-breaks** recomputed after result changes.
-- **A read-only tournament display** for a shared screen in the playing room.
-- **No frontend build step**: browser-native JavaScript and CSS served by FastAPI.
-- **Local persistence** in PostgreSQL, with migrations managed by Alembic.
+- **Transactional pairing and standings** with preview, revalidation, conflict
+  recovery, persisted snapshots, and supported tie-break explanations.
+- **A read-only player display** for a shared screen, including live pairings,
+  round history, standings, podiums, and pauseable auto-refresh.
+- **Operator confidence tools**: readiness checks, an event-day preflight,
+  explicit deletion consequences, recovery guidance, and supported correction
+  workflows.
+- **Security boundaries by design**: operator sessions, mutation authorization,
+  rate limiting, protected administration, HTTPS, and public read/create rules.
+- **Reproducible delivery** with PostgreSQL, Alembic, Caddy, Docker Compose,
+  pinned dependencies, strict typing, branch coverage, and Chromium E2E tests.
+- **No frontend build step**: browser-native JavaScript and CSS served by
+  FastAPI.
+
+Fla Chess is therefore both a focused tournament room and a mature learning
+system: it protects the live operator path while preserving enough evidence to
+make every later event better.
 
 ## Start the board
 
