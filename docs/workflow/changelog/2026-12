@@ -1,5 +1,26 @@
 ## 2026-12-07
 
+- **[T106 - Archive Completed Feedback Cycle](../done/T106_archive_feedback_cycle.md):**
+  Established the repeatable tournament-feedback process as part of working by
+  book. Future cycles capture direct event observations in `docs/FEEDBACK.md`,
+  separate facts from hypotheses, derive prioritized task-sized actions, record
+  each completed task's outcome, and move the closed sheet into a dated workflow
+  archive. Added the protocol to the workflow guide and mandatory bookkeeping
+  skill, created a discoverable archive index, and archived the first tournament
+  cycle with links to T101 through T105 and its residual policy boundaries.
+  - Files: `.github/skills/bookkeeping/SKILL.md`, `docs/workflow/README.md`,
+    `docs/workflow/archive/README.md`,
+    `docs/workflow/archive/2026-12-07_first-tournament-feedback.md`,
+    `README.md`, `docs/workflow/done/T106_archive_feedback_cycle.md`, and this
+    changelog.
+  - Validation: markdown boundaries passed with 2 tests; frontend passed
+    Biome; unit passed strict typing and all 293 tests at 93.52% branch
+    coverage; E2E passed migration, drift, readiness, and all 15 Chromium
+    scenarios.
+  - Residual risk: future operators and agents must follow the documented
+    closure step rather than leaving completed active feedback sheets in place;
+    the archive intentionally does not become another backlog.
+
 - **[T105 - Add Phone Player Registration](../done/T105_add_phone_player_registration.md):**
   Added in-process QR generation for the public player-registration page.
   Operators now see a phone-registration card on the Players screen with the QR,

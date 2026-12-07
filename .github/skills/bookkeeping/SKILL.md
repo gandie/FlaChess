@@ -13,6 +13,7 @@ Enforce low-ceremony, folder-driven bookkeeping so each task has a clear artifac
 - docs/workflow/tasks/
 - docs/workflow/done/
 - docs/workflow/changelog/
+- docs/workflow/archive/
 
 ## Hard Rules
 - One task equals one markdown file.
@@ -93,6 +94,23 @@ Task files use sequential T-prefixed numbers without leading zeros (T1, T2, T17,
 - Ensure `Why Needed` remains accurate for the shipped change.
 - Update task metadata and completion notes.
 - Move the task file from docs/workflow/tasks/ to docs/workflow/done/.
+
+## Tournament Feedback Cycle
+When the operator provides direct feedback from tournament operation:
+
+1. Capture the observations in `docs/FEEDBACK.md`, preserving the operator's
+   report and separating verified behavior from hypotheses.
+2. Derive confirmed strengths, observed friction, non-goals, and prioritized
+   actionable improvements. Make each selected action concrete enough to be
+   handled as one task.
+3. Handle each selected priority through the normal task lifecycle above.
+4. Record each outcome in `docs/FEEDBACK.md`, including the task link,
+   measurements or behavior change, and deferred questions.
+5. When the selected priorities are complete or explicitly deferred, add a
+   cycle-closure section and move the sheet to
+   `docs/workflow/archive/YYYY-MM-DD_short-title.md`.
+6. Start a later cycle with a new `docs/FEEDBACK.md`; never overwrite a dated
+   archive or use the archive as an active backlog.
 
 ## Changelog Enforcement
 - Changelog is append-only.

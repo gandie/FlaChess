@@ -1,6 +1,7 @@
 # First Tournament Feedback
 
 Recorded: 2026-12-07
+Archived: 2026-12-07
 
 This document captures feedback from the first tournament run with Fla Chess.
 It preserves what was learned without turning preliminary ideas into committed
@@ -325,6 +326,30 @@ until the core operator path is stronger.
   synchronization, and multi-device policy decisions.
 - Automatic avatar discovery: this conflicts with privacy and operator-control
   expectations and is not justified by the feedback.
+
+## Feedback cycle closure
+
+This cycle was processed through the repository task workflow. Each selected
+priority was completed as a separate task, with focused evidence and the shared
+frontend, unit, and E2E gates:
+
+- Priority 1: result-entry network work was measured and reduced in
+  [T101](../done/T101_measure_result_entry_network.md).
+- Priority 2: repeated avatar transfer was replaced with versioned, cacheable
+  image URLs in [T102](../done/T102_cache_player_avatars.md).
+- Priority 3: section and empty-phase deletion guidance was clarified in
+  [T103](../done/T103_explain_empty_phase_cleanup.md).
+- Priority 4: the operator manual received an event-day preflight in
+  [T104](../done/T104_add_event_day_preflight.md).
+- Priority 5: avatar onboarding now explains uploads and initials, and
+  includes in-process player-registration QR sharing in
+  [T105](../done/T105_add_phone_player_registration.md).
+
+The original observations remain above as the baseline. Deeper weak-network
+simulation, interrupted-save recovery, storage migration, combined
+section-and-phase deletion, checklist enforcement, identity verification, and
+automatic avatar discovery remain intentionally deferred or rejected based on
+the recorded non-goals and policy boundaries.
 
 ## Validation ideas for future tasks
 

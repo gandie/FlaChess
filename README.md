@@ -216,6 +216,7 @@ commands that deliberately do not replace these completion gates.
 | Reuse server-side CRUD patterns | [CRUD helpers](docs/CRUD_HELPERS.md) |
 | Study how AgentOps Bootstrap shaped this project | [Case study](docs/AGENTOPS_BOOTSTRAP_CASE_STUDY.md) |
 | Follow repository task history | [Workflow](docs/workflow/README.md) |
+| Review completed tournament feedback cycles | [Feedback archive](docs/workflow/archive/README.md) |
 
 ## Built with
 

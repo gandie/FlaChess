@@ -7,6 +7,7 @@ This folder is the canonical bookkeeping surface for implementation work.
 - `tasks/`: active and queued task files.
 - `done/`: completed task files moved from `tasks/`.
 - `changelog/`: append-only change log files.
+- `archive/`: dated, completed feedback-cycle sheets.
 
 ## Operating Rules
 1. Update task file first, including an explicit `Why Needed` section.
@@ -37,6 +38,34 @@ No protocol extension is allowed:
 - Do not add lifecycle metadata fields such as `Status` or `Priority` to task files.
 - Completed tasks are accepted by verified evidence and folder location.
 - Human feedback is event-driven; do not require a universal scorecard.
+
+## Tournament Feedback Cycle
+
+Use one visible cycle for direct event feedback. The operator owns the
+observations; the agent turns them into measured, prioritized implementation
+work without treating hypotheses as confirmed requirements.
+
+1. Enter direct feedback from tournament operation in `docs/FEEDBACK.md`.
+   Preserve the operator's words and distinguish verified behavior from
+   possible causes.
+2. Derive a feedback sheet from those observations. Record confirmed strengths,
+   observed friction, explicit non-goals, and prioritized actionable
+   improvements. Each action must be concrete enough to become a separate task.
+3. Handle each selected priority as one normal task in `docs/workflow/tasks/`,
+   using the mandatory task lifecycle and shared CI gates.
+4. Record each task's outcome in the active feedback sheet: what changed, what
+   was measured, links to the task artifact, and any unresolved or deliberately
+   deferred question.
+5. When the selected priorities are complete or explicitly deferred, add a
+   cycle-closure section and archive the sheet as
+   `docs/workflow/archive/YYYY-MM-DD_short-title.md`.
+6. Start the next cycle with a new `docs/FEEDBACK.md`. The dated archive remains
+   the permanent quality artifact; do not overwrite or edit it for later
+   events.
+
+The archive is not another backlog. Tasks and active work remain governed only
+by `tasks/` and `done/`; the feedback archive preserves product learning and
+the evidence trail from observations to shipped changes.
 
 ## Mandatory Task Template
 
