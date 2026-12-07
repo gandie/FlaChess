@@ -187,7 +187,7 @@ function gameEditor(context, round, game) {
           return false;
         }
         const [whiteScore, blackScore] = scores;
-        await api.patch(
+        const updatedGame = await api.patch(
           `/api/games/${game.id}`,
           {
             white_score: whiteScore,
@@ -201,7 +201,8 @@ function gameEditor(context, round, game) {
           },
           { signal: context.signal },
         );
-        await context.refreshAfterResult(round.id, game.id);
+        Object.assign(game, updatedGame);
+        await context.refreshAfterResult(round.id, context.operation);
       },
     }),
   );
@@ -886,7 +887,7 @@ export function sectionOperationView({
   const result = element("div", { className: "result-slot" });
   root.append(result);
 
-  function render(operation, workspace, signal) {
+  function render(operation, workspace, signal, resultUpdate = null) {
     const activeRound =
       operation.rounds.find(
         (round) => String(round.id) === String(roundId),
@@ -898,15 +899,19 @@ export function sectionOperationView({
         operation.tournament_lifecycle === "active" &&
         operation.lifecycle === "active",
       refresh: () => load(signal),
-      refreshAfterResult: async (changedRoundId) => {
-        const refreshed = await fetchOperation(signal);
-        const changedRound = refreshed.rounds.find(
+      refreshAfterResult: async (
+        changedRoundId,
+        updatedOperation = null,
+      ) => {
+        const refreshedOperation = updatedOperation ?? (await fetchOperation(signal));
+        const changedRound = refreshedOperation.rounds.find(
           (round) => String(round.id) === String(changedRoundId),
         );
         let standingsError = null;
+        let standings;
         if (changedRound) {
           try {
-            await recomputeStandings({
+            standings = await recomputeStandings({
               sectionId,
               roundId: changedRound.id,
               signal,
@@ -917,7 +922,10 @@ export function sectionOperationView({
             }
           }
         }
-        render(refreshed, workspace, signal);
+        render(refreshedOperation, workspace, signal, {
+          roundId: changedRound?.id,
+          standings,
+        });
         if (standingsError) {
           result.prepend(
             status(
@@ -1015,6 +1023,10 @@ export function sectionOperationView({
           operation,
           round: activeRound,
           signal,
+          initialStandings:
+            String(resultUpdate?.roundId) === String(activeRound.id)
+              ? resultUpdate?.standings
+              : undefined,
         }),
       );
       if (

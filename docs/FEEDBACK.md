@@ -92,6 +92,46 @@ Actions:
 7. Prevent ambiguous duplicate submission while the original request is
    pending.
 
+#### Result-entry measurement (2026-12-07)
+
+Method: a Python Playwright E2E scenario created a two-player automated Swiss
+section, saved one normal game result, and measured all application API traffic
+until the recomputed standings table was visible. Request and response sizes
+are uncompressed JSON body bytes observed by Chromium; they exclude headers,
+TLS overhead, and static assets. Elapsed time is local HTTPS wall time and is
+not a simulation of weak internet.
+
+| Profile | State | Requests | Request body | Response body | Elapsed |
+| --- | --- | ---: | ---: | ---: | ---: |
+| No avatars | Before | 4 | 148 B | 2,291 B | 157.7 ms |
+| No avatars | After | 2 | 148 B | 640 B | 128.1 ms |
+| Tiny 1x1 avatars present | Before | 4 | 151 B | 6,179 B | 147.9 ms |
+| Tiny 1x1 avatars present | After | 2 | 151 B | 640 B | 128.6 ms |
+
+Before the change, one save performed:
+
+1. `PATCH /api/games/{id}`;
+2. `GET /api/tournament-sections/{id}/operation`;
+3. `POST /api/tournament-sections/{id}/standings/recompute`;
+4. `GET /api/tournament-sections/{id}/standings`.
+
+The operation reload was 1,244 B without avatars and 5,132 B with two tiny
+avatars. The standings reload duplicated the 407 B recompute response. Those
+two reads were the removable network work:
+
+- the save response already contains the complete updated game, so the browser
+  merges it into the existing operation state;
+- the recompute response already contains the directly affected standings, so
+  the rendered standings use that response instead of fetching the same
+  snapshot again.
+
+The measured save now has two requests: the result write and the transactional
+standings recompute. That removes 50% of requests, 72% of response bytes without
+avatars, and 90% with the small avatar fixture. The existing result-write and
+standings transactions remain separate, so a successful save followed by a
+failed recomputation is still reported explicitly. This baseline does not prove
+interrupted-request retry safety; that remains a separate reliability question.
+
 Planning checks:
 
 - How many requests does a normal result save require?

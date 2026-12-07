@@ -249,7 +249,11 @@ class PairingOperatorUIContractTests(unittest.TestCase):
         self.assertIn("generated.round_id", operations)
         self.assertIn("focusResultEntry(activeRound)", operations)
         self.assertIn("/api/games/${game.id}", operations)
-        self.assertIn("refreshAfterResult(round.id, game.id)", operations)
+        self.assertIn("Object.assign(game, updatedGame)", operations)
+        self.assertIn(
+            "refreshAfterResult(round.id, context.operation)",
+            operations,
+        )
         self.assertIn("recomputeStandings({", operations)
         self.assertIn("roundIsComplete(latestRound)", operations)
         self.assertIn("previewButton.disabled = !previewReady", operations)

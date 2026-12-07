@@ -1,5 +1,27 @@
 ## 2026-12-07
 
+- **[T101 - Measure Result Entry Network Work](../done/T101_measure_result_entry_network.md):**
+  Measured a real browser result save before and after optimization and
+  preserved the method and findings in the feedback record. Removed the full
+  section-operation reload by merging the PATCH response into client state and
+  removed the duplicate standings GET by rendering the recompute response.
+  Normal saves now make 2 API requests instead of 4, with response bodies reduced
+  from 2,291 B to 640 B without avatars and from 6,179 B to 640 B with the tiny
+  avatar fixture. Added a Playwright regression measurement that fails if extra
+  operation or standings GETs return.
+  - Files: `app/static/operations.js`, `app/static/standings.js`,
+    `tests/e2e/test_operation_workflows.py`,
+    `tests/test_pairing_operator_journey.py`, `docs/FEEDBACK.md`,
+    `docs/workflow/done/T101_measure_result_entry_network.md`, and this
+    changelog.
+  - Validation: focused result-entry E2E measurement passed; markdown
+    boundaries passed with 2 tests; frontend passed Biome; unit passed strict
+    typing and all 287 tests at 93.58% branch coverage; E2E passed migration,
+    drift, readiness, and all 15 Chromium scenarios.
+  - Residual risk: elapsed times are local HTTPS observations rather than a
+    weak-network simulation; interrupted-save retry and ambiguous-delivery
+    recovery remain unmeasured.
+
 - **[T100 - Capture First Tournament Feedback](../done/T100_capture_first_tournament_feedback.md):**
   Captured observations from the first live Fla Chess tournament in a
   planning-oriented feedback document. Separated confirmed strengths from

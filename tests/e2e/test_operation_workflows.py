@@ -1,15 +1,22 @@
 from __future__ import annotations
 
+import json
 import re
+from time import perf_counter
 from uuid import uuid4
 
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Locator, Page, Response, expect
 
 from conftest import E2eRecords
 from test_crud_workflows import create_player
 
 pytestmark = pytest.mark.e2e
+AVATAR = (
+    "data:image/png;base64,"
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AA"
+    "QUBAScY42YAAAAASUVORK5CYII="
+)
 
 
 def create_draft_tournament(
@@ -106,25 +113,89 @@ def configure_section(
     )
 
 
+def measure_result_save(
+    app_page: Page,
+    game: Locator,
+) -> dict[str, object]:
+    responses = []
+
+    def capture_response(response: Response) -> None:
+        if (
+            "/api/games/" in response.url
+            or response.url.endswith("/operation")
+            or "/standings" in response.url
+        ):
+            responses.append(response)
+
+    app_page.on("response", capture_response)
+    started_at = perf_counter()
+    try:
+        with (
+            app_page.expect_response(
+                lambda response: (
+                    response.request.method == "PATCH" and "/api/games/" in response.url
+                ),
+            ),
+            app_page.expect_response(
+                lambda response: (
+                    response.request.method == "POST"
+                    and "/standings/recompute?through_round_id=" in response.url
+                ),
+            ),
+        ):
+            game.get_by_role("button", name="Save game result").click()
+        expect(
+            app_page.get_by_role("table", name="Standings through round 1"),
+        ).to_be_visible()
+    finally:
+        app_page.remove_listener("response", capture_response)
+    elapsed_ms = (perf_counter() - started_at) * 1_000
+    requests = [
+        (response.request.method, response.url.split("/api/", 1)[1])
+        for response in responses
+    ]
+    assert [method for method, _ in requests] == ["PATCH", "POST"], requests
+    return {
+        "request_count": len(responses),
+        "elapsed_ms": round(elapsed_ms, 1),
+        "request_bytes": sum(
+            len((response.request.post_data or "").encode()) for response in responses
+        ),
+        "response_bytes": sum(len(response.body()) for response in responses),
+        "requests": [
+            {
+                "method": response.request.method,
+                "path": response.url.split("/api/", 1)[1],
+                "request_bytes": len(
+                    (response.request.post_data or "").encode(),
+                ),
+                "response_bytes": len(response.body()),
+            }
+            for response in responses
+        ],
+    }
+
+
 def test_automated_round_completes_tournament_circle_and_public_display(
     app_page: Page,
     base_url: str,
     e2e_records: E2eRecords,
 ) -> None:
     suffix = uuid4().hex[:8]
-    players = [
+    player_names = [
         f"E2E Operation A {suffix}",
         f"E2E Operation B {suffix}",
     ]
-    for player in players:
-        create_player(e2e_records, player)
+    player_ids = [
+        create_player(e2e_records, player_name) for player_name in player_names
+    ]
     tournament_name = f"E2E Full Tournament {suffix}"
     tournament_id = create_draft_tournament(
         app_page,
         e2e_records,
         tournament_name,
     )
-    configure_section(app_page, players, planned_rounds=1)
+    configure_section(app_page, player_names, planned_rounds=1)
 
     with app_page.expect_response(
         lambda response: (
@@ -179,12 +250,7 @@ def test_automated_round_completes_tournament_circle_and_public_display(
     expect(game).to_have_attribute("data-result-state", "incomplete")
     game.get_by_label("Result", exact=True).select_option("1:0")
     game.get_by_label("Comment").fill("Decisive game from the E2E workflow.")
-    with app_page.expect_response(
-        lambda response: (
-            response.request.method == "PATCH" and "/api/games/" in response.url
-        ),
-    ):
-        game.get_by_role("button", name="Save game result").click()
+    without_avatars = measure_result_save(app_page, game)
     expect(app_page.locator(".game-record")).to_have_attribute(
         "data-result-state",
         "recorded",
@@ -197,6 +263,22 @@ def test_automated_round_completes_tournament_circle_and_public_display(
             "row",
         ),
     ).to_have_count(3)
+    for player_id in player_ids:
+        response = e2e_records.request.patch(
+            f"{base_url}/api/players/{player_id}",
+            data={"avatar": AVATAR},
+        )
+        assert response.ok, f"Avatar update failed: {response.status} {response.text()}"
+    with_avatars = measure_result_save(app_page, app_page.locator(".game-record"))
+    print(
+        json.dumps(
+            {
+                "result_entry_without_avatars": without_avatars,
+                "result_entry_with_avatars": with_avatars,
+            },
+            indent=2,
+        ),
+    )
 
     with app_page.expect_response(
         lambda response: (
@@ -237,7 +319,7 @@ def test_automated_round_completes_tournament_circle_and_public_display(
     expect(app_page.get_by_text("The boards are closed.", exact=True)).to_be_visible()
     expect(app_page.get_by_role("button", name="Auto-refresh on")).to_be_visible()
     expect(app_page.get_by_role("button", name="Refresh display")).to_be_visible()
-    for player in players:
+    for player in player_names:
         expect(app_page.get_by_text(player, exact=True).first).to_be_visible()
 
 

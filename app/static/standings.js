@@ -102,7 +102,12 @@ export async function recomputeStandings({ sectionId, roundId, signal }) {
   );
 }
 
-export function standingsReview({ operation, round, signal }) {
+export function standingsReview({
+  operation,
+  round,
+  signal,
+  initialStandings,
+}) {
   const card = element("section", { className: "card standings-card" });
   const isFinal =
     operation.tournament_lifecycle === "finished" ||
@@ -138,6 +143,18 @@ export function standingsReview({ operation, round, signal }) {
   const result = element("div", { className: "result-slot" });
   card.append(heading, snapshot, result);
 
+  function showStandings(standings) {
+    if (!standings.length) {
+      result.replaceChildren(
+        status("No standings snapshot exists for this round yet.", "warning"),
+      );
+      snapshot.textContent = "";
+      return;
+    }
+    result.replaceChildren(standingsTable(operation, standings, round));
+    snapshot.textContent = `Snapshot: ${snapshotTime(standings)}`;
+  }
+
   async function load() {
     result.replaceChildren(status("Loading standings\u2026"));
     try {
@@ -145,15 +162,7 @@ export function standingsReview({ operation, round, signal }) {
         `/api/tournament-sections/${operation.id}/standings?through_round_id=${round.id}`,
         { signal },
       );
-      if (!standings.length) {
-        result.replaceChildren(
-          status("No standings snapshot exists for this round yet.", "warning"),
-        );
-        snapshot.textContent = "";
-        return;
-      }
-      result.replaceChildren(standingsTable(operation, standings, round));
-      snapshot.textContent = `Snapshot: ${snapshotTime(standings)}`;
+      showStandings(standings);
     } catch (error) {
       if (error?.name !== "AbortError") {
         result.replaceChildren(status(errorSummary(error), "error"));
@@ -168,12 +177,12 @@ export function standingsReview({ operation, round, signal }) {
         void pendingAction(recomputeButton, async () => {
           result.replaceChildren(status("Recomputing standings\u2026"));
           try {
-            await recomputeStandings({
+            const standings = await recomputeStandings({
               sectionId: operation.id,
               roundId: round.id,
               signal,
             });
-            await load();
+            showStandings(standings);
           } catch (error) {
             if (error?.name !== "AbortError") {
               result.replaceChildren(status(errorSummary(error), "error"));
@@ -184,6 +193,10 @@ export function standingsReview({ operation, round, signal }) {
       { signal },
     );
   }
-  void load();
+  if (initialStandings === undefined) {
+    void load();
+  } else {
+    showStandings(initialStandings);
+  }
   return card;
 }
