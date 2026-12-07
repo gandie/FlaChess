@@ -256,9 +256,6 @@ async function renderFlyer(
     context.fillStyle = COLORS.porcelain;
     context.font = '700 62px "Palatino Linotype", Georgia, serif';
     context.fillText("Your move.", 322, footerY + 142);
-    context.font = '400 24px "Aptos", "Segoe UI", sans-serif';
-    context.fillStyle = COLORS.scorecard;
-    context.fillText("Meet us over the board.", 322, footerY + 184);
   }
 }
 
