@@ -37,6 +37,7 @@ async def operation_participants(
     result = await session.execute(
         select(
             SectionParticipant.id,
+            Player.id.label("player_id"),
             Player.name.label("player_name"),
             Player.avatar.label("player_avatar"),
             SectionParticipant.rating,
@@ -99,9 +100,11 @@ async def operation_games(
             Game.id,
             Game.round_id,
             Game.white_participant_id,
+            white_player.id.label("white_player_id"),
             white_player.name.label("white_player_name"),
             white_player.avatar.label("white_player_avatar"),
             Game.black_participant_id,
+            black_player.id.label("black_player_id"),
             black_player.name.label("black_player_name"),
             black_player.avatar.label("black_player_avatar"),
             Game.white_score,
@@ -142,6 +145,7 @@ async def operation_records(
             RoundParticipant.id,
             RoundParticipant.round_id,
             RoundParticipant.participant_id,
+            Player.id.label("player_id"),
             Player.name.label("player_name"),
             Player.avatar.label("player_avatar"),
             RoundParticipant.participation_type,

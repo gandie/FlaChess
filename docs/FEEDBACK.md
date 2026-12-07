@@ -155,6 +155,36 @@ Actions:
 6. Preserve privacy and access expectations when choosing an image storage
    design.
 
+#### Avatar inventory and cacheable delivery (2026-12-07)
+
+Avatar storage remains the existing normalized PNG Base64 data URI in the
+player database row. Base64 is now confined to upload requests and storage; it
+is not copied into normal player or tournament JSON responses.
+
+| API surface | Previous avatar field | Current behavior |
+| --- | --- | --- |
+| Player CRUD and player summaries | `avatar` | Content-versioned avatar URL |
+| Tournament participants | `player_avatar` | Content-versioned avatar URL |
+| Workspace participants and section members | `player_avatar` | Same player URL |
+| Section operation members, games, and records | `player_avatar`, `white_player_avatar`, `black_player_avatar` | Player-specific URLs |
+| Standings | No embedded avatar; uses operation members | Existing player URL |
+| Display | Uses workspace and operation data | Existing player URL |
+
+`GET /api/players/{id}/avatar/{content-hash}` returns only the image bytes. The
+content hash is derived from the normalized image, so replacing or removing an
+avatar produces a different URL (or no URL). Exact versions are returned with:
+
+- `Cache-Control: public, max-age=31536000, immutable`;
+- an ETag containing the same content hash;
+- HTTP 304 for a matching `If-None-Match` request;
+- HTTP 404 for a stale or unknown version.
+
+The browser and HTTP layer can therefore cache immutable image versions without
+a stale-avatar period after an edit. Uploads stay at 5 MB or smaller and server
+normalization remains unchanged. This design does not require file storage,
+object storage, or a service worker, and it preserves the existing public
+visibility of player images.
+
 Planning checks:
 
 - How much of the current operation payload is avatar data?

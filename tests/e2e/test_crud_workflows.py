@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import base64
+from io import BytesIO
 from uuid import uuid4
 
 import pytest
+from PIL import Image
 from playwright.sync_api import Page, expect
 
 from conftest import E2eRecords
@@ -83,11 +85,25 @@ def test_player_create_edit_avatar_and_delete(
     ) as response_info:
         create_form.get_by_role("button", name="Create player").click()
     assert response_info.value.ok
+    created_response = response_info.value.json()
+    assert created_response["avatar"].startswith("/api/players/")
+    assert not created_response["avatar"].startswith("data:")
     players = app_page.request.get(f"{base_url}/api/player-summaries").json()
-    player_id = e2e_records.track_player(
-        int(
-            next(player["id"] for player in players if player["name"] == original_name),
-        ),
+    created_player = next(
+        player for player in players if player["name"] == original_name
+    )
+    player_id = e2e_records.track_player(int(created_player["id"]))
+    original_avatar_url = created_player["avatar"]
+    assert (
+        app_page.request.get(f"{base_url}/api/players/{player_id}").json()["avatar"]
+        == original_avatar_url
+    )
+    assert original_avatar_url.startswith(f"/api/players/{player_id}/avatar/")
+    assert not original_avatar_url.startswith("data:")
+    original_avatar = app_page.request.get(f"{base_url}{original_avatar_url}")
+    assert original_avatar.ok
+    assert original_avatar.headers["cache-control"] == (
+        "public, max-age=31536000, immutable"
     )
 
     player_row = (
@@ -103,6 +119,15 @@ def test_player_create_edit_avatar_and_delete(
 
     edit_form = app_page.get_by_test_id("player-edit-form")
     edit_form.get_by_label("Player name").fill(updated_name)
+    replacement = BytesIO()
+    Image.new("RGBA", (2, 2), (24, 112, 80, 255)).save(replacement, format="PNG")
+    edit_form.get_by_label("Avatar").set_input_files(
+        {
+            "name": "replacement.png",
+            "mimeType": "image/png",
+            "buffer": replacement.getvalue(),
+        },
+    )
     with app_page.expect_response(
         lambda response: (
             response.request.method == "PATCH"
@@ -117,6 +142,14 @@ def test_player_create_edit_avatar_and_delete(
             has_text=updated_name,
         ),
     ).to_be_visible()
+    updated_players = app_page.request.get(
+        f"{base_url}/api/player-summaries",
+    ).json()
+    updated_player = next(
+        player for player in updated_players if player["name"] == updated_name
+    )
+    assert updated_player["avatar"] != original_avatar_url
+    assert not app_page.request.get(f"{base_url}{original_avatar_url}").ok
 
     deleted = app_page.request.delete(f"{base_url}/api/players/{player_id}")
     assert deleted.ok

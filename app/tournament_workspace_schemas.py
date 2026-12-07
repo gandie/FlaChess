@@ -1,12 +1,13 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationInfo, field_validator
 
 from app.models import (
     SectionLifecycle,
     TournamentLifecycle,
     TournamentPhaseFormat,
 )
+from app.player_avatars import avatar_url
 
 
 class WorkspaceParticipant(BaseModel):
@@ -16,6 +17,15 @@ class WorkspaceParticipant(BaseModel):
     player_avatar: str | None = None
 
     model_config = {"from_attributes": True}
+
+    @field_validator("player_avatar")
+    @classmethod
+    def render_avatar_url(
+        cls,
+        value: str | None,
+        info: ValidationInfo,
+    ) -> str | None:
+        return avatar_url(info.data["player_id"], value)
 
 
 class WorkspaceSectionParticipant(BaseModel):
@@ -33,6 +43,15 @@ class WorkspaceSectionParticipant(BaseModel):
     is_withdrawn: bool
 
     model_config = {"from_attributes": True}
+
+    @field_validator("player_avatar")
+    @classmethod
+    def render_avatar_url(
+        cls,
+        value: str | None,
+        info: ValidationInfo,
+    ) -> str | None:
+        return avatar_url(info.data["player_id"], value)
 
 
 class WorkspaceTiebreak(BaseModel):

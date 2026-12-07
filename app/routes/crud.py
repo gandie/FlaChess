@@ -1,7 +1,9 @@
 from enum import Enum
+from functools import wraps
+from typing import Any, Awaitable, Callable
 
 from fastapi import APIRouter
-from fastcrud import crud_router
+from fastcrud import EndpointCreator, crud_router
 
 from app.database import get_session
 from app.models import (
@@ -39,8 +41,21 @@ from app.schemas import (
     TournamentSectionUpdate,
     TournamentUpdate,
 )
+from app.player_schemas import PlayerResponse
 
 router = APIRouter()
+
+
+class PlayerEndpointCreator(EndpointCreator):
+    def _create_item(self) -> Callable[..., Awaitable[PlayerResponse]]:
+        create_item = super()._create_item()
+
+        @wraps(create_item)
+        async def endpoint(*args: Any, **kwargs: Any) -> PlayerResponse:
+            created = await create_item(*args, **kwargs)
+            return PlayerResponse.model_validate(created)
+
+        return endpoint
 
 
 def _include_crud(
@@ -52,6 +67,7 @@ def _include_crud(
     tags: list[str | Enum],
     deleted_methods: list[str] | None = None,
     select_schema: type | None = None,
+    endpoint_creator: type[EndpointCreator] = EndpointCreator,
 ) -> None:
     router.include_router(
         crud_router(
@@ -63,6 +79,7 @@ def _include_crud(
             tags=tags,
             deleted_methods=deleted_methods,
             select_schema=select_schema,
+            endpoint_creator=endpoint_creator,
         ),
     )
 
@@ -73,6 +90,8 @@ _include_crud(
     update_schema=PlayerUpdate,
     path="/players",
     tags=["Players"],
+    select_schema=PlayerResponse,
+    endpoint_creator=PlayerEndpointCreator,
 )
 _include_crud(
     model=Tournament,

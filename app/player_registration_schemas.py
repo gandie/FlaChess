@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationInfo, field_validator
+
+from app.player_avatars import avatar_url
 
 
 class PlayerSummary(BaseModel):
@@ -7,6 +9,15 @@ class PlayerSummary(BaseModel):
     avatar: str | None = None
 
     model_config = {"from_attributes": True}
+
+    @field_validator("avatar")
+    @classmethod
+    def render_avatar_url(
+        cls,
+        value: str | None,
+        info: ValidationInfo,
+    ) -> str | None:
+        return avatar_url(info.data["id"], value)
 
 
 class TournamentParticipantRegistration(BaseModel):
@@ -20,3 +31,12 @@ class TournamentParticipantSummary(BaseModel):
     player_avatar: str | None = None
 
     model_config = {"from_attributes": True}
+
+    @field_validator("player_avatar")
+    @classmethod
+    def render_avatar_url(
+        cls,
+        value: str | None,
+        info: ValidationInfo,
+    ) -> str | None:
+        return avatar_url(info.data["player_id"], value)

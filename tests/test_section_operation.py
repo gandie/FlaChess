@@ -56,7 +56,11 @@ def named_operation_session() -> OperationSession:
         planned_round_count=5,
     )
     participant = SimpleNamespace(
-        id=20, player_name="Nora", player_avatar=AVATAR, rating=1800
+        id=20,
+        player_id=4,
+        player_name="Nora",
+        player_avatar=AVATAR,
+        rating=1800,
     )
     round_ = SimpleNamespace(id=30, number=1)
     tiebreak = SimpleNamespace(
@@ -84,9 +88,11 @@ def named_operation_game() -> SimpleNamespace:
         id=40,
         round_id=30,
         white_participant_id=20,
+        white_player_id=4,
         white_player_name="Nora",
         white_player_avatar=AVATAR,
         black_participant_id=21,
+        black_player_id=5,
         black_player_name="Jules",
         white_score=Decimal("1"),
         black_score=Decimal("0"),
@@ -101,6 +107,7 @@ def named_operation_record() -> SimpleNamespace:
         id=50,
         round_id=30,
         participant_id=22,
+        player_id=6,
         player_name="Mika",
         participation_type=ParticipationType.BYE,
         score_awarded=Decimal("1"),
@@ -148,14 +155,20 @@ class SectionOperationRouteTests(unittest.TestCase):
         self.assertEqual(payload["participants"][0]["player_name"], "Nora")
         self.assertEqual(
             payload["participants"][0]["player_avatar"],
-            "data:image/png;base64,AAAA",
+            (
+                "/api/players/4/avatar/"
+                "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+            ),
         )
         self.assertEqual(payload["tiebreaks"][0]["code"], "buchholz_cut_1")
         self.assertEqual(payload["rounds"][0]["number"], 1)
         self.assertEqual(payload["rounds"][0]["games"][0]["black_player_name"], "Jules")
         self.assertEqual(
             payload["rounds"][0]["games"][0]["white_player_avatar"],
-            "data:image/png;base64,AAAA",
+            (
+                "/api/players/4/avatar/"
+                "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+            ),
         )
         self.assertEqual(
             payload["rounds"][0]["records"][0]["participation_type"], "bye"

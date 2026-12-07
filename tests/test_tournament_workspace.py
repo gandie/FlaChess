@@ -137,7 +137,11 @@ class TournamentWorkspaceRouteTests(unittest.TestCase):
         self.assertEqual(payload["name"], "Club Open")
         self.assertEqual(payload["participants"][0]["player_name"], "Nora")
         self.assertEqual(
-            payload["participants"][0]["player_avatar"], "data:image/png;base64,AAAA"
+            payload["participants"][0]["player_avatar"],
+            (
+                "/api/players/4/avatar/"
+                "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+            ),
         )
         open_section = payload["phases"][0]["sections"][0]
         self.assertEqual(open_section["participants"][0]["rating"], 1800)
@@ -153,7 +157,10 @@ class TournamentWorkspaceRouteTests(unittest.TestCase):
     def assert_workspace_member(self, member: dict[str, object]) -> None:
         self.assertEqual(
             member["player_avatar"],
-            "data:image/png;base64,AAAA",
+            (
+                "/api/players/4/avatar/"
+                "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+            ),
         )
         self.assertEqual(member["source_section_name"], "Preliminary")
         self.assertEqual(member["source_rank"], 2)

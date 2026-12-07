@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,6 +10,7 @@ from app.models import (
     TournamentLifecycle,
     TournamentParticipant,
 )
+from app.player_avatars import avatar_version, decode_avatar
 from app.player_registration_schemas import (
     PlayerSummary,
     TournamentParticipantRegistration,
@@ -17,6 +18,40 @@ from app.player_registration_schemas import (
 )
 
 router = APIRouter()
+
+
+@router.get(
+    "/players/{player_id}/avatar/{version}",
+    response_class=Response,
+    tags=["Players"],
+)
+async def get_player_avatar(
+    player_id: int,
+    version: str,
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    player = await session.get(Player, player_id)
+    if player is None or player.avatar is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Player avatar not found",
+        )
+    current_version = avatar_version(player.avatar)
+    if version != current_version:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Player avatar version not found",
+        )
+    etag = f'"{current_version}"'
+    headers = {
+        "cache-control": "public, max-age=31536000, immutable",
+        "etag": etag,
+    }
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
+    media_type, image_bytes = decode_avatar(player.avatar)
+    return Response(content=image_bytes, media_type=media_type, headers=headers)
 
 
 @router.get(

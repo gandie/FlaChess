@@ -1,5 +1,6 @@
 import base64
 from binascii import Error as Base64Error
+from hashlib import sha256
 from io import BytesIO
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -10,25 +11,42 @@ SUPPORTED_AVATAR_FORMATS = {"JPEG", "PNG", "WEBP"}
 SUPPORTED_AVATAR_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
 
-def normalize_avatar(avatar: str | None) -> str | None:
-    if avatar is None:
-        return None
+def decode_avatar(avatar: str) -> tuple[str, bytes]:
     try:
         header, encoded = avatar.split(",", 1)
     except ValueError as error:
         raise ValueError("avatar must be a Base64 image data URI") from error
     metadata, separator, encoding = header.partition(";")
+    media_type = metadata.removeprefix("data:")
     if (
         not metadata.startswith("data:")
         or separator != ";"
         or encoding.lower() != "base64"
-        or metadata.removeprefix("data:") not in SUPPORTED_AVATAR_TYPES
+        or media_type not in SUPPORTED_AVATAR_TYPES
     ):
         raise ValueError("avatar must be a PNG, JPEG, or WebP Base64 image")
     try:
         image_bytes = base64.b64decode(encoded, validate=True)
     except (Base64Error, ValueError) as error:
         raise ValueError("avatar contains invalid Base64 data") from error
+    return media_type, image_bytes
+
+
+def avatar_version(avatar: str) -> str:
+    _, image_bytes = decode_avatar(avatar)
+    return sha256(image_bytes).hexdigest()
+
+
+def avatar_url(player_id: int, avatar: str | None) -> str | None:
+    if avatar is None:
+        return None
+    return f"/api/players/{player_id}/avatar/{avatar_version(avatar)}"
+
+
+def normalize_avatar(avatar: str | None) -> str | None:
+    if avatar is None:
+        return None
+    _, image_bytes = decode_avatar(avatar)
     if not image_bytes:
         raise ValueError("avatar image cannot be empty")
     if len(image_bytes) > AVATAR_MAX_INPUT_BYTES:

@@ -1,5 +1,31 @@
 ## 2026-12-07
 
+- **[T102 - Cache Player Avatars](../done/T102_cache_player_avatars.md):**
+  Replaced repeated Base64 avatar data in player, registration, workspace,
+  operation, standings-support, and display JSON contracts with
+  content-versioned player image URLs. Added a public avatar endpoint backed by
+  the existing normalized database image, with immutable one-year caching,
+  ETags, conditional 304 responses, and stale-version rejection. Avatar updates
+  now change the URL while the old version becomes unavailable. Documented the
+  complete response inventory and preserved existing upload and privacy
+  behavior.
+  - Files: `app/player_avatars.py`, `app/player_schemas.py`,
+    `app/player_registration_schemas.py`, `app/section_operation_schemas.py`,
+    `app/tournament_workspace_schemas.py`, `app/routes/crud.py`,
+    `app/routes/player_registration.py`, `app/routes/section_operation.py`,
+    `tests/test_player_registration.py`, `tests/test_section_operation.py`,
+    `tests/test_tournament_workspace.py`,
+    `tests/e2e/test_crud_workflows.py`, `docs/FEEDBACK.md`,
+    `docs/workflow/done/T102_cache_player_avatars.md`, and this changelog.
+  - Validation: focused route suite passed 22 tests and focused avatar and
+    operation Chromium journeys passed; markdown boundaries passed; frontend
+    passed Biome; unit passed strict typing and all 289 tests at 93.50% branch
+    coverage; E2E passed migration, drift, readiness, and all 15 Chromium
+    scenarios.
+  - Residual risk: avatars remain database-backed Base64 values and therefore
+    still require application/database delivery; external object or file
+    storage is intentionally deferred.
+
 - **[T101 - Measure Result Entry Network Work](../done/T101_measure_result_entry_network.md):**
   Measured a real browser result save before and after optimization and
   preserved the method and findings in the feedback record. Removed the full

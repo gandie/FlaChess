@@ -116,10 +116,58 @@ class PlayerRegistrationRouteTests(unittest.TestCase):
                 {
                     "id": 4,
                     "name": "Nora",
-                    "avatar": "data:image/png;base64,AAAA",
+                    "avatar": (
+                        "/api/players/4/avatar/"
+                        "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+                    ),
                 },
             ],
         )
+
+    def test_player_avatar_is_content_addressed_and_cacheable(self) -> None:
+        player = Player(id=4, name="Nora")
+        player.avatar = "data:image/png;base64,AAAA"
+        self.use_session(RegistrationSession(player=player))
+        path = (
+            "/api/players/4/avatar/"
+            "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+        )
+
+        response = self.client.get(path)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b"\0\0\0")
+        self.assertEqual(response.headers["content-type"], "image/png")
+        self.assertEqual(
+            response.headers["cache-control"],
+            "public, max-age=31536000, immutable",
+        )
+        self.assertEqual(
+            response.headers["etag"],
+            '"709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"',
+        )
+
+        not_modified = self.client.get(
+            path,
+            headers={"If-None-Match": response.headers["etag"]},
+        )
+
+        self.assertEqual(not_modified.status_code, 304)
+        self.assertEqual(not_modified.content, b"")
+        self.assertEqual(
+            not_modified.headers["cache-control"],
+            response.headers["cache-control"],
+        )
+
+    def test_player_avatar_rejects_stale_content_version(self) -> None:
+        player = Player(id=4, name="Nora")
+        player.avatar = "data:image/png;base64,AAAA"
+        self.use_session(RegistrationSession(player=player))
+
+        response = self.client.get("/api/players/4/avatar/stale")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Player avatar version not found")
 
     def test_tournament_participants_include_player_names(self) -> None:
         tournament = Tournament(id=7, name="Winter Open")
@@ -147,7 +195,10 @@ class PlayerRegistrationRouteTests(unittest.TestCase):
                     "registration_id": 12,
                     "player_id": 4,
                     "player_name": "Nora",
-                    "player_avatar": "data:image/png;base64,AAAA",
+                    "player_avatar": (
+                        "/api/players/4/avatar/"
+                        "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+                    ),
                 },
             ],
         )
@@ -172,7 +223,10 @@ class PlayerRegistrationRouteTests(unittest.TestCase):
                 "registration_id": 11,
                 "player_id": 4,
                 "player_name": "Nora",
-                "player_avatar": "data:image/png;base64,AAAA",
+                "player_avatar": (
+                    "/api/players/4/avatar/"
+                    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+                ),
             },
         )
         self.assertTrue(session.committed)
