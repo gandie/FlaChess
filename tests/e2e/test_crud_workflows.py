@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 from io import BytesIO
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -208,6 +209,21 @@ def test_tournament_create_edit_and_delete(
     expect(app_page.get_by_test_id("tournament-overview-page")).to_contain_text(
         "No phases",
     )
+    flyer = app_page.get_by_test_id("tournament-flyer-card")
+    expect(flyer).to_be_visible()
+    flyer.get_by_label("Venue / contact line").fill(
+        "Chess Club Hall · 10 Main Street · entries@example.test",
+    )
+    flyer.get_by_role("button", name="Update flyer preview").click()
+    expect(flyer).to_contain_text("Flyer ready to download.")
+    with app_page.expect_download() as download_info:
+        flyer.get_by_role("button", name="Download flyer PNG").click()
+    assert download_info.value.suggested_filename.endswith("-flyer.png")
+    download_path = download_info.value.path()
+    assert download_path is not None
+    assert len(Path(download_path).read_bytes()) > 10_000
+    with Image.open(download_path) as flyer_image:
+        assert flyer_image.size == (1080, 1350)
     app_page.locator("summary").filter(
         has_text="Edit tournament metadata",
     ).click()

@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends
+from io import BytesIO
+
+import qrcode
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,6 +15,38 @@ from app.models import (
 from app.schemas import TournamentSummary
 
 router = APIRouter()
+
+
+@router.get(
+    "/tournaments/{tournament_id}/promotion-qr",
+    response_class=Response,
+    tags=["Tournaments"],
+)
+async def get_tournament_promotion_qr(
+    tournament_id: int,
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    tournament = await session.get(Tournament, tournament_id)
+    if tournament is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Tournament not found",
+        )
+    display_url = (
+        f"{str(request.base_url).rstrip('/')}/#/display/tournaments/{tournament_id}"
+    )
+    image = qrcode.make(display_url)
+    output = BytesIO()
+    image.save(output)
+    return Response(
+        content=output.getvalue(),
+        media_type="image/png",
+        headers={
+            "cache-control": "no-store",
+            "x-display-url": display_url,
+        },
+    )
 
 
 @router.get(

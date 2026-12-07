@@ -13,6 +13,7 @@ import {
   table,
 } from "./render.js";
 import { tournamentRegistrationCard } from "./players.js";
+import { tournamentFlyerCard } from "./promotion.js";
 import { tournamentStructureCards } from "./structure.js";
 
 function lifecycleBadge(lifecycle) {
@@ -682,6 +683,7 @@ export function tournamentOverviewView({ tournamentId }) {
     const sidebar = element("aside", { className: "workspace-sidebar" });
     sidebar.append(
       card,
+      tournamentFlyerCard(tournament, workspace, signal),
       tournamentRegistrationCard(tournament, signal, (options) =>
         loadTournament(signal, { preserveView: true, ...options }),
       ),

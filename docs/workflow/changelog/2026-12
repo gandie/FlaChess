@@ -1,5 +1,28 @@
 ## 2026-12-07
 
+- **[T107 - Generate Tournament Promotion Flyers](../done/T107_generate_tournament_flyers.md):**
+  Added a branded 1080x1350 PNG flyer generator directly to draft tournament
+  overviews. Operators can add a one-off venue/contact line, preview the flyer,
+  and download it without persisting promotional-only fields. The flyer uses
+  tournament metadata and configured formats, matches Fla Chess's charcoal,
+  porcelain, and brass identity, and includes an internally generated
+  event-specific QR pointing to the public display.
+  - Files: `app/routes/tournament_catalog.py`,
+    `app/static/promotion.js`, `app/static/tournaments.js`,
+    `app/static/styles/tournament.css`, `tests/test_tournament_catalog.py`,
+    `tests/test_tournament_flyer.py`,
+    `tests/e2e/test_crud_workflows.py`,
+    `docs/workflow/done/T107_generate_tournament_flyers.md`, and this
+    changelog.
+  - Validation: focused QR/canvas/download checks passed; frontend passed
+    Biome; unit passed strict typing and all 296 tests at 93.54% branch
+    coverage; E2E passed migration, drift, readiness, and all 15 Chromium
+    scenarios, including a downloaded 1080x1350 PNG assertion.
+  - Residual risk: flyer content is generated from the operator's current
+    browser host, so public reachability still depends on the deployment
+    hostname and network; PDF and multi-template output remain intentionally
+    deferred.
+
 - **[T106 - Archive Completed Feedback Cycle](../done/T106_archive_feedback_cycle.md):**
   Established the repeatable tournament-feedback process as part of working by
   book. Future cycles capture direct event observations in `docs/FEEDBACK.md`,

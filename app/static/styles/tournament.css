@@ -53,6 +53,40 @@
   overflow-wrap: anywhere;
 }
 
+.tournament-flyer-card {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tournament-flyer-card > label {
+  font-weight: 700;
+}
+
+.tournament-flyer-card > input {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  color: var(--ink);
+  background: var(--color-white);
+  border: 1px solid var(--line);
+  border-radius: 0.1rem;
+}
+
+.tournament-flyer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tournament-flyer-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0.35rem 0.35rem 0 var(--color-shadow-ink-card);
+}
+
 .tournament-desk {
   position: sticky;
   z-index: 4;

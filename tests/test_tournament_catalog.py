@@ -47,6 +47,14 @@ class CreateSession:
         tournament.lifecycle = TournamentLifecycle.DRAFT
 
 
+class PromotionSession:
+    def __init__(self, tournament: Tournament | None) -> None:
+        self.tournament = tournament
+
+    async def get(self, model: type, id: int) -> Tournament | None:
+        return self.tournament
+
+
 class TournamentCatalogRouteTests(unittest.TestCase):
     def setUp(self) -> None:
         self.client = TestClient(app)
@@ -127,6 +135,40 @@ class TournamentCatalogRouteTests(unittest.TestCase):
             ],
         )
         self.assertIsNotNone(session.statement)
+
+    def test_tournament_promotion_qr_uses_public_display_url(self) -> None:
+        session = PromotionSession(Tournament(id=7, name="Winter Open"))
+
+        async def override_session() -> AsyncIterator[PromotionSession]:
+            yield session
+
+        app.dependency_overrides[get_session] = override_session
+
+        response = self.client.get(
+            "/api/tournaments/7/promotion-qr",
+            headers={"host": "chess.example.test"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "image/png")
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertEqual(
+            response.headers["x-display-url"],
+            "http://chess.example.test/#/display/tournaments/7",
+        )
+        self.assertTrue(response.content.startswith(b"\x89PNG\r\n\x1a\n"))
+
+    def test_tournament_promotion_qr_returns_404_for_missing_event(self) -> None:
+        session = PromotionSession(None)
+
+        async def override_session() -> AsyncIterator[PromotionSession]:
+            yield session
+
+        app.dependency_overrides[get_session] = override_session
+
+        response = self.client.get("/api/tournaments/404/promotion-qr")
+
+        self.assertEqual(response.status_code, 404)
 
 
 if __name__ == "__main__":
