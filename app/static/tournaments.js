@@ -683,7 +683,7 @@ export function tournamentOverviewView({ tournamentId }) {
     const sidebar = element("aside", { className: "workspace-sidebar" });
     sidebar.append(
       card,
-      tournamentFlyerCard(tournament, workspace, signal),
+      tournamentFlyerCard(tournament, signal),
       tournamentRegistrationCard(tournament, signal, (options) =>
         loadTournament(signal, { preserveView: true, ...options }),
       ),

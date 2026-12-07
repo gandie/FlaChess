@@ -1,5 +1,31 @@
 ## 2026-12-07
 
+- **[T109 - Refine Tournament Flyer Design](../done/T109_refine_tournament_flyer_design.md):**
+  Reworked the tournament flyer from a generic event card into a stronger
+  Fla Chess poster: charcoal header, brass rule, visible chessboard grid,
+  knight-move path, oversized knight, restrained typography, and a clearer
+  event hierarchy. Removed phase information entirely. Added an operator
+  checkbox for public-display QR inclusion; disabling it produces a complete
+  no-URL closing composition rather than an empty QR area.
+  - Files: `app/static/promotion.js`, `app/static/tournaments.js`,
+    `app/static/styles/tournament.css`, `tests/test_tournament_flyer.py`,
+    `tests/e2e/test_crud_workflows.py`,
+    `docs/workflow/done/T109_refine_tournament_flyer_design.md`, and this
+    changelog.
+  - Validation: focused QR-on and QR-off flyer exports passed with exact
+    1080x1350 dimensions; frontend passed Biome; unit passed strict typing and
+    all 296 tests at 93.54% branch coverage; E2E passed migration, drift,
+    readiness, and all 15 Chromium scenarios.
+  - Residual risk: the canvas typography depends on fonts installed on the
+    operator system; fallback faces preserve layout, but exact glyph appearance
+    can vary across operating systems.
+    - Follow-up correction: visual review removed the disconnected knight-move
+      stroke, platform-dependent Unicode knight, and experimental watermark in
+      favor of the established left checkerboard rail and right brass
+      perforation rail from the existing Fla Chess page system. A later rendered
+      review fixed a full-height rail imbalance and made long display URLs wrap
+      inside the QR plate instead of clipping.
+
 - **[T108 - Design Fla Chess Local](../done/T108_design_local_desktop_app.md):**
   Added an actionable architecture chapter for a possible Tauri-wrapped
   operator-only desktop edition. Defined the first product boundary as the

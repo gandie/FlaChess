@@ -52,6 +52,24 @@ function drawTextBlock(context, text, x, y, maxWidth, lineHeight, maxLines = 4) 
   return y + lines.length * lineHeight;
 }
 
+function drawUrlBlock(context, value, x, y, maxWidth, lineHeight) {
+  const lines = [];
+  let line = "";
+  for (const character of value) {
+    const candidate = `${line}${character}`;
+    if (line && context.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = character;
+    } else {
+      line = candidate;
+    }
+  }
+  lines.push(line);
+  lines.slice(0, 2).forEach((valueLine, index) => {
+    context.fillText(valueLine, x, y + index * lineHeight);
+  });
+}
+
 function dateRange(tournament) {
   if (!tournament.starts_at) {
     return "DATE TO BE ANNOUNCED";
@@ -69,14 +87,6 @@ function dateRange(tournament) {
   )}`;
 }
 
-function formatLabel(format) {
-  return {
-    swiss: "Swiss",
-    round_robin: "Round robin",
-    knockout: "Knockout",
-  }[format] ?? format;
-}
-
 function displayUrl(tournament) {
   return `${window.location.origin}/#/display/tournaments/${tournament.id}`;
 }
@@ -89,10 +99,97 @@ function slug(value) {
     .replace(/^-|-$/g, "");
 }
 
-async function renderFlyer(canvas, tournament, workspace, venueContact) {
+function drawChessFrame(context) {
+  const boardWidth = 210;
+  const square = 52.5;
+  for (let row = 0; row < Math.ceil(HEIGHT / square); row += 1) {
+    for (let column = 0; column < 4; column += 1) {
+      const inHeader = row * square < 520;
+      context.fillStyle =
+        (row + column) % 2 === 0
+          ? inHeader
+            ? "rgba(248, 247, 243, 0.045)"
+            : "rgba(25, 28, 32, 0.045)"
+          : "rgba(214, 165, 75, 0.018)";
+      context.fillRect(
+        column * square,
+        row * square,
+        square,
+        square,
+      );
+    }
+  }
+
+  context.fillStyle = COLORS.brass;
+  context.fillRect(0, 0, WIDTH, 14);
+  context.fillRect(boardWidth, 0, 4, HEIGHT);
+  context.fillRect(WIDTH - 48, 0, 48, HEIGHT);
+  context.fillStyle = COLORS.scorecard;
+  for (let y = 0; y < HEIGHT; y += 58) {
+    context.fillRect(WIDTH - 36, y + 10, 24, 28);
+  }
+}
+
+function drawEventDetails(
+  context,
+  tournament,
+  venueContact,
+) {
+  const x = 280;
+  const width = 700;
+  context.fillStyle = COLORS.graphite;
+  context.font = '700 22px "Cascadia Mono", Consolas, monospace';
+  context.fillText("DATE & TIME", x, 600);
+  context.fillStyle = COLORS.charcoal;
+  context.font = '700 38px "Palatino Linotype", Georgia, serif';
+  const dateBottom = drawTextBlock(
+    context,
+    dateRange(tournament),
+    x,
+    652,
+    width,
+    46,
+    2,
+  );
+
+  let y = dateBottom + 42;
+  if (tournament.time_control) {
+    context.fillStyle = COLORS.graphite;
+    context.font = '700 22px "Cascadia Mono", Consolas, monospace';
+    context.fillText("TIME CONTROL", x, y);
+    context.fillStyle = COLORS.charcoal;
+    context.font = '700 34px "Aptos", "Segoe UI", sans-serif';
+    context.fillText(tournament.time_control, x, y + 44);
+    y += 105;
+  }
+
+  if (venueContact.trim()) {
+    context.fillStyle = COLORS.graphite;
+    context.font = '700 22px "Cascadia Mono", Consolas, monospace';
+    context.fillText("VENUE / CONTACT", x, y);
+    context.fillStyle = COLORS.charcoal;
+    context.font = '700 34px "Aptos", "Segoe UI", sans-serif';
+    y = drawTextBlock(context, venueContact, x, y + 48, width, 42, 2) + 25;
+  }
+
+  if (tournament.description) {
+    context.fillStyle = COLORS.silver;
+    context.font = '400 29px "Aptos", "Segoe UI", sans-serif';
+    drawTextBlock(context, tournament.description, x, y + 28, width, 38, 3);
+  }
+}
+
+async function renderFlyer(
+  canvas,
+  tournament,
+  venueContact,
+  includeDisplayQr,
+) {
   const [icon, qr] = await Promise.all([
     loadImage("/static/fla_chess_icon.png"),
-    loadImage(`/api/tournaments/${tournament.id}/promotion-qr`),
+    includeDisplayQr
+      ? loadImage(`/api/tournaments/${tournament.id}/promotion-qr`)
+      : Promise.resolve(null),
   ]);
   await document.fonts.ready;
 
@@ -104,85 +201,68 @@ async function renderFlyer(canvas, tournament, workspace, venueContact) {
   context.fillStyle = COLORS.scorecard;
   context.fillRect(0, 0, WIDTH, HEIGHT);
   context.fillStyle = COLORS.charcoal;
-  context.fillRect(0, 0, WIDTH, 430);
-  context.fillStyle = COLORS.brass;
-  context.fillRect(0, 0, WIDTH, 18);
+  context.fillRect(0, 0, WIDTH, 520);
+  context.fillStyle = COLORS.scorecard;
+  context.fillRect(0, 520, WIDTH, HEIGHT - 520);
+  drawChessFrame(context);
 
-  context.drawImage(icon, 72, 70, 112, 112);
+  context.drawImage(icon, 280, 70, 104, 104);
   context.fillStyle = COLORS.porcelain;
-  context.font = '700 30px "Cascadia Mono", Consolas, monospace';
-  context.fillText("FLA CHESS · TOURNAMENT", 220, 112);
+  context.font = '700 25px "Cascadia Mono", Consolas, monospace';
+  context.fillText("FLA CHESS", 418, 108);
   context.fillStyle = COLORS.brass;
-  context.font = '700 23px "Cascadia Mono", Consolas, monospace';
-  context.fillText("OPEN FOR PLAYERS", 220, 158);
+  context.font = '700 20px "Cascadia Mono", Consolas, monospace';
+  context.fillText("OPEN TOURNAMENT", 418, 145);
 
   context.fillStyle = COLORS.porcelain;
-  context.font = '700 74px "Palatino Linotype", Georgia, serif';
-  drawTextBlock(context, tournament.name, 72, 250, 936, 86, 3);
+  context.font = '700 72px "Palatino Linotype", Georgia, serif';
+  drawTextBlock(context, tournament.name, 280, 260, 700, 80, 3);
+  drawEventDetails(context, tournament, venueContact);
 
-  context.fillStyle = COLORS.graphite;
-  context.font = '700 22px "Cascadia Mono", Consolas, monospace';
-  context.fillText("DATE & TIME", 72, 500);
+  const footerY = 1080;
   context.fillStyle = COLORS.charcoal;
-  context.font = '700 38px "Palatino Linotype", Georgia, serif';
-  const dateBottom = drawTextBlock(
-    context,
-    dateRange(tournament),
-    72,
-    552,
-    936,
-    46,
-    2,
-  );
+  context.fillRect(280, footerY, 700, 210);
+  context.fillStyle = COLORS.brass;
+  context.fillRect(280, footerY, 700, 10);
 
-  let y = dateBottom + 42;
-  if (tournament.time_control) {
-    context.fillStyle = COLORS.graphite;
-    context.font = '700 22px "Cascadia Mono", Consolas, monospace';
-    context.fillText("TIME CONTROL", 72, y);
-    context.fillStyle = COLORS.charcoal;
-    context.font = '700 34px "Aptos", "Segoe UI", sans-serif';
-    context.fillText(tournament.time_control, 72, y + 44);
-    y += 105;
-  }
-
-  if (venueContact.trim()) {
-    context.fillStyle = COLORS.graphite;
-    context.font = '700 22px "Cascadia Mono", Consolas, monospace';
-    context.fillText("VENUE / CONTACT", 72, y);
-    context.fillStyle = COLORS.charcoal;
-    context.font = '700 34px "Aptos", "Segoe UI", sans-serif';
-    y = drawTextBlock(context, venueContact, 72, y + 48, 936, 42, 2) + 25;
-  }
-
-  if (tournament.description) {
-    context.fillStyle = COLORS.silver;
-    context.font = '400 29px "Aptos", "Segoe UI", sans-serif';
-    y = drawTextBlock(context, tournament.description, 72, y + 28, 936, 38, 3);
-  }
-
-  const formats = [...new Set(workspace.phases.map((phase) => formatLabel(phase.format)))];
-  if (formats.length) {
+  if (includeDisplayQr && qr) {
+    context.fillStyle = COLORS.porcelain;
+    context.fillRect(302, footerY + 30, 160, 160);
+    context.drawImage(qr, 312, footerY + 40, 140, 140);
+    context.fillStyle = COLORS.brass;
+    context.font = '700 20px "Cascadia Mono", Consolas, monospace';
+    context.fillText("FOLLOW THE EVENT", 500, footerY + 58);
+    context.fillStyle = COLORS.porcelain;
+    context.font = '700 20px "Cascadia Mono", Consolas, monospace';
+    drawUrlBlock(
+      context,
+      displayUrl(tournament),
+      500,
+      footerY + 108,
+      450,
+      28,
+    );
+    context.fillStyle = COLORS.scorecard;
+    context.font = '400 21px "Aptos", "Segoe UI", sans-serif';
+    context.fillText(
+      "Scan for pairings, results, and standings.",
+      500,
+      footerY + 180,
+    );
+  } else {
     context.fillStyle = COLORS.brass;
     context.font = '700 22px "Cascadia Mono", Consolas, monospace';
-    context.fillText(formats.join(" · ").toUpperCase(), 72, 1040);
+    context.fillText("TAKE YOUR PLACE AT THE BOARD", 322, footerY + 66);
+    context.fillStyle = COLORS.porcelain;
+    context.font = '700 62px "Palatino Linotype", Georgia, serif';
+    context.fillText("Your move.", 322, footerY + 142);
+    context.font = '400 24px "Aptos", "Segoe UI", sans-serif';
+    context.fillStyle = COLORS.scorecard;
+    context.fillText("Meet us over the board.", 322, footerY + 184);
   }
-
-  context.fillStyle = COLORS.porcelain;
-  context.fillRect(72, 1080, 936, 210);
-  context.drawImage(qr, 92, 1100, 170, 170);
-  context.fillStyle = COLORS.graphite;
-  context.font = '700 22px "Cascadia Mono", Consolas, monospace';
-  context.fillText("FOLLOW THE EVENT", 300, 1132);
-  context.fillStyle = COLORS.charcoal;
-  context.font = '700 29px "Palatino Linotype", Georgia, serif';
-  drawTextBlock(context, displayUrl(tournament), 300, 1182, 655, 36, 2);
-  context.fillStyle = COLORS.silver;
-  context.font = '400 23px "Aptos", "Segoe UI", sans-serif';
-  context.fillText("Scan for pairings, results, and standings.", 300, 1252);
 }
 
-export function tournamentFlyerCard(tournament, workspace, signal) {
+export function tournamentFlyerCard(tournament, signal) {
   const card = element("section", {
     className: "card tournament-flyer-card",
     attributes: { "data-testid": "tournament-flyer-card" },
@@ -194,6 +274,13 @@ export function tournamentFlyerCard(tournament, workspace, signal) {
       placeholder: "Venue · organizer · registration contact",
     },
   });
+  const includeQr = element("input", {
+    attributes: {
+      id: `tournament_${tournament.id}_flyer_qr`,
+      type: "checkbox",
+    },
+  });
+  includeQr.checked = true;
   const canvas = element("canvas", {
     className: "tournament-flyer-preview",
     attributes: {
@@ -218,7 +305,12 @@ export function tournamentFlyerCard(tournament, workspace, signal) {
     result.replaceChildren(status("Preparing flyer\u2026"));
     download.disabled = true;
     try {
-      await renderFlyer(canvas, tournament, workspace, venue.value);
+      await renderFlyer(
+        canvas,
+        tournament,
+        venue.value,
+        includeQr.checked,
+      );
       result.replaceChildren(
         status("Flyer ready to download.", "success"),
       );
@@ -231,6 +323,7 @@ export function tournamentFlyerCard(tournament, workspace, signal) {
   }
 
   update.addEventListener("click", () => void updatePreview(), { signal });
+  includeQr.addEventListener("change", () => void updatePreview(), { signal });
   download.addEventListener(
     "click",
     () => {
@@ -267,10 +360,22 @@ export function tournamentFlyerCard(tournament, workspace, signal) {
       className: "field-help",
       text: "Optional. Add an address, organizer, phone, or registration contact.",
     }),
+    element("label", {
+      className: "tournament-flyer-qr-option",
+      text: "Include public tournament display QR",
+      attributes: { for: includeQr.id },
+    }),
+    element("p", {
+      className: "field-help",
+      text: "Turn this off when the display is private, temporary, or may become unavailable.",
+    }),
     element("div", { className: "tournament-flyer-actions" }),
     canvas,
     result,
   );
+  card
+    .querySelector(".tournament-flyer-qr-option")
+    .prepend(includeQr);
   card.querySelector(".tournament-flyer-actions").append(update, download);
   void updatePreview();
   return card;

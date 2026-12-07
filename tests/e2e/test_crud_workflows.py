@@ -214,6 +214,8 @@ def test_tournament_create_edit_and_delete(
     flyer.get_by_label("Venue / contact line").fill(
         "Chess Club Hall · 10 Main Street · entries@example.test",
     )
+    qr_option = flyer.get_by_label("Include public tournament display QR")
+    expect(qr_option).to_be_checked()
     flyer.get_by_role("button", name="Update flyer preview").click()
     expect(flyer).to_contain_text("Flyer ready to download.")
     with app_page.expect_download() as download_info:
@@ -224,6 +226,14 @@ def test_tournament_create_edit_and_delete(
     assert len(Path(download_path).read_bytes()) > 10_000
     with Image.open(download_path) as flyer_image:
         assert flyer_image.size == (1080, 1350)
+    qr_option.uncheck()
+    expect(flyer).to_contain_text("Flyer ready to download.")
+    with app_page.expect_download() as no_qr_download_info:
+        flyer.get_by_role("button", name="Download flyer PNG").click()
+    no_qr_path = no_qr_download_info.value.path()
+    assert no_qr_path is not None
+    with Image.open(no_qr_path) as no_qr_flyer:
+        assert no_qr_flyer.size == (1080, 1350)
     app_page.locator("summary").filter(
         has_text="Edit tournament metadata",
     ).click()
