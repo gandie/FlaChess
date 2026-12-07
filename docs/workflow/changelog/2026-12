@@ -1,3 +1,22 @@
+## 2026-12-07
+
+- **[T100 - Capture First Tournament Feedback](../done/T100_capture_first_tournament_feedback.md):**
+  Captured observations from the first live Fla Chess tournament in a
+  planning-oriented feedback document. Separated confirmed strengths from
+  observed friction and unverified causes, prioritized work for weak
+  connectivity, repeated avatar transfer, empty-phase cleanup, event
+  preflight, and avatar onboarding, and recorded planning checks and a
+  suggested implementation sequence.
+  - Files: `docs/FEEDBACK.md`,
+    `docs/workflow/done/T100_capture_first_tournament_feedback.md`, and this
+    changelog.
+  - Validation: Markdown boundaries passed with 2 tests; frontend passed
+    Biome; unit passed strict typing and all 287 tests at 93.58% branch
+    coverage; E2E passed migration, drift, readiness, and all 15 Chromium
+    scenarios.
+  - Residual risk: the document prioritizes hypotheses based on one event;
+    connection and payload claims still need measurement before implementation.
+
 ## 2026-12-03
 
 - **[T99 - Add Production Compose Lifecycle](../done/T99_add_production_compose_lifecycle.md):**

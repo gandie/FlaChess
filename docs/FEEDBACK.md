@@ -1,0 +1,221 @@
+# First Tournament Feedback
+
+Recorded: 2026-12-07
+
+This document captures feedback from the first tournament run with Fla Chess.
+It preserves what was learned without turning preliminary ideas into committed
+requirements.
+
+## Event summary
+
+The software completed the tournament without bugs or reported errors. Normal
+operator actions worked on a slow internet connection, including entering game
+scores. Attendance was lower than expected, and one player left during the
+tournament. Recording forfeits for affected games worked reliably.
+
+The operator initially struggled when deleting sections because the
+corresponding empty phases also had to be deleted. Player avatars were received
+well, especially by younger players. Some players expected avatars to be
+automatically available on the tournament laptop, which indicates an
+expectation or onboarding gap rather than a confirmed software failure.
+
+## Confirmed strengths
+
+- The core tournament workflow was reliable during live play.
+- Score entry worked even when network responses were slow.
+- Forfeit scoring was clear enough and reliable enough to use during the event.
+- A player leaving did not block tournament operation.
+- Avatar display added value for players.
+- Initials remain a usable fallback when an avatar is not available.
+
+## Observed friction
+
+### Slow connectivity made actions feel delayed
+
+Clicks were slow to complete, but the operations did eventually succeed. The
+feedback does not indicate data loss, duplicate actions, or server errors.
+
+Potential causes to investigate:
+
+- each write may trigger one or more follow-up requests;
+- result entry reloads a broad section-operation payload;
+- avatar images may be embedded repeatedly in response payloads;
+- the operator has limited visible feedback about whether a click is still
+  sending, has succeeded, or needs retrying.
+
+### Section deletion could leave an unexpected empty phase
+
+Deleting a section and deleting its parent phase are separate operations. That
+behavior may be intentional because phases are independently meaningful, but
+the relationship is easy to forget during tournament setup or cleanup.
+
+Potential causes to investigate:
+
+- the section deletion confirmation does not explain that its phase remains;
+- empty phases do not receive a prominent explanation or warning;
+- there is no direct follow-up action after deleting the last section in a
+  phase.
+
+### Avatar origin was unclear
+
+Players liked avatars, but some expected images to appear automatically from
+content already on the tournament laptop. Fla Chess currently depends on an
+explicit avatar upload associated with a player profile.
+
+Potential causes to investigate:
+
+- the player form does not clearly explain that Fla Chess does not discover
+  photos from the laptop;
+- the upload workflow may not be visible during a busy registration period;
+- younger players may reasonably expect a profile image to exist from another
+  account or from device storage.
+
+## Actionable improvements
+
+### Priority 1: Measure and reduce result-entry network work
+
+Goal: make result entry feel responsive and trustworthy on weak internet
+without weakening consistency.
+
+Actions:
+
+1. Measure request count, payload size, and elapsed time for one result save.
+2. Avoid reloading all section operation data after a single game result
+   changes.
+3. Prefer a response containing the updated game and any directly affected
+   derived state.
+4. Keep standings computation transactional or clearly report when a result
+   saved but a follow-up recomputation failed.
+5. Make request states explicit: **Sending**, **Saved**, and **Not
+   confirmed**.
+6. Preserve the entered values after a failed or interrupted request.
+7. Prevent ambiguous duplicate submission while the original request is
+   pending.
+
+Planning checks:
+
+- How many requests does a normal result save require?
+- What is the current response-size profile with and without avatars?
+- Can a disconnected or timed-out save be safely retried?
+- Is a server write complete before the browser loses the response?
+
+### Priority 2: Reduce repeated avatar transfer
+
+Goal: retain the visual benefit of avatars without sending the same image data
+through unrelated tournament responses.
+
+Actions:
+
+1. Inventory where avatar data is returned in player, workspace, operation,
+   standings, and display responses.
+2. Prefer a stable, cacheable image URL over an embedded Base64 image.
+3. Cache avatar images appropriately in the browser and at the HTTP layer.
+4. Consider client-side resizing and compression before upload.
+5. Keep initials visible immediately while an avatar is missing or loading.
+6. Preserve privacy and access expectations when choosing an image storage
+   design.
+
+Planning checks:
+
+- How much of the current operation payload is avatar data?
+- Are avatars better stored as files, database blobs, or another deployment
+  target for this project?
+- What cache lifetime is safe when a player changes an avatar?
+- Does the browser need an offline asset cache, or only normal HTTP caching?
+
+### Priority 3: Explain the section-to-phase deletion relationship
+
+Goal: make structural cleanup predictable without silently deleting a phase
+that the operator intended to reuse.
+
+Actions:
+
+1. After deleting a phase's last section, state that the phase will remain
+   empty.
+2. Add a visible empty-phase state in tournament setup.
+3. Offer **Delete empty phase** as an explicit follow-up action.
+4. Consider a deliberate **Delete section and now-empty phase** option with
+   clear confirmation.
+5. Keep the default behavior unchanged until the deletion semantics are
+   reviewed.
+
+Planning checks:
+
+- Can an empty phase have a legitimate future use?
+- Should phase deletion remain blocked while any child section exists?
+- Which deletion consequences must be visible in the confirmation?
+- Are active or finished structures already protected from this cleanup flow?
+
+### Priority 4: Add an event-day operator preflight
+
+Goal: reduce avoidable setup surprises before the first round.
+
+Suggested preflight checks:
+
+- Confirm expected attendance and late-arrival handling.
+- Confirm how withdrawals and forfeits will be recorded.
+- Review the odd-player and bye policy for the chosen format.
+- Confirm all intended sections and phases exist.
+- Remove unused empty phases.
+- Test internet connectivity from the operator laptop.
+- Prepare player names and avatars before the event gets busy.
+- Verify the display URL on the player-facing screen.
+
+This could become an in-app checklist, a printable checklist, or a short
+operator guide. The format should not be selected until the operator workflow
+is reviewed.
+
+### Priority 5: Clarify avatar onboarding
+
+Goal: explain where avatars come from and preserve a smooth fallback.
+
+Actions:
+
+1. Add copy near avatar upload: “Fla Chess does not find photos on this laptop.
+   Upload an image to this player profile.”
+2. Show that initials are used until an avatar has been uploaded.
+3. Provide a clear preview and confirmation after upload.
+4. Consider webcam capture or a dedicated registration station later.
+5. Do not automatically scan local photos or infer player identity; that would
+   create privacy, permission, and matching risks.
+
+## Suggested implementation sequence
+
+1. Reproduce a score save on a deliberately throttled connection and record a
+   baseline request trace.
+2. Reduce unnecessary result-entry requests and payloads.
+3. Redesign avatar delivery and cache behavior based on measured payload data.
+4. Improve last-section and empty-phase deletion guidance.
+5. Add a lightweight event-day checklist.
+6. Refine avatar onboarding copy and optional registration tools.
+
+This sequence starts with measured live-event friction, then addresses the
+largest contributor to that friction, and leaves optional convenience features
+until the core operator path is stronger.
+
+## What not to change without more evidence
+
+- Forfeit handling: it worked well and needs regression protection rather than
+  an immediate redesign.
+- Withdrawal behavior: it worked for the player who left and should remain
+  semantically distinct from a game forfeit.
+- Empty-phase behavior: the user interaction is confusing, but automatic
+  cascading deletion is a policy choice and needs deliberate confirmation.
+- Offline tournament operation: unreliable connectivity was observed, but the
+  event still completed online. Full offline editing would require conflict,
+  synchronization, and multi-device policy decisions.
+- Automatic avatar discovery: this conflicts with privacy and operator-control
+  expectations and is not justified by the feedback.
+
+## Validation ideas for future tasks
+
+- Record an end-to-end result entry with network throttling and verify one
+  clearly acknowledged save.
+- Disconnect after a request and verify the interface never claims a save was
+  completed without confirmation.
+- Compare payload sizes before and after avatar delivery changes.
+- Delete the last section in a phase and verify the operator sees what remains.
+- Create a player without an avatar and verify initials appear immediately and
+  consistently.
+- Run the existing forfeit and withdrawal workflows as regression scenarios
+  alongside any connection-performance changes.
